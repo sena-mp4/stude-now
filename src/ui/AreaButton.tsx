@@ -1,61 +1,76 @@
 "use client";
 
-import { BookOpen, Brain, ChevronRight, FlaskConical, Users } from "lucide-react";
 import Link from "next/link";
 import type { AreaConfig } from "@/config/areas";
-
-const ICON_MAP = {
-  Brain,
-  Users,
-  BookOpen,
-  FlaskConical,
-} as const;
+import { SketchAreaIcon } from "./SketchIcons";
 
 interface AreaButtonProps {
   area: AreaConfig;
   href: string;
-  selected?: boolean;
+  count?: number;
 }
 
-export function AreaButton({ area, href, selected = false }: AreaButtonProps) {
-  const Icon = ICON_MAP[area.icon];
-  const isExatas = area.accentToken === "slate";
+const ACCENT_STYLES: Record<
+  AreaConfig["accentToken"],
+  { border: string; iconBg: string; badge: string }
+> = {
+  emerald: {
+    border:
+      "border-[var(--line)] border-b-[var(--emerald-dark)] hover:border-[var(--emerald)]",
+    iconBg: "bg-[var(--emerald-soft)]",
+    badge: "bg-[var(--emerald-soft)] text-[var(--emerald-ink)]",
+  },
+  plum: {
+    border:
+      "border-[var(--line)] border-b-[var(--plum-dark)] hover:border-[var(--plum)]",
+    iconBg: "bg-[var(--plum-soft)]",
+    badge: "bg-[var(--plum-soft)] text-[var(--plum-ink)]",
+  },
+  amber: {
+    border:
+      "border-[var(--line)] border-b-[var(--amber-dark)] hover:border-[var(--amber)]",
+    iconBg: "bg-[var(--amber-soft)]",
+    badge: "bg-[var(--amber-soft)] text-[var(--amber-ink)]",
+  },
+  cobalt: {
+    border:
+      "border-[var(--line)] border-b-[var(--cobalt-dark)] hover:border-[var(--cobalt)]",
+    iconBg: "bg-[var(--cobalt-soft)]",
+    badge: "bg-[var(--cobalt-soft)] text-[var(--cobalt-ink)]",
+  },
+};
 
-  const borderClass = selected
-    ? isExatas
-      ? "border-[var(--slate)] bg-[var(--slate-soft)]"
-      : "border-[var(--sage)] bg-[var(--sage-soft)]"
-    : "border-[var(--line)] bg-[var(--paper)] hover:border-[var(--ink-soft)] hover:bg-[var(--surface)]";
-
-  const iconColorClass = isExatas
-    ? "text-[var(--slate)]"
-    : area.accentToken === "sage"
-      ? "text-[var(--sage)]"
-      : "text-[var(--terracotta)]";
+export function AreaButton({ area, href, count }: AreaButtonProps) {
+  const styles = ACCENT_STYLES[area.accentToken];
 
   return (
     <Link
       href={href}
-      className={`group flex min-h-[64px] w-full items-center gap-4 rounded-xl border px-4 py-3.5 text-left transition-colors ${borderClass}`}
+      className={`tactile-btn group flex min-h-[148px] w-full flex-col justify-between rounded-3xl bg-[var(--surface)] p-5 text-left sm:min-h-[168px] sm:p-6 ${styles.border}`}
       data-testid={`area-btn-${area.id}`}
     >
-      <span
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] ${iconColorClass}`}
-      >
-        <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-medium text-[var(--ink)]">
+      <div className="flex items-start justify-between gap-3">
+        <span
+          className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-[var(--line)] transition-transform group-hover:-rotate-3 ${styles.iconBg}`}
+        >
+          <SketchAreaIcon area={area.id} className="h-10 w-10" />
+        </span>
+
+        {typeof count === "number" && count > 0 && (
+          <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${styles.badge}`}>
+            {count} {count === 1 ? "questão" : "questões"}
+          </span>
+        )}
+      </div>
+
+      <div className="mt-4 space-y-1">
+        <span className="block font-serif text-xl font-semibold leading-tight text-[var(--ink)] sm:text-2xl">
           {area.label}
         </span>
-        <span className="block truncate text-xs text-[var(--ink-muted)]">
+        <span className="block text-xs text-[var(--ink-muted)] sm:text-sm">
           {area.description}
         </span>
-      </span>
-      <ChevronRight
-        className="h-4 w-4 shrink-0 text-[var(--ink-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--ink)]"
-        aria-hidden="true"
-      />
+      </div>
     </Link>
   );
 }

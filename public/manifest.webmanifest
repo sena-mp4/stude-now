@@ -1,11 +1,11 @@
 {
-  "name": "Caderno Cobrador",
-  "short_name": "Caderno",
-  "description": "Memorização científica com FSRS, lotes de 5 questões em 2 minutos e revisão em turma.",
+  "name": "Rascunho",
+  "short_name": "Rascunho",
+  "description": "Transforme seu material de aula em questões rápidas com revisão inteligente.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAF8F4",
-  "theme_color": "#FAF8F4",
+  "background_color": "#FBF8F1",
+  "theme_color": "#FBF8F1",
   "lang": "pt-BR",
   "icons": [
     {

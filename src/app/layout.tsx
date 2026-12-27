@@ -3,14 +3,14 @@ import { ServiceWorkerRegister } from "@/ui/ServiceWorkerRegister";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Caderno Cobrador — Revisão científica até a prova",
+  title: "Rascunho — Estude com seu material",
   description:
-    "Memorização científica com FSRS, lotes de 5 questões em 2 minutos e revisão em turma.",
+    "Transforme PDFs, fotos e anotações em questões curtas e receba sua nota na hora.",
   manifest: "/manifest.webmanifest",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FAF8F4",
+  themeColor: "#FBF8F1",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

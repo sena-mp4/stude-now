@@ -12,32 +12,31 @@ interface FsrsButtonsProps {
 const ITEMS: ReadonlyArray<{
   key: FsrsRatingKey;
   label: string;
-  accent: string;
-  topBar: string;
+  classes: string;
 }> = [
   {
     key: "errei",
     label: "Errei",
-    accent: "hover:border-[var(--terracotta)] hover:bg-[var(--terracotta-soft)]",
-    topBar: "bg-[var(--terracotta)]",
+    classes:
+      "border-[var(--coral)] border-b-[var(--coral-dark)] bg-[var(--coral-soft)] text-[var(--coral-ink)]",
   },
   {
     key: "dificil",
     label: "Difícil",
-    accent: "hover:border-[var(--ink-soft)] hover:bg-[var(--paper-elevated)]",
-    topBar: "bg-[var(--ink-muted)]",
+    classes:
+      "border-[var(--amber)] border-b-[var(--amber-dark)] bg-[var(--amber-soft)] text-[var(--amber-ink)]",
   },
   {
     key: "bom",
     label: "Bom",
-    accent: "hover:border-[var(--sage)] hover:bg-[var(--sage-soft)]",
-    topBar: "bg-[var(--sage)]",
+    classes:
+      "border-[var(--emerald)] border-b-[var(--emerald-dark)] bg-[var(--emerald-soft)] text-[var(--emerald-ink)]",
   },
   {
     key: "facil",
     label: "Fácil",
-    accent: "hover:border-[var(--slate)] hover:bg-[var(--slate-soft)]",
-    topBar: "bg-[var(--slate)]",
+    classes:
+      "border-[var(--cobalt)] border-b-[var(--cobalt-dark)] bg-[var(--cobalt-soft)] text-[var(--cobalt-ink)]",
   },
 ];
 
@@ -46,8 +45,8 @@ export function FsrsButtons({ previewDates, now, onRate, disabled = false }: Fsr
 
   return (
     <div className="space-y-2.5" data-testid="fsrs-buttons">
-      <p className="text-center text-xs text-[var(--ink-muted)]">
-        Como foi lembrar deste conceito? Próxima revisão prevista:
+      <p className="text-center text-xs font-semibold text-[var(--ink-muted)]">
+        Como foi lembrar?
       </p>
       <div className="grid grid-cols-4 gap-2">
         {ITEMS.map((item) => {
@@ -60,14 +59,10 @@ export function FsrsButtons({ previewDates, now, onRate, disabled = false }: Fsr
               disabled={disabled || !previewDates}
               onClick={() => onRate(item.key)}
               data-testid={`fsrs-${item.key}`}
-              className={`relative flex min-h-[56px] flex-col items-center justify-center overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 py-2.5 text-center transition-colors disabled:opacity-60 ${item.accent}`}
+              className={`tactile-btn flex min-h-[60px] flex-col items-center justify-center rounded-2xl px-2 py-2.5 text-center disabled:opacity-50 ${item.classes}`}
             >
-              <span
-                className={`absolute inset-x-0 top-0 h-[3px] ${item.topBar}`}
-                aria-hidden="true"
-              />
-              <span className="text-sm font-medium text-[var(--ink)]">{item.label}</span>
-              <span className="font-mono text-[11px] text-[var(--ink-muted)]">{delta}</span>
+              <span className="text-sm font-bold">{item.label}</span>
+              <span className="font-mono text-[11px] opacity-80">{delta}</span>
             </button>
           );
         })}

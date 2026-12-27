@@ -6,6 +6,7 @@ import type { FsrsRatingKey } from "@/domain/fsrs";
 import { HintButton } from "./HintButton";
 import { MathText } from "./MathText";
 import { OptionList } from "./OptionList";
+import { SketchCheckIcon } from "./SketchIcons";
 import { SourceExcerpt } from "./SourceExcerpt";
 import { FsrsButtons } from "./FsrsButtons";
 
@@ -61,23 +62,21 @@ export function QuestionCard({
   }
 
   return (
-    <article className="space-y-4">
-      <div className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
-          <span className="font-medium text-[var(--ink-soft)]">
-            {question.title_tag}
-          </span>
-          {question.isDemo && <span>Questão de exemplo</span>}
-        </div>
+    <article className="space-y-5">
+      <div className="space-y-4 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-7">
+        <span className="inline-block rounded-full bg-[var(--paper-elevated)] px-3 py-1 text-xs font-bold text-[var(--ink-soft)]">
+          {question.title_tag}
+        </span>
 
         <h2
-          className="font-serif text-[21px] leading-[1.38] text-[var(--ink)] sm:text-[24px]"
+          className="font-serif text-[22px] leading-[1.38] text-[var(--ink)] sm:text-[26px]"
           data-testid="question-stem"
         >
           <MathText text={question.stem} enableLatex={question.has_latex} />
         </h2>
 
         <HintButton
+          key={question.id}
           hint={question.hint}
           hasLatex={question.has_latex}
           locked={hintsLocked}
@@ -101,25 +100,26 @@ export function QuestionCard({
           disabled={selectedIndex === null}
           onClick={handleConfirm}
           data-testid="confirm-answer"
-          className="flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[var(--ink)] px-5 py-3 text-sm font-medium text-[var(--paper)] transition-opacity hover:opacity-90 disabled:opacity-40"
+          className="tactile-btn flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-6 py-3 text-base font-bold text-white disabled:cursor-not-allowed disabled:border-[var(--line)] disabled:bg-[var(--paper-elevated)] disabled:text-[var(--ink-muted)]"
         >
-          Confirmar resposta (Enter)
+          <SketchCheckIcon className="h-5 w-5" />
+          <span>Confirmar</span>
         </button>
       )}
 
       {revealed && (
         <div className="space-y-4" data-testid="answer-feedback">
           <div
-            className={`rounded-xl border px-4 py-3.5 text-sm leading-relaxed ${
+            className={`rounded-2xl border-2 px-5 py-4 text-[15px] leading-relaxed ${
               selectedIndex === question.correct_index
-                ? "border-[var(--sage)] bg-[var(--sage-soft)]"
-                : "border-[var(--terracotta)] bg-[var(--terracotta-soft)]"
+                ? "border-[var(--emerald)] bg-[var(--emerald-soft)]"
+                : "border-[var(--coral)] bg-[var(--coral-soft)]"
             }`}
           >
-            <p className="font-medium text-[var(--ink)]">
+            <p className="font-bold text-[var(--ink)]">
               {selectedIndex === question.correct_index
-                ? "Acerto. Conceito consolidado."
-                : "Quase lá. Vale revisar este detalhe."}
+                ? "Mandou bem!"
+                : "Quase! Dá uma olhada:"}
             </p>
             <p className="mt-1.5 text-[var(--ink)]">
               <MathText text={question.explanation} enableLatex={question.has_latex} />

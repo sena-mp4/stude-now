@@ -1,8 +1,8 @@
 "use client";
 
-import { Lightbulb } from "lucide-react";
 import { useState } from "react";
 import { MathText } from "./MathText";
+import { SketchHintIcon } from "./SketchIcons";
 
 interface HintButtonProps {
   hint: string;
@@ -14,25 +14,22 @@ export function HintButton({ hint, hasLatex = false, locked = false }: HintButto
   const [open, setOpen] = useState(false);
 
   if (locked) {
-    return (
-      <div className="rounded-lg border border-dashed border-[var(--line)] px-4 py-2.5 text-xs text-[var(--ink-muted)]">
-        Dicas progressivas ficam bloqueadas no Soft Wall (Dia 18).
-      </div>
-    );
+    return null;
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-dashed border-[var(--line)] bg-[var(--paper)] px-4 py-2 text-sm text-[var(--ink-muted)] transition-colors hover:border-[var(--ink-soft)] hover:text-[var(--ink)]"
+        className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-[var(--amber)] border-b-[var(--amber-dark)] bg-[var(--amber-soft)] px-4 py-2 text-sm font-bold text-[var(--amber-ink)]"
       >
-        <Lightbulb className="h-4 w-4 text-[var(--terracotta)]" aria-hidden="true" />
-        {open ? "Ocultar pista" : "Me dê uma pista"}
+        <SketchHintIcon className="h-5 w-5 shrink-0" />
+        <span>{open ? "Esconder pista" : "Ver pista"}</span>
       </button>
+
       {open && (
-        <div className="rounded-lg border border-[var(--line)] bg-[var(--paper)] px-4 py-3 text-sm text-[var(--ink)]">
+        <div className="rounded-2xl border-2 border-dashed border-[var(--amber)] bg-[var(--amber-soft)]/70 px-4 py-3 text-sm leading-relaxed text-[var(--ink)]">
           <MathText text={hint} enableLatex={hasLatex} />
         </div>
       )}

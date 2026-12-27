@@ -133,6 +133,9 @@ export function saveLocalState(
   if (!storage) return false;
   try {
     storage.setItem(LOCAL_STORE_KEY, JSON.stringify(state));
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("rascunho:state"));
+    }
     return true;
   } catch {
     return false;
@@ -145,6 +148,9 @@ export function clearLocalState(
   if (!storage) return;
   try {
     storage.removeItem(LOCAL_STORE_KEY);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("rascunho:state"));
+    }
   } catch {
     // ignore storage errors
   }

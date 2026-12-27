@@ -1,7 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <rect width="128" height="128" rx="28" fill="#FAF8F4"/>
-  <rect x="26" y="18" width="76" height="92" rx="10" fill="#FFFFFF" stroke="#1C1917" stroke-width="5"/>
-  <line x1="42" y1="42" x2="86" y2="42" stroke="#2F6F5E" stroke-width="6" stroke-linecap="round"/>
-  <line x1="42" y1="62" x2="82" y2="62" stroke="#E7E2D9" stroke-width="6" stroke-linecap="round"/>
-  <line x1="42" y1="80" x2="72" y2="80" stroke="#C2593F" stroke-width="6" stroke-linecap="round"/>
+  <rect width="128" height="128" rx="30" fill="#FBF8F1"/>
+  <path d="M28 96C42 93 66 95 96 92" stroke="#1FA855" stroke-width="7" stroke-linecap="round"/>
+  <path d="M84 26L102 44L52 94L30 98L34 76L84 26Z" fill="#FEF5E1" stroke="#1F1D1A" stroke-width="5.5" stroke-linejoin="round"/>
+  <path d="M74 36L92 54" stroke="#1F1D1A" stroke-width="5" stroke-linecap="round"/>
+  <path d="M35 77L51 93" stroke="#1F1D1A" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M30 98L38 90" stroke="#E13E4E" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M97 22L101 16M109 32L115 29M107 46L113 48" stroke="#F59E0B" stroke-width="4.5" stroke-linecap="round"/>
 </svg>

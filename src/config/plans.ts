@@ -5,8 +5,9 @@ export const TRIAL_MONTHLY_MATERIALS = 50;
 export const SOFT_WALL_WEEKLY_MATERIALS = 1;
 
 export interface PlanConfig {
-  id: "semestral" | "anual" | "mensal" | "boost" | "turma";
+  id: "boost" | "mensal" | "semestral" | "turma" | "anual";
   name: string;
+  priceCents: number;
   priceLabel: string;
   cadenceLabel: string;
   monthlyEquivalent?: string;
@@ -17,73 +18,75 @@ export interface PlanConfig {
 }
 
 /**
- * Escada de planos Pix (Bloco II - spec §6).
- * Todos os planos ficam com available: false ate validacao de retencao e receita.
+ * Planos ordenados do menor para o maior valor.
+ * Todos ficam com available: false enquanto o app estiver em fase gratuita.
  */
 export const PLANS: readonly PlanConfig[] = [
   {
-    id: "semestral",
-    name: "Passe Semestral",
-    priceLabel: "R$ 69,90",
-    cadenceLabel: "por 6 meses",
-    monthlyEquivalent: "equivalente a R$ 11,65/mês",
-    highlight: true,
-    badge: "Opção principal",
+    id: "boost",
+    name: "Semana de Prova",
+    priceCents: 1490,
+    priceLabel: "R$ 14,90",
+    cadenceLabel: "por 14 dias · pagamento único",
     features: [
-      "50 novos materiais por mês",
-      "FSRS ilimitado e fila 'só erradas'",
-      "1 congelamento de sequência por mês",
-      "Áudio curto e exportação CSV para Anki",
-    ],
-    available: false,
-  },
-  {
-    id: "anual",
-    name: "Plano Anual",
-    priceLabel: "R$ 119,90",
-    cadenceLabel: "por 12 meses",
-    monthlyEquivalent: "equivalente a R$ 9,99/mês",
-    features: [
-      "Todos os recursos do Passe Semestral",
-      "Melhor valor mensal para o ano letivo",
+      "Sem renovação automática",
+      "Ideal para reta final de provas",
     ],
     available: false,
   },
   {
     id: "mensal",
-    name: "Plano Mensal",
+    name: "Mensal",
+    priceCents: 2490,
     priceLabel: "R$ 24,90",
     cadenceLabel: "por mês",
-    badge: "Âncora",
     features: [
       "50 novos materiais por mês",
-      "Sem fidelidade",
+      "Cancele quando quiser",
     ],
     available: false,
   },
   {
-    id: "boost",
-    name: "Boost Semana de Prova",
-    priceLabel: "R$ 14,90",
-    cadenceLabel: "por 14 dias (avulso)",
+    id: "semestral",
+    name: "Semestral",
+    priceCents: 6990,
+    priceLabel: "R$ 69,90",
+    cadenceLabel: "por 6 meses",
+    monthlyEquivalent: "R$ 11,65/mês",
     features: [
-      "Sem renovação automática",
-      "Ideal para reta final de P1 ou P2",
+      "50 novos materiais por mês",
+      "Revisão espaçada ilimitada e fila de erros",
+      "Áudio curto e exportação para Anki",
     ],
     available: false,
   },
   {
     id: "turma",
-    name: "Plano Turma / Docente",
-    priceLabel: "R$ 99/mês",
-    cadenceLabel: "ou R$ 399/semestre",
+    name: "Turma",
+    priceCents: 9900,
+    priceLabel: "R$ 99,00",
+    cadenceLabel: "por mês · até 50 alunos",
     features: [
-      "Até 50 alunos",
-      "Painel de acompanhamento da sala",
+      "Materiais compartilhados com a sala",
+      "Acompanhamento do ritmo da turma",
+    ],
+    available: false,
+  },
+  {
+    id: "anual",
+    name: "Anual",
+    priceCents: 11990,
+    priceLabel: "R$ 119,90",
+    cadenceLabel: "por 12 meses",
+    monthlyEquivalent: "R$ 9,99/mês",
+    badge: "Menor valor mensal",
+    features: [
+      "Tudo do Semestral pelo ano inteiro",
+      "Economia máxima para dois semestres",
     ],
     available: false,
   },
 ] as const;
 
 export const SOFT_WALL_SUMMARY =
-  "A partir do Dia 18 você mantém a leitura dos cadernos antigos e o acesso às turmas grátis. Novas gerações passam para 1 por semana e modo erro, dicas, áudio e lembretes personalizados ficam bloqueados.";
+  "Você tem 17 dias com tudo liberado para estudar no seu ritmo. Depois, seus materiais continuam salvos e você escolhe se quer assinar.";

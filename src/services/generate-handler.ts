@@ -165,7 +165,7 @@ export async function handleGenerateRequest(
         status: 403,
         body: {
           reason: "soft_wall_audio",
-          error: "Áudio curto fica bloqueado no Soft Wall (Dia 18).",
+          error: "Áudio curto está disponível nos planos pagos.",
         },
       };
     }
@@ -180,7 +180,7 @@ export async function handleGenerateRequest(
         body: {
           reason: "limit",
           error: isSoftWall
-            ? "Limite semanal do Soft Wall atingido (1 geração por semana)."
+            ? "Limite gratuito semanal atingido (1 material por semana)."
             : "Limite de gerações atingido para o seu período atual.",
         },
       };

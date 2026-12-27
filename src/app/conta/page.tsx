@@ -1,11 +1,10 @@
 "use client";
 
-import { Bell, Download, ShieldAlert, Trash2 } from "lucide-react";
+import { Download, HelpCircle, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { PLANS, SOFT_WALL_SUMMARY } from "@/config/plans";
 import { toAnkiCsv } from "@/domain/anki";
 import { DEMO_QUESTIONS } from "@/domain/demo-bank";
-import { getEntitlements } from "@/domain/trial";
 import {
   clearLocalState,
   createDefaultState,
@@ -15,24 +14,37 @@ import {
 import { subscribeToWebPush } from "@/services/push";
 import { getSupabaseBrowser } from "@/services/supabase-browser";
 import { AppShell } from "@/ui/AppShell";
+import { OnboardingModal } from "@/ui/OnboardingModal";
+import { SketchBellIcon } from "@/ui/SketchIcons";
+import { StreakBadge } from "@/ui/StreakBadge";
+
+const STUDY_TRICKS = [
+  {
+    title: "Truque dos 2 minutos",
+    body: "Responder 5 questões logo depois da aula fixa até o dobro do conteúdo comparado a reler o caderno na véspera.",
+  },
+  {
+    title: "Errar cedo ajuda",
+    body: "Quando você erra uma alternativa e lê o trecho exato da fonte, seu cérebro marca aquele ponto com mais força na próxima revisão.",
+  },
+  {
+    title: "Pequenas pausas",
+    body: "Estudar um pouco todo dia cansa menos e rende mais do que virar a noite antes da P1.",
+  },
+] as const;
 
 export default function ContaPage() {
   const [state, setState] = useState<LocalAppState | null>(null);
+  const [trickIndex, setTrickIndex] = useState(0);
   const [pushMessage, setPushMessage] = useState<string | null>(null);
   const [deleteStatus, setDeleteStatus] = useState<string | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [showDeletePrivacy, setShowDeletePrivacy] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false);
 
   useEffect(() => {
     setState(loadLocalState());
+    setTrickIndex(new Date().getDate() % STUDY_TRICKS.length);
   }, []);
-
-  const entitlements = state
-    ? getEntitlements({ trialStartedAt: state.trialStartedAt })
-    : null;
-
-  const trialProgressPercent = entitlements
-    ? Math.min(100, Math.max(6, Math.round((entitlements.day / 17) * 100)))
-    : 0;
 
   function handleExportAnki() {
     const base = state ?? createDefaultState();
@@ -45,7 +57,7 @@ export default function ContaPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `caderno-anki-${base.selectedArea}.csv`;
+    a.download = `rascunho-anki-${base.selectedArea}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -66,79 +78,113 @@ export default function ContaPage() {
       if (data.user) {
         const res = await fetch("/api/account/delete", { method: "POST" });
         if (!res.ok) {
-          setDeleteStatus("Dados locais apagados. Falha ao excluir no servidor.");
-          setConfirmDelete(false);
+          setDeleteStatus("Dados locais apagados. Não foi possível excluir no servidor.");
+          setShowDeletePrivacy(false);
           return;
         }
         await supabase.auth.signOut();
       }
     }
 
-    setConfirmDelete(false);
-    setDeleteStatus("Conta e materiais locais excluídos com sucesso (LGPD).");
+    setShowDeletePrivacy(false);
+    setDeleteStatus("Sua conta e seus materiais foram excluídos.");
   }
+
+  const trick = STUDY_TRICKS[trickIndex];
+  const answeredToday = state?.answeredToday.count ?? 0;
+  const savedQuestions = state?.questions.length ?? 0;
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-5xl space-y-6">
-        <header className="space-y-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-paper)]">
-          <h1 className="font-serif text-3xl tracking-tight text-[var(--ink)]">
-            Conta, exportação e privacidade
-          </h1>
+      {showOnboarding && (
+        <OnboardingModal
+          forceOpen
+          onCloseExternal={() => setShowOnboarding(false)}
+        />
+      )}
 
-          {entitlements && (
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <span className="text-[var(--ink-muted)]">Status atual</span>
-                <strong className="text-[var(--ink)]">
-                  {entitlements.phase === "trial"
-                    ? `Trial Reverso · Dia ${entitlements.day} de 17`
-                    : entitlements.phase === "paid"
-                      ? "Plano ativo"
-                      : `Soft Wall · Dia ${entitlements.day}`}
-                </strong>
+      <div className="mx-auto w-full max-w-4xl space-y-6">
+        {/* Top Student Profile & Study Tricks (NOT prices!) */}
+        <section className="grid gap-4 md:grid-cols-2">
+          <div className="space-y-4 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
+            <StreakBadge
+              count={state?.streak.count ?? 0}
+              freezeAvailable={state?.streak.freezeAvailable ?? true}
+            />
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-2xl border-2 border-[var(--line)] bg-[var(--paper)] p-3.5 text-center">
+                <p className="font-mono text-2xl font-bold text-[var(--ink)]">{answeredToday}</p>
+                <p className="text-xs font-medium text-[var(--ink-muted)]">feitas hoje</p>
               </div>
-              {entitlements.phase === "trial" && (
-                <div className="h-2 w-full overflow-hidden rounded-full border border-[var(--line)] bg-[var(--paper)]">
-                  <div
-                    className="h-full rounded-full bg-[var(--sage)] transition-all"
-                    style={{ width: `${trialProgressPercent}%` }}
-                  />
-                </div>
-              )}
+              <div className="rounded-2xl border-2 border-[var(--line)] bg-[var(--paper)] p-3.5 text-center">
+                <p className="font-mono text-2xl font-bold text-[var(--ink)]">{savedQuestions}</p>
+                <p className="text-xs font-medium text-[var(--ink-muted)]">do seu material</p>
+              </div>
             </div>
-          )}
-        </header>
+          </div>
 
-        <section className="grid gap-3 sm:grid-cols-2">
+          <div className="flex flex-col justify-between gap-4 rounded-3xl border-2 border-[var(--plum)] bg-[var(--plum-soft)] p-5 shadow-[var(--shadow-card)]">
+            <div className="space-y-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface)] px-3 py-1 text-xs font-bold text-[var(--plum-ink)]">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                {trick.title}
+              </span>
+              <p className="font-serif text-lg leading-snug text-[var(--ink)]">
+                {trick.body}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setTrickIndex((i) => (i + 1) % STUDY_TRICKS.length)}
+              className="tactile-btn min-h-[44px] self-start rounded-xl border-[var(--plum)] border-b-[var(--plum-dark)] bg-[var(--surface)] px-3.5 text-xs font-bold text-[var(--plum-ink)]"
+            >
+              Outro truque
+            </button>
+          </div>
+        </section>
+
+        {/* Actions: Cute Bell Reminder, Anki Export, Quick Tour */}
+        <section className="grid gap-3 sm:grid-cols-3">
           <button
             type="button"
-            onClick={handleExportAnki}
-            className="flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink-soft)]"
+            onClick={handleEnablePush}
+            className="tactile-btn flex min-h-[58px] items-center justify-center gap-2.5 rounded-2xl border-[var(--amber)] border-b-[var(--amber-dark)] bg-[var(--amber-soft)] px-4 py-3 text-sm font-bold text-[var(--ink)]"
           >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            Exportar para o Anki (CSV)
+            <SketchBellIcon className="h-6 w-6 shrink-0" />
+            <span>Lembretes</span>
           </button>
 
           <button
             type="button"
-            onClick={handleEnablePush}
-            className="flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink-soft)]"
+            onClick={handleExportAnki}
+            className="tactile-btn flex min-h-[58px] items-center justify-center gap-2 rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-4 py-3 text-sm font-bold text-[var(--ink)]"
           >
-            <Bell className="h-4 w-4" aria-hidden="true" />
-            Ativar lembretes Web Push
+            <Download className="h-5 w-5 text-[var(--cobalt)]" aria-hidden="true" />
+            <span>Exportar Anki</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowOnboarding(true)}
+            className="tactile-btn flex min-h-[58px] items-center justify-center gap-2 rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-4 py-3 text-sm font-bold text-[var(--ink)]"
+          >
+            <HelpCircle className="h-5 w-5 text-[var(--emerald-ink)]" aria-hidden="true" />
+            <span>Ver guia rápido</span>
           </button>
         </section>
 
         {pushMessage && (
-          <p className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-xs text-[var(--ink-muted)]">
+          <p className="rounded-2xl border-2 border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-xs font-medium text-[var(--ink-soft)]">
             {pushMessage}
           </p>
         )}
 
-        <section className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-paper)]">
+        {/* Plans: Strictly Lowest -> Highest Price, Student-Friendly Copy */}
+        <section className="space-y-4 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
           <div className="space-y-1">
-            <h2 className="font-serif text-xl text-[var(--ink)]">Planos Pix (Bloco II)</h2>
+            <h2 className="font-serif text-2xl font-semibold text-[var(--ink)]">Planos</h2>
             <p className="text-xs text-[var(--ink-muted)]">{SOFT_WALL_SUMMARY}</p>
           </div>
 
@@ -146,27 +192,25 @@ export default function ContaPage() {
             {PLANS.map((plan) => (
               <div
                 key={plan.id}
-                className={`flex flex-col justify-between rounded-xl border p-4 ${
-                  plan.highlight
-                    ? "border-[var(--sage)] bg-[var(--sage-soft)]"
-                    : "border-[var(--line)] bg-[var(--paper)]"
-                }`}
+                className="flex flex-col justify-between rounded-2xl border-2 border-[var(--line)] bg-[var(--paper)] p-4"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-semibold text-[var(--ink)]">{plan.name}</h3>
+                    <h3 className="text-sm font-bold text-[var(--ink)]">{plan.name}</h3>
                     {plan.badge && (
-                      <span className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-muted)]">
+                      <span className="rounded-full bg-[var(--emerald-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--emerald-ink)]">
                         {plan.badge}
                       </span>
                     )}
                   </div>
-                  <p className="font-serif text-2xl text-[var(--ink)]">{plan.priceLabel}</p>
+                  <p className="font-serif text-3xl font-bold text-[var(--ink)]">
+                    {plan.priceLabel}
+                  </p>
                   <p className="text-xs text-[var(--ink-muted)]">
                     {plan.cadenceLabel}
                     {plan.monthlyEquivalent ? ` · ${plan.monthlyEquivalent}` : ""}
                   </p>
-                  <ul className="space-y-1 pt-1 text-xs text-[var(--ink)]">
+                  <ul className="space-y-1 pt-1.5 text-xs text-[var(--ink-soft)]">
                     {plan.features.map((f) => (
                       <li key={f}>• {f}</li>
                     ))}
@@ -176,53 +220,58 @@ export default function ContaPage() {
                 <button
                   type="button"
                   disabled
-                  className="mt-4 min-h-[44px] w-full cursor-not-allowed rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink-muted)]"
+                  className="mt-4 min-h-[44px] w-full cursor-not-allowed rounded-xl border-2 border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-bold text-[var(--ink-muted)]"
                 >
-                  Pix em breve
+                  Em breve
                 </button>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="space-y-3 rounded-2xl border border-[var(--terracotta)] bg-[var(--terracotta-soft)] p-5">
-          <div className="flex items-start gap-2 text-xs text-[var(--ink)]">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--terracotta)]" aria-hidden="true" />
-            <p>
-              Privacidade (LGPD): não envie dados pessoais reais de pacientes ou terceiros. Você
-              pode excluir sua conta e todos os materiais salvos a qualquer momento.
-            </p>
-          </div>
-
-          {!confirmDelete ? (
+        {/* Quiet Delete Account trigger — expands privacy details ONLY when clicked */}
+        <section className="space-y-3 pt-2 text-center">
+          {!showDeletePrivacy ? (
             <button
               type="button"
-              onClick={() => setConfirmDelete(true)}
-              className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[var(--terracotta)] bg-[var(--surface)] px-4 text-xs font-medium text-[var(--terracotta)]"
+              onClick={() => setShowDeletePrivacy(true)}
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-semibold text-[var(--ink-muted)] underline underline-offset-4 hover:text-[var(--coral-ink)]"
             >
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-              Excluir conta e materiais
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Exclua sua conta
             </button>
           ) : (
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleDeleteAccount}
-                className="min-h-[44px] rounded-xl bg-[var(--terracotta)] px-4 text-xs font-medium text-white"
-              >
-                Confirmar exclusão definitiva
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(false)}
-                className="min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-xs text-[var(--ink)]"
-              >
-                Cancelar
-              </button>
+            <div className="mx-auto max-w-lg space-y-3 rounded-3xl border-2 border-[var(--coral)] bg-[var(--coral-soft)] p-5 text-left">
+              <p className="text-sm font-bold text-[var(--ink)]">
+                Privacidade e exclusão (LGPD)
+              </p>
+              <p className="text-xs leading-relaxed text-[var(--ink-soft)]">
+                Não envie dados pessoais reais de pacientes ou terceiros nos seus materiais. Ao
+                confirmar abaixo, apagamos sua conta, seu histórico de revisão e todos os
+                materiais salvos neste aparelho e no servidor.
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={handleDeleteAccount}
+                  className="tactile-btn min-h-[44px] rounded-xl border-[var(--coral-dark)] bg-[var(--coral)] px-4 text-xs font-bold text-white"
+                >
+                  Confirmar exclusão
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowDeletePrivacy(false)}
+                  className="tactile-btn min-h-[44px] rounded-xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-4 text-xs font-bold text-[var(--ink)]"
+                >
+                  Cancelar
+                </button>
+              </div>
             </div>
           )}
 
-          {deleteStatus && <p className="text-xs font-medium text-[var(--ink)]">{deleteStatus}</p>}
+          {deleteStatus && (
+            <p className="text-xs font-semibold text-[var(--ink)]">{deleteStatus}</p>
+          )}
         </section>
       </div>
     </AppShell>

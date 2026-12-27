@@ -6,7 +6,7 @@ export interface PushStep {
 }
 
 /**
- * Escada de notificacoes Web Push "Caderno Cobrador" (spec §2).
+ * Escada de notificacoes Web Push do Rascunho.
  */
 export const PUSH_LADDER: readonly PushStep[] = [
   {
@@ -31,13 +31,13 @@ export const PUSH_LADDER: readonly PushStep[] = [
     day: 15,
     tone: "fim-de-teste",
     title: "Seu teste gratuito está chegando ao fim",
-    body: "Você já acumulou cartões FSRS e dias de sequência. Continue revisando sem perder o histórico.",
+    body: "Você já acumulou revisões e dias de sequência. Continue revisando sem perder o histórico.",
   },
   {
     day: 18,
     tone: "soft-wall",
-    title: "Seus cadernos estão preservados",
-    body: "O Soft Wall começou, mas suas leituras e turmas seguem livres. Confira os planos quando quiser.",
+    title: "Seus materiais estão preservados",
+    body: "Seus 17 dias grátis terminaram, mas suas leituras e turmas seguem livres. Confira os planos quando quiser.",
   },
 ] as const;
 

@@ -6,49 +6,45 @@ export interface AreaConfig {
   shortLabel: string;
   description: string;
   icon: "Brain" | "Users" | "BookOpen" | "FlaskConical";
-  accentToken: "ink" | "sage" | "slate";
+  accentToken: "emerald" | "plum" | "amber" | "cobalt";
   launchPriority: boolean;
 }
 
-/**
- * Icones distintos para cada area (resolve divergencia visual 6 em docs/design-refs/README.md).
- * Azul-ardosia (#2D4F6C) reservado apenas para Exatas e links de turma.
- */
 export const AREAS: readonly AreaConfig[] = [
   {
     id: "psicologia",
     label: "Psicologia",
     shortLabel: "Psico",
-    description: "Autores, teorias e abordagens em cenários práticos.",
+    description: "Teorias, autores e casos clínicos",
     icon: "Brain",
-    accentToken: "sage",
+    accentToken: "emerald",
     launchPriority: true,
   },
   {
     id: "ciencias-sociais",
-    label: "Ciências Sociais",
+    label: "Ciências Sociais Humanizadas",
     shortLabel: "Sociais",
-    description: "Matrizes teóricas comparadas com distratores sutis.",
+    description: "Sociedade, cultura e pensamento crítico",
     icon: "Users",
-    accentToken: "ink",
+    accentToken: "plum",
     launchPriority: false,
   },
   {
     id: "humanas",
     label: "Humanas",
     shortLabel: "Humanas",
-    description: "Tese central, recorte histórico e exceções do texto.",
+    description: "História, filosofia e interpretação",
     icon: "BookOpen",
-    accentToken: "ink",
+    accentToken: "amber",
     launchPriority: false,
   },
   {
     id: "exatas",
     label: "Exatas",
     shortLabel: "Exatas",
-    description: "Fórmulas em LaTeX com verificação interna de cálculo.",
+    description: "Cálculo, física e raciocínio lógico",
     icon: "FlaskConical",
-    accentToken: "slate",
+    accentToken: "cobalt",
     launchPriority: false,
   },
 ] as const;

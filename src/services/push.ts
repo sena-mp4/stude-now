@@ -62,6 +62,6 @@ export async function subscribeToWebPush(): Promise<{
 
   return {
     ok: true,
-    message: "Lembretes do Caderno Cobrador ativados.",
+    message: "Lembretes ativados.",
   };
 }

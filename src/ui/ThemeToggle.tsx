@@ -1,7 +1,7 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
+import { SketchMoonIcon, SketchSunIcon } from "./SketchIcons";
 
 const THEME_STORAGE_KEY = "caderno:theme";
 
@@ -46,14 +46,14 @@ export function ThemeToggle({ showLabel = false }: ThemeToggleProps) {
       type="button"
       onClick={toggle}
       aria-label={theme === "light" ? "Ativar modo escuro" : "Ativar modo claro"}
-      className={`flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] transition-colors hover:border-[var(--ink-soft)] ${
-        showLabel ? "w-full gap-2 px-3 text-xs font-medium" : "min-w-[44px]"
+      className={`tactile-btn flex min-h-[44px] items-center justify-center rounded-xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--ink-soft)] ${
+        showLabel ? "w-full gap-2.5 px-3 text-xs font-semibold" : "min-w-[44px] px-2"
       }`}
     >
       {theme === "light" ? (
-        <Moon className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <SketchMoonIcon className="h-5 w-5 shrink-0" />
       ) : (
-        <Sun className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <SketchSunIcon className="h-5 w-5 shrink-0" />
       )}
       {showLabel && <span>{theme === "light" ? "Modo escuro" : "Modo claro"}</span>}
     </button>

@@ -1,5 +1,5 @@
-const CACHE_NAME = "caderno-shell-v1";
-const SHELL_URLS = ["/", "/estudar", "/painel", "/conta", "/manifest.webmanifest", "/icon.svg"];
+const CACHE_NAME = "rascunho-shell-v2";
+const SHELL_URLS = ["/", "/estudar", "/conta", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -47,20 +47,20 @@ self.addEventListener("fetch", (event) => {
 
 self.addEventListener("push", (event) => {
   const data = event.data ? event.data.json() : {};
-  const title = data.title || "Caderno Cobrador";
+  const title = data.title || "Rascunho";
   const body = data.body || "5 questões rápidas para manter sua sequência.";
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
       icon: "/icon.svg",
       badge: "/icon.svg",
-      data: { url: data.url || "/painel" },
+      data: { url: data.url || "/estudar" },
     }),
   );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const target = (event.notification.data && event.notification.data.url) || "/painel";
+  const target = (event.notification.data && event.notification.data.url) || "/estudar";
   event.waitUntil(self.clients.openWindow(target));
 });
