@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/jetbrains-mono";
+@import "katex/dist/katex.min.css";
+
+@theme inline {
+  --font-sans: "DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader Variable", "Newsreader", Georgia, Cambria, serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: light;
+  --paper: #FAF8F4;
+  --surface: #FFFFFF;
+  --line: #E7E2D9;
+  --ink: #1C1917;
+  --ink-soft: #57534E;
+  --ink-muted: #6E675F;
+  --sage: #2F6F5E;
+  --sage-soft: #EAF2EF;
+  --terracotta: #C2593F;
+  --terracotta-soft: #F9EFEA;
+  --slate: #2D4F6C;
+  --slate-soft: #EBF1F6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #171513;
+    --surface: #1F1C19;
+    --line: #34302A;
+    --ink: #F3EFE8;
+    --ink-soft: #C9C1B6;
+    --ink-muted: #A69E92;
+    --sage: #6FB39E;
+    --sage-soft: #1E2E29;
+    --terracotta: #E08A70;
+    --terracotta-soft: #31211B;
+    --slate: #8FB0CF;
+    --slate-soft: #1D2730;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #171513;
+  --surface: #1F1C19;
+  --line: #34302A;
+  --ink: #F3EFE8;
+  --ink-soft: #C9C1B6;
+  --ink-muted: #A69E92;
+  --sage: #6FB39E;
+  --sage-soft: #1E2E29;
+  --terracotta: #E08A70;
+  --terracotta-soft: #31211B;
+  --slate: #8FB0CF;
+  --slate-soft: #1D2730;
+}
+
+html,
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}

@@ -1,0 +1,293 @@
+import { z } from "zod";
+import { AREA_IDS, type AreaId } from "@/config/areas";
+import type { GeneratedQuestion } from "@/domain/question";
+import { normalizeForMatch, sanitizeText } from "@/domain/sanitize";
+import type { InlineMaterial } from "./gemini";
+
+const GenerateBodySchema = z
+  .object({
+    generationId: z.string().uuid("generationId inválido (UUID esperado)"),
+    contentHash: z.string().regex(/^[a-fA-F0-9]{64}$/, "contentHash inválido (SHA-256 hex)"),
+    area: z.enum(AREA_IDS),
+    wave: z.union([z.literal(1), z.literal(2)]),
+    text: z.string().max(40000).optional(),
+    inline: z
+      .object({
+        mime: z.string().min(3).max(80),
+        base64: z.string().min(10).max(8_000_000),
+      })
+      .optional(),
+    classId: z.string().max(80).optional(),
+    turnstileToken: z.string().max(4096).optional(),
+  })
+  .refine((v) => Boolean((v.text && v.text.trim().length > 0) || v.inline), {
+    message: "Envie texto ou anexo para gerar questões.",
+  });
+
+export interface ServerProfileEntitlement {
+  plan: string;
+  trial_ends_at: string;
+  plan_ends_at: string | null;
+  credits_used: number;
+  credits_limit: number;
+  credits_period_start: string;
+}
+
+export interface CachedWaveEntry {
+  wave1: GeneratedQuestion[];
+  wave2: GeneratedQuestion[];
+  questions: GeneratedQuestion[];
+  isComplete: boolean;
+}
+
+export interface GenerateHandlerDeps {
+  hasGemini: boolean;
+  hasSupabase: boolean;
+  now?: () => Date;
+  verifyTurnstile: (token: string | undefined, ip: string | null) => Promise<{ ok: boolean; error?: string }>;
+  getUserId: () => Promise<string | null>;
+  getProfile: () => Promise<ServerProfileEntitlement | null>;
+  getCached: (contentHash: string, area: AreaId) => Promise<CachedWaveEntry | null>;
+  consumeCredit: (generationId: string, contentHash: string, area: AreaId) => Promise<boolean>;
+  verifyGenerationAuth: (generationId: string, contentHash: string, area: AreaId) => Promise<boolean>;
+  refundCredit: (generationId: string) => Promise<boolean>;
+  generate: (input: {
+    area: AreaId;
+    count: number;
+    text?: string;
+    inline?: InlineMaterial;
+    avoidTitles?: string[];
+  }) => Promise<GeneratedQuestion[]>;
+  saveWaveCache: (input: {
+    contentHash: string;
+    area: AreaId;
+    wave: 1 | 2;
+    items: GeneratedQuestion[];
+    merged: GeneratedQuestion[];
+    isComplete: boolean;
+  }) => Promise<void>;
+}
+
+export interface GenerateHandlerResponse {
+  status: number;
+  body: Record<string, unknown>;
+}
+
+const MS_PER_DAY = 86_400_000;
+
+export function sliceTextForWave(text: string, wave: 1 | 2): string {
+  if (text.length < 160) return text;
+  const approxSplit = Math.floor(text.length * 0.35);
+  const nextBreak = text.indexOf(" ", approxSplit);
+  const splitAt = nextBreak > 0 && nextBreak < text.length - 40 ? nextBreak : approxSplit;
+
+  if (wave === 1) {
+    return text.slice(0, splitAt).trim();
+  }
+  return text.slice(splitAt).trim();
+}
+
+export function dedupeQuestionsByStem(items: GeneratedQuestion[]): GeneratedQuestion[] {
+  const seen = new Set<string>();
+  const out: GeneratedQuestion[] = [];
+  for (const item of items) {
+    const key = normalizeForMatch(item.stem);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  return out;
+}
+
+export async function handleGenerateRequest(
+  rawBody: unknown,
+  remoteIp: string | null,
+  deps: GenerateHandlerDeps,
+): Promise<GenerateHandlerResponse> {
+  const parsed = GenerateBodySchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return {
+      status: 400,
+      body: {
+        error: "Payload inválido.",
+        issues: parsed.error.issues.map((i) => i.message),
+      },
+    };
+  }
+
+  const sanitizedText = parsed.data.text ? sanitizeText(parsed.data.text) : undefined;
+  const contentHash = parsed.data.contentHash.toLowerCase();
+  const { generationId, area, wave, inline } = parsed.data;
+
+  const turnstile = await deps.verifyTurnstile(parsed.data.turnstileToken, remoteIp);
+  if (!turnstile.ok) {
+    return {
+      status: 403,
+      body: { error: turnstile.error || "Falha na verificação de segurança." },
+    };
+  }
+
+  if (!deps.hasGemini || !deps.hasSupabase) {
+    return {
+      status: 200,
+      body: {
+        mode: "demo",
+        generationId,
+        wave,
+        questions: [],
+        message: "Chaves externas não configuradas. Continue no modo demonstração local.",
+      },
+    };
+  }
+
+  const userId = await deps.getUserId();
+  if (!userId) {
+    return {
+      status: 401,
+      body: { error: "Faça login com Google para gerar questões do seu material." },
+    };
+  }
+
+  const now = deps.now ? deps.now() : new Date();
+  const profile = await deps.getProfile();
+  if (profile) {
+    const isPaid =
+      profile.plan !== "trial" &&
+      profile.plan !== "free" &&
+      Boolean(profile.plan_ends_at && new Date(profile.plan_ends_at).getTime() > now.getTime());
+    const inTrial = new Date(profile.trial_ends_at).getTime() > now.getTime();
+    const isSoftWall = !isPaid && !inTrial;
+
+    if (isSoftWall && inline?.mime?.startsWith("audio/")) {
+      return {
+        status: 403,
+        body: {
+          reason: "soft_wall_audio",
+          error: "Áudio curto fica bloqueado no Soft Wall (Dia 18).",
+        },
+      };
+    }
+
+    const windowMs = (isSoftWall ? 7 : 30) * MS_PER_DAY;
+    const periodElapsed = now.getTime() - new Date(profile.credits_period_start).getTime();
+    const limit = isSoftWall ? 1 : profile.credits_limit;
+
+    if (wave === 1 && periodElapsed < windowMs && profile.credits_used >= limit) {
+      return {
+        status: 402,
+        body: {
+          reason: "limit",
+          error: isSoftWall
+            ? "Limite semanal do Soft Wall atingido (1 geração por semana)."
+            : "Limite de gerações atingido para o seu período atual.",
+        },
+      };
+    }
+  }
+
+  const cached = await deps.getCached(contentHash, area);
+  if (cached?.isComplete && cached.questions.length > 0) {
+    const slice = wave === 1 ? cached.questions.slice(0, 2) : cached.questions.slice(2, 10);
+    if (slice.length > 0) {
+      return {
+        status: 200,
+        body: {
+          mode: "cache",
+          generationId,
+          wave,
+          questions: slice,
+        },
+      };
+    }
+  }
+
+  if (wave === 1) {
+    const allowed = await deps.consumeCredit(generationId, contentHash, area);
+    if (!allowed) {
+      return {
+        status: 402,
+        body: {
+          reason: "limit",
+          error: "Limite de gerações atingido para o seu período atual.",
+        },
+      };
+    }
+  } else {
+    const authorized = await deps.verifyGenerationAuth(generationId, contentHash, area);
+    if (!authorized) {
+      return {
+        status: 403,
+        body: { error: "Geração não autorizada para onda 2." },
+      };
+    }
+  }
+
+  const count = wave === 1 ? 2 : 8;
+  const waveText = sanitizedText ? sliceTextForWave(sanitizedText, wave) : undefined;
+  const avoidTitles =
+    wave === 2 && cached?.wave1 ? cached.wave1.map((q) => q.title_tag) : undefined;
+
+  try {
+    const rawGenerated = await deps.generate({
+      area,
+      count,
+      text: waveText,
+      inline,
+      avoidTitles,
+    });
+
+    const existingWave1 = cached?.wave1 ?? [];
+    const generated =
+      wave === 2
+        ? dedupeQuestionsByStem([...existingWave1, ...rawGenerated]).slice(existingWave1.length)
+        : dedupeQuestionsByStem(rawGenerated);
+
+    if (wave === 1 && generated.length === 0) {
+      await deps.refundCredit(generationId);
+      return {
+        status: 502,
+        body: {
+          error: "Nenhuma questão válida retornada. Seu crédito foi estornado.",
+        },
+      };
+    }
+
+    const nextWave1 = wave === 1 ? generated : existingWave1;
+    const nextWave2 = wave === 2 ? generated : (cached?.wave2 ?? []);
+    const merged = dedupeQuestionsByStem([...nextWave1, ...nextWave2]).slice(0, 10);
+    const isComplete =
+      wave === 2 && (merged.length >= 10 || (nextWave1.length > 0 && nextWave2.length > 0));
+
+    await deps.saveWaveCache({
+      contentHash,
+      area,
+      wave,
+      items: generated,
+      merged,
+      isComplete,
+    });
+
+    return {
+      status: 200,
+      body: {
+        mode: "live",
+        generationId,
+        wave,
+        questions: generated,
+      },
+    };
+  } catch {
+    if (wave === 1) {
+      await deps.refundCredit(generationId);
+    }
+    return {
+      status: 502,
+      body: {
+        error:
+          wave === 1
+            ? "Falha ao gerar questões. Seu crédito foi estornado e o material ficou salvo localmente."
+            : "Falha ao concluir a onda 2 em segundo plano.",
+      },
+    };
+  }
+}
