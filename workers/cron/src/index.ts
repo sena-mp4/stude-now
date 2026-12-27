@@ -1,4 +1,4 @@
-import { buildPushPayload, type PushSubscription } from "@pushforge/builder";
+import { buildPushHTTPRequest, type PushSubscription } from "@pushforge/builder";
 
 export interface CronEnv {
   NEXT_PUBLIC_SUPABASE_URL?: string;
@@ -120,19 +120,16 @@ export default {
             endpoint: sub.endpoint,
             keys: { p256dh: sub.p256dh, auth: sub.auth },
           };
-          const payload = await buildPushPayload(
-            {
-              data: JSON.stringify({ ...msg, url: "/painel" }),
+          const { endpoint, headers: pushHeaders, body } = await buildPushHTTPRequest({
+            privateJWK: privateJwk,
+            subscription,
+            message: {
+              payload: { ...msg, url: "/painel" },
+              adminContact: env.VAPID_SUBJECT,
               options: { ttl: 86400 },
             },
-            subscription,
-            {
-              subject: env.VAPID_SUBJECT,
-              publicKey: env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
-              privateKey: privateJwk,
-            },
-          );
-          await fetch(sub.endpoint, payload);
+          });
+          await fetch(endpoint, { method: "POST", headers: pushHeaders, body });
         } catch {
           console.warn("[cron] Falha ao enviar push individual.");
         }

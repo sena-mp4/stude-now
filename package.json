@@ -42,6 +42,7 @@
     "@types/react-dom": "latest",
     "@vitejs/plugin-react": "latest",
     "@vitejs/plugin-rsc": "latest",
+    "supabase": "^3.8.0",
     "tailwindcss": "^4.3.5",
     "typescript": "latest",
     "vite": "^8",
