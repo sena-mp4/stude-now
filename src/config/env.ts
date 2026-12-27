@@ -14,6 +14,9 @@ export function getEnvFlags() {
   const turnstileSecret = readEnv("TURNSTILE_SECRET_KEY");
   const vapidPublic = readEnv("NEXT_PUBLIC_VAPID_PUBLIC_KEY");
   const vapidPrivate = readEnv("VAPID_PRIVATE_JWK");
+  const resendKey = readEnv("RESEND_API_KEY");
+  const abacateKey = readEnv("ABACATEPAY_API_KEY");
+  const abacateWebhookSecret = readEnv("ABACATEPAY_WEBHOOK_SECRET");
 
   return {
     hasSupabase: Boolean(supabaseUrl && supabaseAnon),
@@ -21,6 +24,10 @@ export function getEnvFlags() {
     hasGemini: Boolean(geminiKey),
     hasTurnstile: Boolean(turnstileSite && turnstileSecret),
     hasVapid: Boolean(vapidPublic && vapidPrivate),
+    hasResend: Boolean(resendKey),
+    resendFromEmail: readEnv("RESEND_FROM_EMAIL") || "stude.now <oi@stude.now>",
+    hasAbacatePay: Boolean(abacateKey),
+    hasAbacatePayWebhookSecret: Boolean(abacateWebhookSecret),
     geminiModel: readEnv("GEMINI_MODEL") || "gemini-3.5-flash-lite",
     appUrl: readEnv("NEXT_PUBLIC_APP_URL") || "http://localhost:5173",
   };

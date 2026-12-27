@@ -1,0 +1,47 @@
+import { NextResponse } from "next/server";
+import { getEnvFlags, readEnv } from "@/config/env";
+import { handlePixCheckoutRequest } from "@/services/abacatepay";
+import { getSupabaseAdmin, getSupabaseServer } from "@/services/supabase-server";
+
+export async function POST(request: Request) {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "JSON inválido." }, { status: 400 });
+  }
+
+  const flags = getEnvFlags();
+  const apiKey = readEnv("ABACATEPAY_API_KEY");
+
+  const result = await handlePixCheckoutRequest(body, {
+    hasAbacatePay: flags.hasAbacatePay,
+    apiKey,
+    appUrl: flags.appUrl,
+    async getUser() {
+      const supabase = await getSupabaseServer();
+      if (!supabase) return null;
+      const { data } = await supabase.auth.getUser();
+      if (!data.user) return null;
+      return { id: data.user.id, email: data.user.email };
+    },
+    async recordPendingPayment(input) {
+      const admin = getSupabaseAdmin();
+      if (!admin) return;
+      await admin.from("payment_events").upsert(
+        {
+          provider: "abacatepay",
+          external_id: input.externalId,
+          user_id: input.userId,
+          plan_id: input.planId,
+          amount_cents: input.amountCents,
+          status: "pending",
+          raw_payload: input.rawPayload,
+        },
+        { onConflict: "external_id", ignoreDuplicates: true },
+      );
+    },
+  });
+
+  return NextResponse.json(result.body, { status: result.status });
+}

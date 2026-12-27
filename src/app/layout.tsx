@@ -3,9 +3,9 @@ import { ServiceWorkerRegister } from "@/ui/ServiceWorkerRegister";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Rascunho — Estude com seu material",
+  title: "stude.now — Estude com seu material",
   description:
-    "Transforme PDFs, fotos e anotações em questões curtas e receba sua nota na hora.",
+    "Transforme PDFs, fotos, áudios e anotações em questões curtas e receba sua nota na hora.",
   manifest: "/manifest.webmanifest",
 };
 

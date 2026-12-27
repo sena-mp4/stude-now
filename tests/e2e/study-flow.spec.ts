@@ -5,6 +5,8 @@ const MINIMAL_PDF_BUFFER = Buffer.from(
   "utf8",
 );
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 async function dismissOnboardingIfPresent(page: import("@playwright/test").Page) {
   const modal = page.getByTestId("onboarding-modal");
   const appeared = await modal
@@ -17,14 +19,36 @@ async function dismissOnboardingIfPresent(page: import("@playwright/test").Page)
   }
 }
 
-test.describe("Fluxo redesenhado Rascunho e degradacao local", () => {
-  test("onboarding -> capa temas -> Psicologia abre em Material -> responder com teclado -> FSRS -> reload e offline", async ({
+test.describe("Fluxo stude.now MVP, agregador Estudar e planos Pix", () => {
+  test("marca stude.now em /, /estudar, /conta, title e manifest.webmanifest sem Rascunho", async ({
     page,
-    context,
+  }) => {
+    const manifestRes = await page.request.get("/manifest.webmanifest");
+    expect(manifestRes.ok()).toBe(true);
+    const manifest = (await manifestRes.json()) as { name?: string; short_name?: string };
+    expect(manifest.name).toBe("stude.now");
+    expect(manifest.short_name).toBe("stude.now");
+    expect(JSON.stringify(manifest)).not.toMatch(/rascunho/i);
+
+    for (const route of ["/", "/estudar", "/conta"]) {
+      await page.goto(route);
+      await dismissOnboardingIfPresent(page);
+
+      const title = await page.title();
+      expect(title).toContain("stude.now");
+      expect(title).not.toMatch(/rascunho/i);
+
+      await expect(page.getByText("stude.now").first()).toBeVisible();
+      const bodyText = await page.locator("body").innerText();
+      expect(bodyText).not.toMatch(/rascunho/i);
+    }
+  });
+
+  test("onboarding -> Inicio abre direto na CaptureBox sem cards de area nem aba raciocinio -> material pendente -> Estudar", async ({
+    page,
   }) => {
     await page.goto("/");
 
-    // Onboarding appears on first visit and explains the app cleanly
     const modal = page.getByTestId("onboarding-modal");
     await expect(modal).toBeVisible();
     await page.getByTestId("onboarding-next").click();
@@ -32,24 +56,46 @@ test.describe("Fluxo redesenhado Rascunho e degradacao local", () => {
     await page.getByTestId("onboarding-next").click();
     await expect(modal).toBeHidden();
 
-    // Broad themes visible on Home without giant filler heading
-    await expect(page.getByTestId("area-btn-psicologia")).toBeVisible();
-    await expect(page.getByTestId("area-btn-ciencias-sociais")).toContainText(
-      "Ciências Sociais Humanizadas",
-    );
+    // CaptureBox tabs visible directly on Home
+    await expect(page.getByRole("tab", { name: "Nota" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "PDF" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "Foto" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "Áudio" })).toBeVisible();
 
-    await page.getByTestId("area-btn-psicologia").click();
-    await expect(page).toHaveURL(/\/estudar\?area=psicologia/);
+    // Zero colored area cards and zero "raciocinio" tabs
+    await expect(page.locator("[data-testid^='area-btn-']")).toHaveCount(0);
+    await expect(page.getByRole("tab", { name: /raciocínio/i })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^(Psicologia|Ciências Sociais|Humanas|Exatas)$/i })).toHaveCount(0);
 
-    // Opens directly on Material view with subtle privacy line
     await expect(
-      page.getByText("Não bote seus dados pessoais reais de pacientes."),
+      page.getByText("Não envie dados pessoais reais de pacientes ou terceiros."),
     ).toBeVisible();
 
-    // Enter quiz mode
+    // Submit note -> demo mode saves pending material + links to /estudar
+    await page
+      .getByPlaceholder(/Cole seu resumo/i)
+      .fill("Na teoria de Piaget, a acomodação modifica esquemas diante de dados novos.");
+    await page.getByRole("button", { name: "Criar questões" }).click();
+
+    await expect(page.getByTestId("capture-status")).toContainText(/Material salvo localmente/i, {
+      timeout: 10000,
+    });
+    await expect(page.getByTestId("home-pending-card")).toBeVisible();
+
+    await page.getByTestId("home-go-estudar").click();
+    await expect(page).toHaveURL(/\/estudar/);
+    await expect(page.getByTestId("materials-aggregate")).toContainText(/Nota:/);
+  });
+
+  test("Estudar permite praticar com teclado, FSRS, reload e modo offline", async ({
+    page,
+    context,
+  }) => {
+    await page.goto("/estudar");
+    await dismissOnboardingIfPresent(page);
+
     await page.getByTestId("start-quiz-btn").click();
     await expect(page.getByTestId("question-stem")).toBeVisible({ timeout: 5000 });
-
     await page.keyboard.press("2");
     await page.keyboard.press("Enter");
 
@@ -81,20 +127,26 @@ test.describe("Fluxo redesenhado Rascunho e degradacao local", () => {
   test("mobile 390x844 sem rolagem horizontal e com alvos >= 44px", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
 
-    for (const url of ["/", "/estudar?area=psicologia", "/estudar?area=psicologia&praticar=1", "/conta"]) {
+    for (const url of ["/", "/estudar", "/estudar?praticar=1", "/conta"]) {
       await page.goto(url);
       await page.waitForLoadState("domcontentloaded");
       await dismissOnboardingIfPresent(page);
 
       const metrics = await page.evaluate(() => {
         const overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
-        const buttons = Array.from(document.querySelectorAll("button, [data-testid^='area-btn-']"));
+        const buttons = Array.from(
+          document.querySelectorAll("button, header a[href], nav a[href], main a[href]"),
+        );
         const tooSmall = buttons
-          .map((el) => ({
-            text: (el.textContent || "").trim().slice(0, 30),
-            height: Math.round(el.getBoundingClientRect().height),
-          }))
-          .filter((b) => b.height > 0 && b.height < 44);
+          .map((el) => {
+            const rect = el.getBoundingClientRect();
+            return {
+              text: (el.textContent || "").trim().slice(0, 30),
+              height: Math.round(rect.height),
+              width: Math.round(rect.width),
+            };
+          })
+          .filter((b) => b.width > 0 && b.height > 0 && b.height < 44);
         return { overflow, tooSmall };
       });
 
@@ -103,7 +155,7 @@ test.describe("Fluxo redesenhado Rascunho e degradacao local", () => {
     }
   });
 
-  test("alternancia claro/escuro e renderizacao KaTeX em Exatas", async ({ page }) => {
+  test("alternancia claro/escuro e renderizacao KaTeX em /estudar", async ({ page }) => {
     await page.goto("/estudar?area=exatas&praticar=1");
     await dismissOnboardingIfPresent(page);
     await expect(page.getByTestId("question-stem")).toBeVisible();
@@ -117,23 +169,12 @@ test.describe("Fluxo redesenhado Rascunho e degradacao local", () => {
     expect(["light", "dark"]).toContain(after);
   });
 
-  test("estudar aceita nota curta e upload de PDF em modo demo sem erro", async ({ page }) => {
+  test("Home aceita upload de PDF em modo demo sem erro", async ({ page }) => {
     const pageErrors: string[] = [];
     page.on("pageerror", (err) => pageErrors.push(err.message));
 
-    await page.goto("/estudar");
+    await page.goto("/");
     await dismissOnboardingIfPresent(page);
-    await expect(
-      page.getByText("Não bote seus dados pessoais reais de pacientes."),
-    ).toBeVisible();
-
-    await page
-      .getByPlaceholder(/Cole seu resumo/i)
-      .fill("Na teoria de Piaget, a acomodação modifica esquemas diante de dados novos.");
-    await page.getByRole("button", { name: "Criar questões" }).click();
-    await expect(page.getByTestId("capture-status")).toContainText(/Material salvo localmente/i, {
-      timeout: 10000,
-    });
 
     await page.getByRole("tab", { name: "PDF" }).click();
     const fileInput = page.locator('input[type="file"][accept="application/pdf"]');
@@ -150,7 +191,7 @@ test.describe("Fluxo redesenhado Rascunho e degradacao local", () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test("navegacao com exatamente 3 abas e conta com planos crescentes + exclusao expansivel", async ({
+  test("navegacao com 3 abas e Conta com 5 planos ativos crescentes via Pix + exclusao expansivel", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -163,14 +204,21 @@ test.describe("Fluxo redesenhado Rascunho e degradacao local", () => {
 
     await bottomNav.getByRole("link", { name: "Estudar" }).click();
     await expect(page).toHaveURL(/\/estudar/);
-    await expect(page.getByTestId("mode-material")).toBeVisible();
+    await expect(page.getByTestId("materials-aggregate")).toBeVisible();
 
     await bottomNav.getByRole("link", { name: "Conta" }).click();
     await expect(page).toHaveURL(/\/conta/);
     await expect(page.getByRole("button", { name: "Outro truque" })).toBeVisible();
     await expect(page.getByText(/Trial Reverso|Bloco II/i)).toHaveCount(0);
 
-    // Plans ordered cheapest to most expensive
+    // 5 plans active with "Assinar via Pix" ordered cheapest -> most expensive
+    const pixButtons = page.locator("[data-testid^='plan-pix-']");
+    await expect(pixButtons).toHaveCount(5);
+    for (const btn of await pixButtons.all()) {
+      await expect(btn).toBeEnabled();
+      await expect(btn).toContainText("Assinar via Pix");
+    }
+
     const priceTexts = await page
       .locator("section", { hasText: "Planos" })
       .locator("p.font-serif")
@@ -182,6 +230,10 @@ test.describe("Fluxo redesenhado Rascunho e degradacao local", () => {
       "R$ 99,00",
       "R$ 119,90",
     ]);
+
+    // Clicking Pix button calls /api/checkout/pix and surfaces status cleanly when unauthenticated/unconfigured
+    await page.getByTestId("plan-pix-boost").click();
+    await expect(page.getByTestId("checkout-status")).toBeVisible({ timeout: 5000 });
 
     // Privacy explanation appears only after clicking "Exclua sua conta"
     await expect(page.getByText("Privacidade e exclusão (LGPD)")).toBeHidden();
@@ -199,10 +251,9 @@ test.describe("Fluxo redesenhado Rascunho e degradacao local", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/estudar?area=psicologia&praticar=1");
+    await page.goto("/estudar?praticar=1");
     await dismissOnboardingIfPresent(page);
 
-    // Open hint on Q1 and verify it collapses automatically on Q2
     await page.getByRole("button", { name: "Ver pista" }).click();
     await expect(page.getByRole("button", { name: "Esconder pista" })).toBeVisible();
 
@@ -218,12 +269,10 @@ test.describe("Fluxo redesenhado Rascunho e degradacao local", () => {
 
     await expect(page.getByTestId("batch-complete")).toBeVisible();
     await expect(page.getByTestId("batch-grade")).toHaveText(/^\d+,\d$/);
-
-    // Sidebar StreakBadge updates live in the same tab without reload
     await expect(page.locator("aside").getByText("1 dia")).toBeVisible();
   });
 
-  test("onda 2 em segundo plano nao reseta questao ativa e contraste escuro >= 4.5:1", async ({
+  test("onda 1 entrega QuizSession no Inicio, onda 2 nao reseta selecao, UUIDs salvos e agregador em /estudar + contraste escuro >= 4.5:1", async ({
     page,
   }) => {
     await page.route("**/api/generate", async (route) => {
@@ -251,7 +300,6 @@ test.describe("Fluxo redesenhado Rascunho e degradacao local", () => {
         return;
       }
 
-      // Delay wave 2 so user is already selecting an answer on wave 1
       await new Promise((r) => setTimeout(r, 350));
       await route.fulfill({
         status: 200,
@@ -274,31 +322,10 @@ test.describe("Fluxo redesenhado Rascunho e degradacao local", () => {
       });
     });
 
-    await page.goto("/estudar?area=psicologia");
+    await page.goto("/");
     await dismissOnboardingIfPresent(page);
 
-    // Switch to dark mode and verify primary emerald button contrast >= 4.5:1
-    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
-    const contrast = await page.getByTestId("start-quiz-btn").evaluate((el) => {
-      const style = getComputedStyle(el);
-      const parseRgb = (s: string) => {
-        const m = s.match(/\d+/g);
-        return m ? m.slice(0, 3).map(Number) : [0, 0, 0];
-      };
-      const lum = ([r, g, b]: number[]) => {
-        const toLin = (c: number) => {
-          const v = c / 255;
-          return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-        };
-        return 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
-      };
-      const l1 = lum(parseRgb(style.color));
-      const l2 = lum(parseRgb(style.backgroundColor));
-      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-    });
-    expect(contrast).toBeGreaterThanOrEqual(4.5);
-
-    // Submit note -> wave 1 opens quiz -> select option -> wait past wave 2 -> still on wave 1 with selection preserved
+    // Submit note on Home -> Wave 1 opens QuizSession directly
     await page
       .getByPlaceholder(/Cole seu resumo/i)
       .fill("Na teoria de Piaget, a acomodação modifica esquemas diante de dados novos.");
@@ -308,9 +335,53 @@ test.describe("Fluxo redesenhado Rascunho e degradacao local", () => {
     await page.getByTestId("option-1").click();
     await expect(page.getByTestId("option-1")).toHaveAttribute("aria-pressed", "true");
 
-    // Wait for wave 2 to land and assert active question + selection were NOT reset
+    // Wait for Wave 2 -> active selection and stem remain intact
     await page.waitForTimeout(550);
     await expect(page.getByTestId("question-stem")).toContainText("onda 1");
     await expect(page.getByTestId("option-1")).toHaveAttribute("aria-pressed", "true");
+
+    // LocalMaterial and StoredQuestion IDs must be valid UUIDs
+    const stored = await page.evaluate(() => {
+      const raw = localStorage.getItem("caderno:v1");
+      return raw ? JSON.parse(raw) : null;
+    });
+    expect(stored.materials.length).toBeGreaterThanOrEqual(1);
+    expect(stored.materials[0].id).toMatch(UUID_RE);
+    expect(stored.questions.length).toBe(2);
+    for (const q of stored.questions) {
+      expect(q.id).toMatch(UUID_RE);
+      expect(q.materialId).toBe(stored.materials[0].id);
+    }
+
+    // Navigate to /estudar -> material + 2 questions aggregated
+    await page.goto("/estudar");
+    await expect(page.getByTestId(`material-card-${stored.materials[0].id}`)).toBeVisible();
+    await expect(page.getByTestId(`respond-material-${stored.materials[0].id}`)).toContainText(
+      "Responder lote (2)",
+    );
+
+    // Switch to dark mode and verify primary emerald button contrast >= 4.5:1
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    await expect
+      .poll(async () =>
+        page.getByTestId("start-quiz-btn").evaluate((el) => {
+          const style = getComputedStyle(el);
+          const parseRgb = (s: string) => {
+            const m = s.match(/\d+/g);
+            return m ? m.slice(0, 3).map(Number) : [0, 0, 0];
+          };
+          const lum = ([r, g, b]: number[]) => {
+            const toLin = (c: number) => {
+              const v = c / 255;
+              return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+            };
+            return 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+          };
+          const l1 = lum(parseRgb(style.color));
+          const l2 = lum(parseRgb(style.backgroundColor));
+          return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        }),
+      )
+      .toBeGreaterThanOrEqual(4.5);
   });
 });

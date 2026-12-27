@@ -16,6 +16,26 @@ export interface LocalClass {
   isPublicLink: boolean;
 }
 
+export interface LocalMaterial {
+  id: string; // crypto.randomUUID()
+  classId?: string;
+  kind: "nota" | "pdf" | "foto" | "audio";
+  label: string;
+  contentHash: string;
+  excerpt?: string;
+  questionIds: string[];
+  status: "ready" | "partial" | "pending";
+  pendingReason?: string;
+  createdAt: string;
+}
+
+export interface RemoteProfileCache {
+  plan: string;
+  trialEndsAt: string;
+  planEndsAt: string | null;
+  creditsUsed: number;
+}
+
 export interface PendingMaterial {
   id: string;
   classId: string;
@@ -34,6 +54,7 @@ export interface LocalAppState {
   trialStartedAt: string;
   streak: StreakState;
   classes: LocalClass[];
+  materials: LocalMaterial[];
   questions: StoredQuestion[];
   cards: Record<string, SerializedCard>;
   wrongQuestionIds: string[];
@@ -43,6 +64,7 @@ export interface LocalAppState {
   };
   hasSeenLoginPrompt: boolean;
   pendingMaterials: PendingMaterial[];
+  remoteProfile?: RemoteProfileCache | null;
   theme: "system" | "light" | "dark";
 }
 
@@ -61,14 +83,15 @@ export function createDefaultState(now: Date = new Date()): LocalAppState {
     classes: [
       {
         id: "local-psico-1",
-        title: "Psicologia Cognitiva",
+        title: "Minha turma",
         area: "psicologia",
         examDate: null,
         examLabel: "P1",
-        shareSlug: "psico-cognitiva",
+        shareSlug: "minha-turma",
         isPublicLink: true,
       },
     ],
+    materials: [],
     questions: [],
     cards: {},
     wrongQuestionIds: [],
@@ -78,6 +101,7 @@ export function createDefaultState(now: Date = new Date()): LocalAppState {
     },
     hasSeenLoginPrompt: false,
     pendingMaterials: [],
+    remoteProfile: null,
     theme: "system",
   };
 }
@@ -115,15 +139,96 @@ export function loadLocalState(
       ...parsed,
       streak: parsed.streak ? { ...fallback.streak, ...parsed.streak } : fallback.streak,
       classes: Array.isArray(parsed.classes) && parsed.classes.length > 0 ? parsed.classes : fallback.classes,
+      materials: Array.isArray(parsed.materials) ? parsed.materials : [],
       questions: Array.isArray(parsed.questions) ? parsed.questions : [],
       cards: parsed.cards && typeof parsed.cards === "object" ? parsed.cards : {},
       wrongQuestionIds: Array.isArray(parsed.wrongQuestionIds) ? parsed.wrongQuestionIds : [],
       pendingMaterials: Array.isArray(parsed.pendingMaterials) ? parsed.pendingMaterials : [],
+      remoteProfile: parsed.remoteProfile ?? null,
       answeredToday,
     };
   } catch {
     return fallback;
   }
+}
+
+export function upsertLocalMaterial(
+  materials: readonly LocalMaterial[],
+  incoming: LocalMaterial,
+): LocalMaterial[] {
+  const idx = materials.findIndex(
+    (m) =>
+      m.id === incoming.id ||
+      (Boolean(incoming.contentHash) &&
+        m.contentHash === incoming.contentHash &&
+        m.kind === incoming.kind),
+  );
+
+  if (idx === -1) {
+    return [incoming, ...materials];
+  }
+
+  const existing = materials[idx];
+  const mergedQuestionIds = Array.from(
+    new Set([...existing.questionIds, ...incoming.questionIds]),
+  );
+  const nextStatus =
+    incoming.status === "ready" || existing.status === "ready"
+      ? "ready"
+      : incoming.status === "partial" || existing.status === "partial"
+        ? "partial"
+        : incoming.status;
+
+  const updated: LocalMaterial = {
+    ...existing,
+    ...incoming,
+    id: existing.id || incoming.id,
+    label: incoming.label || existing.label,
+    excerpt: incoming.excerpt ?? existing.excerpt,
+    classId: incoming.classId ?? existing.classId,
+    questionIds: mergedQuestionIds,
+    status: nextStatus,
+    pendingReason: nextStatus === "pending" ? (incoming.pendingReason ?? existing.pendingReason) : undefined,
+    createdAt: existing.createdAt || incoming.createdAt,
+  };
+
+  return materials.map((m, i) => (i === idx ? updated : m));
+}
+
+export function mergeRemoteStudyData(
+  prev: LocalAppState,
+  remote: {
+    materials: LocalMaterial[];
+    questions: StoredQuestion[];
+    cards: Record<string, SerializedCard>;
+    profile: RemoteProfileCache | null;
+  },
+): LocalAppState {
+  let mergedMaterials = [...prev.materials];
+  for (const mat of remote.materials) {
+    mergedMaterials = upsertLocalMaterial(mergedMaterials, mat);
+  }
+
+  const questionMap = new Map<string, StoredQuestion>();
+  for (const q of remote.questions) {
+    questionMap.set(q.id, q);
+  }
+  for (const q of prev.questions) {
+    if (!questionMap.has(q.id)) {
+      questionMap.set(q.id, q);
+    }
+  }
+
+  return {
+    ...prev,
+    materials: mergedMaterials,
+    questions: Array.from(questionMap.values()),
+    cards: { ...remote.cards, ...prev.cards },
+    remoteProfile: remote.profile ?? prev.remoteProfile ?? null,
+    trialStartedAt: remote.profile?.trialEndsAt
+      ? prev.trialStartedAt
+      : prev.trialStartedAt,
+  };
 }
 
 export function saveLocalState(
@@ -134,7 +239,7 @@ export function saveLocalState(
   try {
     storage.setItem(LOCAL_STORE_KEY, JSON.stringify(state));
     if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event("rascunho:state"));
+      window.dispatchEvent(new Event("studenow:state"));
     }
     return true;
   } catch {
@@ -149,7 +254,7 @@ export function clearLocalState(
   try {
     storage.removeItem(LOCAL_STORE_KEY);
     if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event("rascunho:state"));
+      window.dispatchEvent(new Event("studenow:state"));
     }
   } catch {
     // ignore storage errors

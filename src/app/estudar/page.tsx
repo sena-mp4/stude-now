@@ -9,15 +9,15 @@ export default async function EstudarPage({ searchParams }: EstudarPageProps) {
   const params = await searchParams;
   const rawArea = params.area;
   const isValid = AREAS.some((a) => a.id === rawArea);
-  const initialArea: AreaId = isValid ? (rawArea as AreaId) : "psicologia";
+  const demoArea: AreaId = isValid ? (rawArea as AreaId) : "psicologia";
   const onlyErrors = params.modo === "erradas";
-  const startInQuiz = onlyErrors || params.praticar === "1";
+  const startPractice = onlyErrors || params.praticar === "1";
 
   return (
     <StudyClient
-      initialArea={initialArea}
+      demoArea={demoArea}
       onlyErrors={onlyErrors}
-      startInQuiz={startInQuiz}
+      startPractice={startPractice}
     />
   );
 }

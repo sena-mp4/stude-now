@@ -50,7 +50,3 @@ export const AREAS: readonly AreaConfig[] = [
 ] as const;
 
 export const AREA_IDS = AREAS.map((a) => a.id) as [AreaId, ...AreaId[]];
-
-export function getAreaConfig(id: string | null | undefined): AreaConfig {
-  return AREAS.find((a) => a.id === id) ?? AREAS[0];
-}

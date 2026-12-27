@@ -1,6 +1,6 @@
 {
-  "name": "Rascunho",
-  "short_name": "Rascunho",
+  "name": "stude.now",
+  "short_name": "stude.now",
   "description": "Transforme seu material de aula em questões rápidas com revisão inteligente.",
   "start_url": "/",
   "display": "standalone",

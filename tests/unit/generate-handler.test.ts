@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { buildGenerationPrompt } from "@/config/prompts";
 import {
   dedupeQuestionsByStem,
   handleGenerateRequest,
@@ -276,5 +277,43 @@ describe("handleGenerateRequest", () => {
       makeQuestion(3, "Outra pergunta diferente."),
     ]);
     expect(deduped).toHaveLength(2);
+  });
+
+  it("assume area padrao 'psicologia' quando omitida no payload", async () => {
+    const consumeCredit = vi.fn(async () => true);
+    const generate = vi.fn(async () => [makeQuestion(1)]);
+
+    const res = await handleGenerateRequest(
+      {
+        generationId: GEN_ID,
+        contentHash: VALID_HASH,
+        wave: 1,
+        text: "Material sem campo area explicito e com mais de vinte e cinco caracteres.",
+      },
+      null,
+      baseDeps({
+        hasGemini: true,
+        hasSupabase: true,
+        consumeCredit,
+        generate,
+      }),
+    );
+
+    expect(res.status).toBe(200);
+    expect(consumeCredit).toHaveBeenCalledWith(GEN_ID, VALID_HASH, "psicologia");
+    expect(generate).toHaveBeenCalledWith(expect.objectContaining({ area: "psicologia" }));
+  });
+
+  it("aplica regra geral de LaTeX no prompt independente da area", () => {
+    for (const area of ["psicologia", "ciencias-sociais", "humanas", "exatas"] as const) {
+      const prompt = buildGenerationPrompt({
+        area,
+        count: 2,
+        text: "Considere a formula $E = mc^2$ e calcule o resultado.",
+      });
+      expect(prompt).toContain("LaTeX");
+      expect(prompt).toContain("$...$");
+      expect(prompt).toContain("has_latex");
+    }
   });
 });

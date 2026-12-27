@@ -11,6 +11,7 @@ Regras obrigatórias para cada questão:
 - explanation: justificativa concisa da resposta certa e explicação da principal pegadinha.
 - source_excerpt: trecho LITERAL copiado exatamente da fonte fornecida, sem parafrasear.
 - has_latex: booleano indicando se há notação LaTeX no enunciado, alternativas ou explicação.
+- Sempre que o material envolver fórmulas, equações ou cálculos, use notação LaTeX entre $...$, marque has_latex como true e confira o cálculo passo a passo antes de definir correct_index.
 Retorne exclusivamente um array JSON válido seguindo o schema solicitado.
 `.trim();
 

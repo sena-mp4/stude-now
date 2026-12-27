@@ -1,0 +1,36 @@
+{
+  "brand": "stude.now",
+  "accountEmail": "jonas14bbb14@gmail.com",
+  "defaultModelId": "eleven_multilingual_v2",
+  "defaultVoiceId": "REPLACE_AFTER_HUMAN_CHECK_IN_ELEVENLABS",
+  "voiceSettings": {
+    "stability": 0.45,
+    "similarity_boost": 0.78,
+    "style": 0.25,
+    "use_speaker_boost": true
+  },
+  "targetLoudnessLufs": -14,
+  "tracks": [
+    {
+      "id": "draft-01-pdf-em-questoes",
+      "template": "draft-01-pdf-em-questoes.html",
+      "outputFile": "audio/draft-01-pdf-em-questoes.mp3",
+      "language": "pt-BR",
+      "text": "Para de ler quarenta páginas de PDF achando que está estudando. Quando você só passa o olho no resumo, na hora da prova dá branco. Eu prefiro jogar o arquivo direto no stude ponto now. Em segundos ele transforma a aula em cinco questões curtas, mostra onde você errou e agenda sua revisão pro dia certo antes da P1. O link está na bio, testa sem precisar cadastrar nada."
+    },
+    {
+      "id": "draft-02-cemiterio-caderno",
+      "template": "draft-02-cemiterio-caderno.html",
+      "outputFile": "audio/draft-02-cemiterio-caderno.mp3",
+      "language": "pt-BR",
+      "text": "A maioria dos seus resumos morre dentro de uma pasta no Drive. Você gasta duas horas deixando o título bonito e cinco minutos testando o que realmente entrou na cabeça. Pega a foto da lousa, um trecho de nota ou o PDF da aula, joga aqui e responde cinco questões logo depois da aula. Comenta ESTUDO que eu te mando o link direto."
+    },
+    {
+      "id": "draft-03-turma-whatsapp",
+      "template": "draft-03-turma-whatsapp.html",
+      "outputFile": "audio/draft-03-turma-whatsapp.mp3",
+      "language": "pt-BR",
+      "text": "Cinco erros que derrubam sua nota na semana de prova. Um: reler o slide inteiro três vezes sem fazer nenhuma questão. Dois: deixar tudo pra véspera e dormir quatro horas. Três: copiar resumo gigante do grupo da sala sem saber o que cai. Quatro: errar um conceito e não revisar dois dias depois. Cinco: ir pra prova sem saber sua prontidão. Joga o material da sua turma no stude ponto now e testa em três minutos. Comenta PROVA que eu te mando no direct."
+    }
+  ]
+}

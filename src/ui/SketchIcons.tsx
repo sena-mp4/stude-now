@@ -1,12 +1,10 @@
 "use client";
 
-import type { AreaId } from "@/config/areas";
-
 interface IconProps {
   className?: string;
 }
 
-/** Hand-drawn pencil & spark logo mark for Rascunho */
+/** Hand-drawn pencil & spark logo mark for stude.now */
 export function SketchBrandIcon({ className = "h-7 w-7" }: IconProps) {
   return (
     <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
@@ -199,127 +197,6 @@ export function SketchCheckIcon({ className = "h-5 w-5" }: IconProps) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-    </svg>
-  );
-}
-
-/** Hand-drawn theme illustrations for the 4 broad subject areas */
-export function SketchAreaIcon({
-  area,
-  className = "h-10 w-10",
-}: IconProps & { area: AreaId }) {
-  if (area === "psicologia") {
-    return (
-      <svg viewBox="0 0 44 44" fill="none" className={className} aria-hidden="true">
-        <path
-          d="M15 34C10 33 7.5 28.5 8.5 23.8C6.5 21 7.2 16 10.6 14.2C11.4 10 15.5 7.8 19.6 9.2C21.2 8 23.6 8 25.2 9.2C29.4 7.8 33.4 10.4 34 14.6C37.2 16.5 37.6 21.2 35.4 24C36.4 28.6 33.6 33 28.8 34"
-          fill="var(--emerald-soft)"
-          stroke="var(--emerald-dark)"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M22 10.5V33.5M14.5 18.5C17 18.5 19 20 19 22.5M29.5 18.5C27 18.5 25 20 25 22.5M15.5 26.5C17.8 25.5 19.5 26.2 21 28"
-          stroke="var(--emerald-dark)"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <circle cx="29" cy="26.5" r="2.2" fill="var(--amber)" />
-      </svg>
-    );
-  }
-
-  if (area === "ciencias-sociais") {
-    return (
-      <svg viewBox="0 0 44 44" fill="none" className={className} aria-hidden="true">
-        <circle
-          cx="15.5"
-          cy="15"
-          r="5"
-          fill="var(--plum-soft)"
-          stroke="var(--plum-dark)"
-          strokeWidth="2.3"
-        />
-        <circle
-          cx="29"
-          cy="16.5"
-          r="4.5"
-          fill="var(--amber-soft)"
-          stroke="var(--plum-dark)"
-          strokeWidth="2.3"
-        />
-        <path
-          d="M7.5 33.5C8 27.2 11.4 24 15.8 24C20.2 24 23.4 27.2 23.8 33.5"
-          fill="var(--plum-soft)"
-          stroke="var(--plum-dark)"
-          strokeWidth="2.3"
-          strokeLinecap="round"
-        />
-        <path
-          d="M23.5 33.5C24 28.3 26.8 25.5 30.2 25.5C33.6 25.5 36.2 28.3 36.5 33.5"
-          stroke="var(--plum-dark)"
-          strokeWidth="2.3"
-          strokeLinecap="round"
-        />
-        <path
-          d="M21.5 10.5L24.5 8.5"
-          stroke="var(--plum)"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
-
-  if (area === "humanas") {
-    return (
-      <svg viewBox="0 0 44 44" fill="none" className={className} aria-hidden="true">
-        <path
-          d="M7.5 12.5C12.5 10.8 18 11.5 22 14.8C26 11.5 31.5 10.8 36.5 12.5V32.5C31.5 30.8 26 31.5 22 34.5C18 31.5 12.5 30.8 7.5 32.5V12.5Z"
-          fill="var(--amber-soft)"
-          stroke="var(--amber-dark)"
-          strokeWidth="2.3"
-          strokeLinejoin="round"
-        />
-        <path d="M22 14.8V34.2" stroke="var(--amber-dark)" strokeWidth="2.2" strokeLinecap="round" />
-        <path
-          d="M12 18.5H17.5M12 23H17.5M26.5 18.5H32M26.5 23H32"
-          stroke="var(--ink-soft)"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
-
-  // exatas
-  return (
-    <svg viewBox="0 0 44 44" fill="none" className={className} aria-hidden="true">
-      <rect
-        x="8"
-        y="9"
-        width="28"
-        height="26"
-        rx="6"
-        fill="var(--cobalt-soft)"
-        stroke="var(--cobalt-dark)"
-        strokeWidth="2.3"
-      />
-      <path
-        d="M14 27C17 18 20.5 15 23.5 22C26 27.5 28.5 20.5 31 15.5"
-        stroke="var(--cobalt-dark)"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M13.5 15.5H18.5M16 13V18"
-        stroke="var(--amber-dark)"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      <circle cx="30" cy="27.5" r="2" fill="var(--emerald)" />
     </svg>
   );
 }

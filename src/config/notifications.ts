@@ -6,7 +6,7 @@ export interface PushStep {
 }
 
 /**
- * Escada de notificacoes Web Push do Rascunho.
+ * Escada de notificações Web Push do stude.now.
  */
 export const PUSH_LADDER: readonly PushStep[] = [
   {

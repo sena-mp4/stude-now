@@ -1,0 +1,176 @@
+{
+  "brand": "stude.now",
+  "appUrl": "https://estudo-sistema.estudo-sistema.workers.dev",
+  "personaAccounts": [
+    { "id": "acc-01", "persona": "Rotina de Medicina / Ciclos Clínicos", "niche": "medicina", "platformPriority": ["tiktok", "instagram"] },
+    { "id": "acc-02", "persona": "Calouro de Direito / OAB & P1", "niche": "direito", "platformPriority": ["tiktok", "instagram"] },
+    { "id": "acc-03", "persona": "Engenharia & Cálculo na Prática", "niche": "engenharia", "platformPriority": ["tiktok", "instagram"] },
+    { "id": "acc-04", "persona": "Vestibular & ENEM sem Madrugada", "niche": "vestibular", "platformPriority": ["tiktok", "instagram"] },
+    { "id": "acc-05", "persona": "Psicologia & Leitura de Artigos", "niche": "psicologia", "platformPriority": ["tiktok", "instagram"] },
+    { "id": "acc-06", "persona": "Administração & Provas de Semestre", "niche": "negocios", "platformPriority": ["tiktok", "instagram"] },
+    { "id": "acc-07", "persona": "Enfermagem & Farmacologia Rápida", "niche": "saude", "platformPriority": ["tiktok", "instagram"] },
+    { "id": "acc-08", "persona": "Concurso & Revisão Espaçada", "niche": "concursos", "platformPriority": ["tiktok", "instagram"] }
+  ],
+  "carousels": [
+    {
+      "id": "5-habitos-nota-9",
+      "niche": "faculdade",
+      "slide1Hook": "5 hábitos que subiram minhas notas na faculdade",
+      "slide1Sub": "(o 4º cortou minha revisão pela metade)",
+      "caption": "Eu parei de passar horas grifando slide e passei a testar o que realmente entrava depois da aula. Salva antes da sua próxima semana de provas.",
+      "hashtags": ["#faculdade", "#estudos", "#provas", "#universitario", "#rotinadeestudos"],
+      "slides": [
+        { "num": "1.", "title": "15 minutos logo depois da aula", "body": "Em vez de guardar o caderno e só abrir na véspera, respondo 5 questões do assunto no mesmo dia." },
+        { "num": "2.", "title": "Trocar releitura por pergunta seca", "body": "Ler 30 páginas dá sensação de progresso, mas só errar uma questão mostra onde você travou." },
+        { "num": "3.", "title": "Separar uma fila só com os erros", "body": "Não reviso o PDF inteiro de novo. Só volto nos pontos que errei na primeira tentativa." },
+        { "num": "4.", "title": "O site que eu uso pra transformar PDF em questão", "body": "Jogo o arquivo ou foto da lousa no stude.now e ele entrega 5 questões curtas na hora.", "isProductSlide": true, "screenshotHint": "Tela inicial do stude.now com caixa Nota | PDF | Foto | Áudio e lote de 5 questões" },
+        { "num": "5.", "title": "Dormir 7 horas antes da P1", "body": "Virar a madrugada estudando apaga justamente a memória de curto prazo que você precisava." },
+        { "num": "6.", "title": "Medir prontidão antes de fechar o caderno", "body": "Salva esse passo a passo pra testar na sua próxima matéria e segue pra mais." }
+      ]
+    },
+    {
+      "id": "5-erros-resumo-pdf",
+      "niche": "direito",
+      "slide1Hook": "5 erros que me faziam zerar mesmo lendo o PDF inteiro",
+      "slide1Sub": "(o 3º quase todo calouro comete)",
+      "caption": "Ter o resumo mais bonito do grupo não garante nota na P1. Mudar a ordem entre ler e responder mudou tudo pra mim.",
+      "hashtags": ["#direito", "#faculdade", "#estudando", "#p1", "#dicasdeestudo"],
+      "slides": [
+        { "num": "1.", "title": "Grifar mais de 40% da página", "body": "Quando tudo fica amarelo, seu cérebro não sabe o que realmente importa na hora da prova." },
+        { "num": "2.", "title": "Passar duas horas formatando título", "body": "Capa bonita no Notion não responde questão discursiva nem múltipla escolha." },
+        { "num": "3.", "title": "Estudar só o que já domina", "body": "É confortável revisar a matéria fácil e ignorar o capítulo que você erra sempre." },
+        { "num": "4.", "title": "Transformar o slide em teste em 30 segundos", "body": "Subo o PDF da aula no stude.now e já vejo na hora qual artigo ou conceito eu confundi.", "isProductSlide": true, "screenshotHint": "Aba Estudar do stude.now mostrando PDF enviado + card de questão corrigida" },
+        { "num": "5.", "title": "Estudar 4 horas seguidas sem pausa", "body": "Blocos de 35 minutos com 5 questões no final rendem mais que uma tarde inteira lendo." },
+        { "num": "6.", "title": "Deixar pra revisar na noite anterior", "body": "Salva isso pra sua próxima prova e segue o perfil pra mais rotina real." }
+      ]
+    },
+    {
+      "id": "6-regras-semana-de-prova",
+      "niche": "medicina",
+      "slide1Hook": "6 passos que eu sigo 7 dias antes da semana de prova",
+      "slide1Sub": "(sem virar a noite tomando café)",
+      "caption": "Quando acumula 400 slides em uma semana, o único jeito de não travar é focar só no que você está errando.",
+      "hashtags": ["#medicina", "#semanadeprova", "#estudos", "#resumos", "#faculdade"],
+      "slides": [
+        { "num": "1.", "title": "Listar as datas de todas as provas", "body": "Coloco quantos dias faltam pra cada matéria pra saber onde está o incêndio real." },
+        { "num": "2.", "title": "Cortar resumo novo na reta final", "body": "Faltando 5 dias, escrever resumo do zero só consome o tempo de resolver questão." },
+        { "num": "3.", "title": "Tirar foto da lousa direto no fim da aula", "body": "Caso clínico e esquema de quadro somem da memória em 24 horas se não viram prática." },
+        { "num": "4.", "title": "Minha caixa rápida de foto e PDF", "body": "Mando a foto da lousa ou o PDF pro stude.now e respondo 5 questões no ônibus mesmo.", "isProductSlide": true, "screenshotHint": "Foto da lousa enviada no stude.now + anel de prontidão em 82%" },
+        { "num": "5.", "title": "Refazer só a fila de erros no dia D-1", "body": "Na véspera, abro apenas as questões que errei durante a semana." },
+        { "num": "6.", "title": "Parar às 22h no dia anterior", "body": "Salva esse roteiro antes das provas e segue pra acompanhar a rotina." }
+      ]
+    },
+    {
+      "id": "5-sinais-estudo-passivo",
+      "niche": "engenharia",
+      "slide1Hook": "5 sinais de que eu estava fingindo estudar por 3 horas",
+      "slide1Sub": "(e o ajuste simples que resolveu)",
+      "caption": "Ficar cansado depois de 3 horas na biblioteca não significa que a matéria entrou. Olha os 5 sinais que eu cortei.",
+      "hashtags": ["#engenharia", "#calculo", "#universidade", "#estudo", "#foco"],
+      "slides": [
+        { "num": "1.", "title": "Assistir aula em 2x sem pausar", "body": "O vídeo termina em 20 minutos, mas você não consegue resolver o primeiro exercício sozinho." },
+        { "num": "2.", "title": "Copiar a resolução olhando o gabarito", "body": "Acompanhar o passo do professor parece óbvio até a folha em branco aparecer na prova." },
+        { "num": "3.", "title": "Trocar de pasta e app toda semana", "body": "Organizar etiqueta não aumenta nota. Responder pergunta difícil aumenta." },
+        { "num": "4.", "title": "Colar o trecho exato e testar na hora", "body": "No stude.now eu colo a explicação ou subo o PDF e ele monta questões com fórmulas na hora.", "isProductSlide": true, "screenshotHint": "Questão com fórmula matemática renderizada em KaTeX no stude.now" },
+        { "num": "5.", "title": "Nunca repetir o exercício 3 dias depois", "body": "Sem revisão espaçada em 3 e 7 dias, você esquece a fórmula antes da P2." },
+        { "num": "6.", "title": "Testar em blocos de 10 minutos", "body": "Salva essa lista pra sua próxima lista de cálculo e segue pra mais." }
+      ]
+    },
+    {
+      "id": "5-coisas-grupo-turma",
+      "niche": "turma",
+      "slide1Hook": "5 jeitos que nossa sala parou de se perder no WhatsApp",
+      "slide1Sub": "(o 4º salvou a P1 da turma)",
+      "caption": "Toda véspera de prova era a mesma confusão de 40 PDFs jogados no grupo da sala. Esse fluxo resolveu em 1 link.",
+      "hashtags": ["#turma", "#faculdade", "#universitarios", "#provafinal", "#dicas"],
+      "slides": [
+        { "num": "1.", "title": "Parar de mandar arquivo solto sem nome", "body": "Arquivo chamado 'aula_final_2_agora.pdf' ninguém acha na hora de revisar." },
+        { "num": "2.", "title": "Fixar um único link com data da prova", "body": "Todo mundo sabe exatamente quantos dias faltam e o que cai na P1." },
+        { "num": "3.", "title": "Dividir os resumos por disciplina", "body": "Cada aula vira um lote curto que qualquer aluno consegue fazer em 3 minutos no celular." },
+        { "num": "4.", "title": "Subir o material uma vez pro grupo inteiro", "body": "No modo Turma do stude.now a sala entra pelo mesmo link e responde as questões da matéria.", "isProductSlide": true, "screenshotHint": "Link de turma /t/ do stude.now aberto no celular com revisão de 2 minutos" },
+        { "num": "5.", "title": "Comparar onde a sala mais erra", "body": "Se metade da turma errou o mesmo tópico, já sabemos o que cobrar na monitoria." },
+        { "num": "6.", "title": "Fazer um simulado rápido antes de dormir", "body": "Salva pra mandar pro representante da sua sala e segue pra mais." }
+      ]
+    },
+    {
+      "id": "5-ajustes-audio-aula",
+      "niche": "psicologia",
+      "slide1Hook": "5 ajustes que eu fiz pra não esquecer aula teórica densa",
+      "slide1Sub": "(o 4º leva 90 segundos no fim da aula)",
+      "caption": "Em matérias com muito conceito parecido, reler o texto dá falso conforto. Testar as diferenças logo no final fixa bem mais.",
+      "hashtags": ["#psicologia", "#humanas", "#faculdade", "#artigos", "#estudar"],
+      "slides": [
+        { "num": "1.", "title": "Anotar em 4 linhas o ponto central do autor", "body": "Se não cabe em 4 linhas, você ainda só copiou o slide sem entender a tese." },
+        { "num": "2.", "title": "Gravar 60 segundos explicando em voz alta", "body": "Falar o conceito sem olhar o caderno mostra imediatamente onde o raciocínio quebra." },
+        { "num": "3.", "title": "Comparar dois conceitos parecidos lado a lado", "body": "Prova teórica quase sempre cobra a diferença sutil entre duas escolas ou autores." },
+        { "num": "4.", "title": "Jogar o áudio ou texto direto em questões", "body": "Eu mando o áudio de 60s ou trecho do artigo no stude.now e respondo 5 perguntas ali mesmo.", "isProductSlide": true, "screenshotHint": "Aba Áudio/Nota do stude.now gerando 5 questões de um trecho teórico" },
+        { "num": "5.", "title": "Revisar em 3 dias sem abrir o livro", "body": "Tentar lembrar primeiro e só depois olhar o trecho da fonte triplica a retenção." },
+        { "num": "6.", "title": "Trocar 1 hora de cópia por 10 min de teste", "body": "Salva pra testar na sua próxima leitura de artigo e segue pra mais." }
+      ]
+    }
+  ],
+  "motionVariants": [
+    {
+      "id": "var-01-direito-p1",
+      "template": "template-base.html",
+      "variables": {
+        "hookTop": "para de ler 60 páginas",
+        "hookBottom": "sem lembrar nada",
+        "accent": "#158A43",
+        "paper": "#FBF8F1",
+        "ink": "#1F1D1A",
+        "floodWord": "5 questões do seu pdf",
+        "ctaLine": "testa grátis no stude.now"
+      }
+    },
+    {
+      "id": "var-02-medicina-lousa",
+      "template": "template-base.html",
+      "variables": {
+        "hookTop": "tirou foto da lousa",
+        "hookBottom": "e nunca mais abriu?",
+        "accent": "#225DA0",
+        "paper": "#FBF8F1",
+        "ink": "#1F1D1A",
+        "floodWord": "foto vira simulado em 15s",
+        "ctaLine": "comenta PROVA pro link"
+      }
+    },
+    {
+      "id": "var-03-vespera-calculo",
+      "template": "template-base.html",
+      "variables": {
+        "hookTop": "faltam 2 dias pra p1",
+        "hookBottom": "e 80 slides abertos",
+        "accent": "#D42C3D",
+        "paper": "#FBF8F1",
+        "ink": "#1F1D1A",
+        "floodWord": "foca só no que você erra",
+        "ctaLine": "abre direto em stude.now"
+      }
+    }
+  ],
+  "dmDrafts": [
+    {
+      "keyword": "PROVA",
+      "triggerPlatform": "Instagram / TikTok Comentários",
+      "draftOnly": true,
+      "replyPublic": "Te mandei o link direto no direct!",
+      "replyDm": "Oi! Aqui está o link direto do stude.now: https://estudo-sistema.estudo-sistema.workers.dev — dá pra colar um resumo, PDF ou foto da lousa e testar 5 questões na hora sem precisar criar conta antes."
+    },
+    {
+      "keyword": "ESTUDO",
+      "triggerPlatform": "Instagram / TikTok Comentários",
+      "draftOnly": true,
+      "replyPublic": "Mandei no seu direct agora!",
+      "replyDm": "Oi! Esse é o link do stude.now que mostrei no vídeo: https://estudo-sistema.estudo-sistema.workers.dev — joga seu próximo PDF ou anotação lá e me conta quantas você acertou de primeira."
+    },
+    {
+      "keyword": "TURMA",
+      "triggerPlatform": "Instagram / TikTok Comentários",
+      "draftOnly": true,
+      "replyPublic": "Enviei os detalhes da turma no seu direct!",
+      "replyDm": "Oi! No plano Turma do stude.now você sobe o material uma vez e manda 1 link no WhatsApp pra até 50 alunos responderem as mesmas questões. Dá pra testar grátis por 17 dias em https://estudo-sistema.estudo-sistema.workers.dev/conta"
+    }
+  ]
+}

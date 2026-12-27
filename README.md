@@ -1,14 +1,14 @@
-# Caderno Cobrador — Aplicativo Universitário de Estudo
+# stude.now — Aplicativo Universitário de Estudo
 
-Implementação das **Etapas 1, 2 e 3** (e preparação da **Etapa 4**, sem deploy automático) descritas em [specs.md](specs.md). As Etapas 5 e 6 (Bloco II: pagamentos Pix via AbacatePay, mídia paga e expansão comercial) permanecem desativadas até a validação de retenção e receita.
+O **stude.now** transforma PDFs, fotos de caderno, anotações e áudios curtos em questões de múltipla escolha com revisão espaçada (`ts-fsrs`), nota imediata e exportação para Anki.
 
 ## Modo demonstração (sem chaves)
 
-O app funciona localmente sem nenhuma credencial externa:
-- Capa de 5 segundos (`/`) com 4 áreas (`Psicologia`, `Ciências Sociais`, `Humanas` e `Exatas`).
-- Banco demonstrativo com 5 questões por área (incluindo LaTeX em Exatas) e `source_excerpt` literal.
-- Agendamento FSRS-7 via `ts-fsrs` (`DefaultScheduler()`, `preview()` dinâmico e `review()` imutável).
-- Persistência em `localStorage` (`caderno:v1`), streak com 1 congelamento mensal, exportação CSV para Anki e exclusão local LGPD.
+O app funciona localmente sem credenciais externas:
+- Tela inicial (`/`) direta na caixa de envio de material (`Nota`, `PDF`, `Foto`, `Áudio`) com entrega em duas ondas.
+- Aba `Estudar` (`/estudar`) agregando materiais enviados, questões geradas, revisão FSRS, fila de erros, anel de prontidão, turmas (`/t/[share_slug]`) e exportação CSV para Anki.
+- Banco demonstrativo local (incluindo LaTeX via KaTeX) com `source_excerpt` literal.
+- Persistência em `localStorage` (`caderno:v1`), sequência diária com 1 escudo mensal e exclusão local LGPD.
 
 ## Variáveis de ambiente
 
@@ -18,11 +18,13 @@ Copie `.env.example` para `.env.local` (nunca commite valores reais):
 - `GEMINI_API_KEY`, `GEMINI_MODEL` (padrão `gemini-3.5-flash-lite`)
 - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`
 - `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_JWK`, `VAPID_SUBJECT`
+- `RESEND_API_KEY`, `RESEND_FROM_EMAIL`
+- `ABACATEPAY_API_KEY`, `ABACATEPAY_WEBHOOK_SECRET`
 - `NEXT_PUBLIC_APP_URL`
 
-## Banco Supabase (Etapa 2)
+## Banco Supabase
 
-Aplique a migration [supabase/migrations/0001_init.sql](supabase/migrations/0001_init.sql) no projeto Supabase (SQL Editor ou CLI). Ela cria as 6 entidades (`profiles`, `classes`, `class_members`, `question_caches`, `questions`, `push_subscriptions`), ativa RLS, bloqueia `question_caches` para clientes, cria o trigger de Trial Reverso (17 dias) e define a função atômica `consume_credit()`.
+Aplique as migrations em [supabase/migrations/](supabase/migrations/) (`0001_init.sql` e `0002_materials_payments.sql`) no projeto Supabase. Elas definem `profiles`, `classes`, `class_members`, `question_caches`, `generation_leases`, `materials`, `questions`, `push_subscriptions` e `payment_events` com Row Level Security (RLS) e funções atômicas server-side.
 
 ## Comandos
 
@@ -34,9 +36,6 @@ npm run build      # Build de produção vinext/Cloudflare
 npm run test:e2e   # Testes E2E Chromium (Playwright)
 ```
 
-## Deploy manual (Etapa 4 — Bloco I)
+## Deploy
 
-Quando quiser publicar na Cloudflare Workers (conta gratuita):
-1. Configure os segredos via `wrangler secret put` para o Worker principal (`wrangler.jsonc`) e para o Cron (`workers/cron/wrangler.jsonc`, agenda `0 9 */3 * *`).
-2. Rode `npm run build` e depois `npm run deploy`.
-3. Publique o Cron separado dentro de `workers/cron/` com `npx wrangler deploy`.
+Configure os segredos via `wrangler secret put` para o Worker principal (`wrangler.jsonc`) e para o Cron (`workers/cron/wrangler.jsonc`, agenda `0 9 */3 * *`). Em seguida, rode `npm run build` e `npm run deploy`, e publique o Cron em `workers/cron/` com `npx wrangler deploy`.

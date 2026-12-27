@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { SketchBrandIcon, SketchCheckIcon, SketchFlameIcon } from "./SketchIcons";
 
-const ONBOARDING_KEY = "rascunho:onboarded:v1";
+const ONBOARDING_KEY = "studenow:onboarded:v1";
+const LEGACY_ONBOARDING_KEY = "rascunho:onboarded:v1";
 
 interface OnboardingModalProps {
   forceOpen?: boolean;
@@ -42,7 +43,9 @@ export function OnboardingModal({ forceOpen = false, onCloseExternal }: Onboardi
       return;
     }
     try {
-      const seen = window.localStorage.getItem(ONBOARDING_KEY);
+      const seen =
+        window.localStorage.getItem(ONBOARDING_KEY) ||
+        window.localStorage.getItem(LEGACY_ONBOARDING_KEY);
       if (!seen) {
         setOpen(true);
       }

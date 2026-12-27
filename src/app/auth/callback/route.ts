@@ -4,7 +4,7 @@ import { getSupabaseServer } from "@/services/supabase-server";
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") || "/painel";
+  const next = searchParams.get("next") || "/estudar";
 
   if (code) {
     const supabase = await getSupabaseServer();
@@ -13,6 +13,6 @@ export async function GET(request: Request) {
     }
   }
 
-  const safePath = next.startsWith("/") ? next : "/painel";
+  const safePath = next.startsWith("/") && !next.startsWith("//") ? next : "/estudar";
   return NextResponse.redirect(`${origin}${safePath}`);
 }

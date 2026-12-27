@@ -1,4 +1,4 @@
-const CACHE_NAME = "rascunho-shell-v2";
+const CACHE_NAME = "studenow-shell-v1";
 const SHELL_URLS = ["/", "/estudar", "/conta", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -47,7 +47,7 @@ self.addEventListener("fetch", (event) => {
 
 self.addEventListener("push", (event) => {
   const data = event.data ? event.data.json() : {};
-  const title = data.title || "Rascunho";
+  const title = data.title || "stude.now";
   const body = data.body || "5 questões rápidas para manter sua sequência.";
   event.waitUntil(
     self.registration.showNotification(title, {

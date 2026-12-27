@@ -30,6 +30,8 @@ export interface StoredQuestion extends GeneratedQuestion {
   id: string;
   area: "psicologia" | "ciencias-sociais" | "humanas" | "exatas";
   classId?: string;
+  materialId?: string;
+  contentHash?: string;
   sourceLabel?: string;
   isDemo?: boolean;
 }

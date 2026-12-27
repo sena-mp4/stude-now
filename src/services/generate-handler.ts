@@ -8,7 +8,7 @@ const GenerateBodySchema = z
   .object({
     generationId: z.string().uuid("generationId inválido (UUID esperado)"),
     contentHash: z.string().regex(/^[a-fA-F0-9]{64}$/, "contentHash inválido (SHA-256 hex)"),
-    area: z.enum(AREA_IDS),
+    area: z.enum(AREA_IDS).optional().default("psicologia"),
     wave: z.union([z.literal(1), z.literal(2)]),
     text: z.string().max(40000).optional(),
     inline: z

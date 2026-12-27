@@ -67,10 +67,10 @@ export function AppShell({ children }: AppShellProps) {
 
     syncStreak();
     window.addEventListener("storage", syncStreak);
-    window.addEventListener("rascunho:state", syncStreak);
+    window.addEventListener("studenow:state", syncStreak);
     return () => {
       window.removeEventListener("storage", syncStreak);
-      window.removeEventListener("rascunho:state", syncStreak);
+      window.removeEventListener("studenow:state", syncStreak);
     };
   }, [pathname]);
 
@@ -85,10 +85,10 @@ export function AppShell({ children }: AppShellProps) {
         <div className="space-y-7">
           <Link
             href="/"
-            className="flex items-center gap-2.5 px-2 font-serif text-2xl font-semibold tracking-tight text-[var(--ink)]"
+            className="flex min-h-[44px] items-center gap-2.5 px-2 font-serif text-2xl font-semibold tracking-tight text-[var(--ink)]"
           >
             <SketchBrandIcon className="h-8 w-8 shrink-0" />
-            <span>Rascunho</span>
+            <span>stude.now</span>
           </Link>
 
           <nav className="space-y-2" aria-label="Navegação principal">
@@ -131,10 +131,10 @@ export function AppShell({ children }: AppShellProps) {
         <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b-2 border-[var(--line)] bg-[var(--surface)]/95 px-4 py-2.5 backdrop-blur-sm lg:hidden">
           <Link
             href="/"
-            className="flex items-center gap-2 truncate font-serif text-xl font-semibold tracking-tight text-[var(--ink)]"
+            className="flex min-h-[44px] items-center gap-2 truncate font-serif text-xl font-semibold tracking-tight text-[var(--ink)]"
           >
             <SketchBrandIcon className="h-7 w-7 shrink-0" />
-            <span>Rascunho</span>
+            <span>stude.now</span>
           </Link>
           <div className="flex shrink-0 items-center gap-2">
             <StreakBadge

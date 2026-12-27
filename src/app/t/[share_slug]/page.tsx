@@ -1,4 +1,3 @@
-import { getAreaConfig } from "@/config/areas";
 import { getEnvFlags } from "@/config/env";
 import { getSupabaseAdmin } from "@/services/supabase-server";
 import { AppShell } from "@/ui/AppShell";
@@ -15,7 +14,6 @@ export default async function ClassPage({ params }: ClassPageProps) {
   let serverClass: {
     id: string;
     title: string;
-    areaLabel: string;
     memberCount: number;
   } | null = null;
 
@@ -23,7 +21,7 @@ export default async function ClassPage({ params }: ClassPageProps) {
   if (admin) {
     const { data: cls } = await admin
       .from("classes")
-      .select("id, title, area_profile, is_public_link")
+      .select("id, title, is_public_link")
       .eq("share_slug", shareSlug)
       .eq("is_public_link", true)
       .maybeSingle();
@@ -37,7 +35,6 @@ export default async function ClassPage({ params }: ClassPageProps) {
       serverClass = {
         id: cls.id,
         title: cls.title,
-        areaLabel: getAreaConfig(cls.area_profile).label,
         memberCount: count ?? 0,
       };
     }

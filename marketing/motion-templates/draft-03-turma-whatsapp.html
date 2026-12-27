@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Draft 03 — 5 Erros na Véspera + Turma WhatsApp (stude.now · Estilo #11)</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #13161b;
+        font-family: "Inter", sans-serif;
+        color: #f4f1ea;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        background: radial-gradient(circle at 50% 25%, #1c2028 0%, #13161b 75%);
+        overflow: hidden;
+      }
+      .clip { position: absolute; inset: 0; }
+      .hud-list {
+        position: absolute;
+        top: 170px;
+        left: 72px;
+        width: 560px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 24px;
+        font-weight: 700;
+        color: #fcd34d;
+      }
+      .hud-timer {
+        position: absolute;
+        top: 165px;
+        right: 135px;
+        width: 150px;
+        height: 150px;
+        border-radius: 999px;
+        border: 6px solid #e59008;
+        background: #1a1e25;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-family: "JetBrains Mono", monospace;
+      }
+      .card-slot {
+        position: absolute;
+        left: 72px;
+        right: 140px;
+        top: 560px;
+        background: #1a1e25;
+        border: 3px solid #3b4252;
+        border-radius: 30px;
+        padding: 40px;
+      }
+      .error-badge {
+        display: inline-block;
+        padding: 8px 18px;
+        border-radius: 999px;
+        background: #31171d;
+        border: 2px solid #dc2638;
+        color: #fda4af;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 22px;
+        font-weight: 700;
+      }
+      .headline {
+        font-size: 62px;
+        font-weight: 900;
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        margin-top: 22px;
+      }
+      .caption-bar {
+        position: absolute;
+        left: 72px;
+        right: 140px;
+        bottom: 300px;
+        text-align: center;
+        font-size: 48px;
+        font-weight: 900;
+        color: #ffffff;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="32" data-width="1080" data-height="1920">
+      <!-- Persistent HUD Countdown + Accumulating List (Estilo #11 @okauanbattista) -->
+      <div id="hud-wrap" class="clip" data-start="0" data-duration="22" data-track-index="2">
+        <div id="hud-inner" style="position:absolute;inset:0;">
+          <div class="hud-list">
+            <div id="li-1">1. reler slide sem questão</div>
+            <div id="li-2">2. estudar só na véspera</div>
+            <div id="li-3">3. resumo gigante no grupo</div>
+            <div id="li-4">4. errar e não revisar</div>
+            <div id="li-5">5. ir sem medir prontidão</div>
+          </div>
+          <div class="hud-timer">
+            <span id="timer-num" style="font-size:48px;font-weight:800;color:#FCD34D;">30</span>
+            <span style="font-size:18px;color:#918B80;">SEG</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 1 (0 - 4.4s) -->
+      <section id="e1" class="clip" data-start="0" data-duration="4.4" data-track-index="1">
+        <div id="e1-inner" class="card-slot">
+          <span class="error-badge">ERRO 01 · RELEITURA PASSIVA</span>
+          <h1 class="headline">ler o mesmo slide 3 vezes parece produtivo, mas zera na prova.</h1>
+        </div>
+      </section>
+
+      <!-- Item 2 (4.4 - 8.8s) -->
+      <section id="e2" class="clip" data-start="4.4" data-duration="4.4" data-track-index="1">
+        <div id="e2-inner" class="card-slot">
+          <span class="error-badge">ERRO 02 · MADRUGADA</span>
+          <h2 class="headline">virar a noite antes da P1 derruba sua memória no dia seguinte.</h2>
+        </div>
+      </section>
+
+      <!-- Item 3 (8.8 - 13.2s) -->
+      <section id="e3" class="clip" data-start="8.8" data-duration="4.4" data-track-index="1">
+        <div id="e3-inner" class="card-slot">
+          <span class="error-badge">ERRO 03 · GRUPO DA SALA</span>
+          <h2 class="headline">copiar resumo de 30 páginas do WhatsApp sem testar o que cai.</h2>
+        </div>
+      </section>
+
+      <!-- Item 4 (13.2 - 17.6s) -->
+      <section id="e4" class="clip" data-start="13.2" data-duration="4.4" data-track-index="1">
+        <div id="e4-inner" class="card-slot">
+          <span class="error-badge">ERRO 04 · FILA DE ERROS</span>
+          <h2 class="headline">errar uma questão hoje e nunca mais olhar aquele ponto.</h2>
+        </div>
+      </section>
+
+      <!-- Item 5 (17.6 - 22.0s) -->
+      <section id="e5" class="clip" data-start="17.6" data-duration="4.4" data-track-index="1">
+        <div id="e5-inner" class="card-slot">
+          <span class="error-badge">ERRO 05 · NO ESCURO</span>
+          <h2 class="headline">chegar na sala sem saber se você domina 40% ou 90% da matéria.</h2>
+        </div>
+      </section>
+
+      <!-- Payoff + CTA (22.0 - 32.0s) -->
+      <section id="e6" class="clip" data-start="22" data-duration="10" data-track-index="1">
+        <div id="e6-inner" style="position:absolute;inset:0;background:#158A43;display:flex;flex-direction:column;justify-content:center;padding:180px 140px 280px 72px;color:#FFFFFF;gap:28px;">
+          <span style="display:inline-block;align-self:flex-start;padding:10px 22px;border-radius:999px;background:#FFFFFF;color:#0F6631;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:24px;">
+            stude.now · modo turma (/t/)
+          </span>
+          <h2 style="font-size:78px;font-weight:900;line-height:0.98;letter-spacing:-0.03em;text-transform:lowercase;">
+            joga o material da sala e testa em 3 minutos
+          </h2>
+          <p style="font-size:40px;font-weight:800;color:#FEF5E1;">
+            comenta PROVA que eu te mando o link
+          </p>
+        </div>
+      </section>
+
+      <div class="caption-bar" data-layout-ignore>
+        stude.now
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const timerEl = document.getElementById("timer-num");
+      const timerState = { val: 30 };
+
+      tl.to(
+        timerState,
+        {
+          val: 1,
+          duration: 21.8,
+          ease: "none",
+          onUpdate: () => {
+            if (timerEl) timerEl.textContent = String(Math.max(1, Math.round(timerState.val)));
+          },
+        },
+        0
+      );
+
+      tl.fromTo("#li-1", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.16 }, 0.1);
+      tl.fromTo("#li-2", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.16 }, 4.4);
+      tl.fromTo("#li-3", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.16 }, 8.8);
+      tl.fromTo("#li-4", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.16 }, 13.2);
+      tl.fromTo("#li-5", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.16 }, 17.6);
+
+      tl.fromTo("#e1-inner", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.2, ease: "power4.out" }, 0);
+      tl.fromTo("#e2-inner", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.2, ease: "power4.out" }, 4.4);
+      tl.fromTo("#e3-inner", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.2, ease: "power4.out" }, 8.8);
+      tl.fromTo("#e4-inner", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.2, ease: "power4.out" }, 13.2);
+      tl.fromTo("#e5-inner", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.2, ease: "power4.out" }, 17.6);
+      tl.fromTo("#e6-inner", { opacity: 0, scale: 1.05 }, { opacity: 1, scale: 1, duration: 0.24, ease: "power4.out" }, 22.0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

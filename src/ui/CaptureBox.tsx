@@ -8,27 +8,25 @@ import { sha256Hex } from "@/services/hash";
 import { extractPdfText, MIN_PDF_TEXT_CHARS } from "@/services/pdf";
 import { compressImageToWebP } from "@/services/image";
 import { startAudioRecorder } from "@/services/audio";
-import type { PendingMaterial } from "@/services/local-store";
+import type { LocalMaterial, PendingMaterial } from "@/services/local-store";
 
 type CaptureMode = "nota" | "pdf" | "foto" | "audio";
 
 interface CaptureBoxProps {
-  area: AreaId;
-  classId: string;
+  area?: AreaId;
+  classId?: string;
   audioLocked?: boolean;
-  onQuestionsGenerated: (
-    questions: StoredQuestion[],
-    label: string,
-    options?: { autoStart?: boolean },
-  ) => void;
-  onPendingSaved: (material: PendingMaterial) => void;
+  onMaterialReady: (material: LocalMaterial, questions: StoredQuestion[]) => void;
+  onWave2Appended?: (material: LocalMaterial, newQuestions: StoredQuestion[]) => void;
+  onPendingSaved: (material: LocalMaterial, pendingLegacy: PendingMaterial) => void;
 }
 
 export function CaptureBox({
-  area,
-  classId,
+  area = "psicologia",
+  classId = "local-psico-1",
   audioLocked = false,
-  onQuestionsGenerated,
+  onMaterialReady,
+  onWave2Appended,
   onPendingSaved,
 }: CaptureBoxProps) {
   const [mode, setMode] = useState<CaptureMode>("nota");
@@ -51,7 +49,10 @@ export function CaptureBox({
     setBusy(true);
     setStatus("Preparando suas questões…");
 
+    const materialId = crypto.randomUUID();
     const generationId = crypto.randomUUID();
+    const createdAt = new Date().toISOString();
+    const excerpt = payload.text ? payload.text.trim().slice(0, 240) : undefined;
     const baseBody = {
       generationId,
       contentHash: payload.contentHash,
@@ -81,8 +82,20 @@ export function CaptureBox({
             : res1.status === 402
               ? "Limite do período atingido"
               : data1.error || "Falha temporária na geração";
-        onPendingSaved({
-          id: `pend-${Date.now()}`,
+        const pendingMaterial: LocalMaterial = {
+          id: materialId,
+          classId,
+          kind: payload.kind,
+          label: payload.label,
+          contentHash: payload.contentHash,
+          excerpt,
+          questionIds: [],
+          status: "pending",
+          pendingReason: reason,
+          createdAt,
+        };
+        const pendingLegacy: PendingMaterial = {
+          id: materialId,
           classId,
           area,
           kind: payload.kind,
@@ -90,24 +103,42 @@ export function CaptureBox({
           contentHash: payload.contentHash,
           text: payload.text?.slice(0, 4000),
           reason,
-          createdAt: new Date().toISOString(),
-        });
+          createdAt,
+        };
+        onPendingSaved(pendingMaterial, pendingLegacy);
         setStatus(`Material salvo localmente (${reason}).`);
         return;
       }
 
-      const firstBatch: StoredQuestion[] = (data1.questions ?? []).map((q, idx) => ({
+      const firstBatch: StoredQuestion[] = (data1.questions ?? []).map((q) => ({
         ...q,
-        id: `${payload.contentHash.slice(0, 10)}-w1-${idx}`,
+        id: crypto.randomUUID(),
         area,
         classId,
+        materialId,
+        contentHash: payload.contentHash,
         sourceLabel: payload.label,
       }));
 
-      if (firstBatch.length > 0) {
-        onQuestionsGenerated(firstBatch, payload.label, { autoStart: true });
-        setStatus(`${firstBatch.length} questões prontas! Gerando o restante…`);
+      if (firstBatch.length === 0) {
+        setStatus("Nenhuma questão gerada para este trecho.");
+        return;
       }
+
+      const wave1Material: LocalMaterial = {
+        id: materialId,
+        classId,
+        kind: payload.kind,
+        label: payload.label,
+        contentHash: payload.contentHash,
+        excerpt,
+        questionIds: firstBatch.map((q) => q.id),
+        status: "partial",
+        createdAt,
+      };
+
+      onMaterialReady(wave1Material, firstBatch);
+      setStatus(`${firstBatch.length} questões prontas! Gerando o restante…`);
 
       const res2 = await fetch("/api/generate", {
         method: "POST",
@@ -118,21 +149,40 @@ export function CaptureBox({
         const data2 = (await res2.json().catch(() => ({}))) as {
           questions?: Array<Omit<StoredQuestion, "id" | "area">>;
         };
-        const secondBatch: StoredQuestion[] = (data2.questions ?? []).map((q, idx) => ({
+        const secondBatch: StoredQuestion[] = (data2.questions ?? []).map((q) => ({
           ...q,
-          id: `${payload.contentHash.slice(0, 10)}-w2-${idx}`,
+          id: crypto.randomUUID(),
           area,
           classId,
+          materialId,
+          contentHash: payload.contentHash,
           sourceLabel: payload.label,
         }));
-        if (secondBatch.length > 0) {
-          onQuestionsGenerated(secondBatch, payload.label, { autoStart: false });
-          setStatus(`${firstBatch.length + secondBatch.length} questões adicionadas.`);
-        }
+        const readyMaterial: LocalMaterial = {
+          ...wave1Material,
+          questionIds: [...firstBatch, ...secondBatch].map((q) => q.id),
+          status: "ready",
+        };
+        onWave2Appended?.(readyMaterial, secondBatch);
+        setStatus(`${firstBatch.length + secondBatch.length} questões adicionadas.`);
+      } else {
+        setStatus(`${firstBatch.length} questões prontas (onda 2 indisponível).`);
       }
     } catch {
-      onPendingSaved({
-        id: `pend-${Date.now()}`,
+      const pendingMaterial: LocalMaterial = {
+        id: materialId,
+        classId,
+        kind: payload.kind,
+        label: payload.label,
+        contentHash: payload.contentHash,
+        excerpt,
+        questionIds: [],
+        status: "pending",
+        pendingReason: "Sem conexão no momento",
+        createdAt,
+      };
+      const pendingLegacy: PendingMaterial = {
+        id: materialId,
         classId,
         area,
         kind: payload.kind,
@@ -140,8 +190,9 @@ export function CaptureBox({
         contentHash: payload.contentHash,
         text: payload.text?.slice(0, 4000),
         reason: "Sem conexão no momento",
-        createdAt: new Date().toISOString(),
-      });
+        createdAt,
+      };
+      onPendingSaved(pendingMaterial, pendingLegacy);
       setStatus("Sem internet: salvo neste aparelho.");
     } finally {
       setBusy(false);
@@ -376,7 +427,7 @@ export function CaptureBox({
       )}
 
       <p className="text-center text-[11px] text-[var(--ink-muted)]">
-        Não bote seus dados pessoais reais de pacientes.
+        Não envie dados pessoais reais de pacientes ou terceiros.
       </p>
     </section>
   );

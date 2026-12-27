@@ -10,17 +10,13 @@ interface ClassJoinClientProps {
   serverClass: {
     id: string;
     title: string;
-    areaLabel: string;
     memberCount: number;
   } | null;
   appUrl: string;
 }
 
 export function ClassJoinClient({ shareSlug, serverClass, appUrl }: ClassJoinClientProps) {
-  const [localMatch, setLocalMatch] = useState<{
-    title: string;
-    area: string;
-  } | null>(null);
+  const [localMatch, setLocalMatch] = useState<{ title: string } | null>(null);
   const [joinStatus, setJoinStatus] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
 
@@ -29,7 +25,7 @@ export function ClassJoinClient({ shareSlug, serverClass, appUrl }: ClassJoinCli
     const state = loadLocalState();
     const found = state.classes.find((c) => c.shareSlug === shareSlug);
     if (found) {
-      setLocalMatch({ title: found.title, area: found.area });
+      setLocalMatch({ title: found.title });
     }
   }, [serverClass, shareSlug]);
 
@@ -95,8 +91,8 @@ export function ClassJoinClient({ shareSlug, serverClass, appUrl }: ClassJoinCli
         <h1 className="font-serif text-3xl text-[var(--ink)]">{title}</h1>
         <p className="text-sm text-[var(--ink-muted)]">
           {serverClass
-            ? `${serverClass.memberCount} colega(s) participando da revisão · ${serverClass.areaLabel}`
-            : "Visualização local da sua disciplina (sem servidor conectado)."}
+            ? `${serverClass.memberCount} colega(s) participando da revisão`
+            : "Visualização local da sua turma (sem servidor conectado)."}
         </p>
       </div>
 
@@ -121,7 +117,7 @@ export function ClassJoinClient({ shareSlug, serverClass, appUrl }: ClassJoinCli
         </a>
 
         <Link
-          href={`/estudar?area=${localMatch?.area ?? "psicologia"}`}
+          href="/estudar"
           className="flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--paper)] px-4 text-sm text-[var(--ink)]"
         >
           Fazer revisão de 2 minutos
