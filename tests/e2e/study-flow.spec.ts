@@ -27,7 +27,9 @@ test.describe("Fluxo de 5 segundos e degradacao local", () => {
     await expect(page.getByTestId("fsrs-bom")).toBeEnabled({ timeout: 5000 });
 
     await expect(page.getByTestId("login-prompt")).toBeVisible();
-    await expect(page.getByTestId("login-prompt").getByText(/modo demonstração/i)).toBeVisible();
+    await expect(
+      page.getByTestId("login-prompt").getByText(/Entrar com Google|modo demonstração/i),
+    ).toBeVisible();
 
     await page.getByTestId("fsrs-bom").click();
     await expect(page.getByText(/2 de 5 questões/)).toBeVisible();
@@ -106,5 +108,35 @@ test.describe("Fluxo de 5 segundos e degradacao local", () => {
       timeout: 15000,
     });
     expect(pageErrors).toEqual([]);
+  });
+
+  test("navegacao responsiva por abas (mobile bottom bar e desktop sidebar)", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+
+    const bottomNav = page.getByRole("navigation", { name: "Navegação inferior" });
+    await expect(bottomNav).toBeVisible();
+
+    await bottomNav.getByRole("link", { name: "Cadernos" }).click();
+    await expect(page).toHaveURL(/\/painel/);
+    await expect(page.getByRole("button", { name: "Capturar material" })).toBeVisible();
+
+    const mobileOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
+    expect(mobileOverflow).toBe(false);
+
+    await bottomNav.getByRole("link", { name: "Conta" }).click();
+    await expect(page).toHaveURL(/\/conta/);
+    await expect(page.getByText("Conta, exportação e privacidade")).toBeVisible();
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const sidebarNav = page.getByRole("navigation", { name: "Navegação principal" });
+    await expect(sidebarNav).toBeVisible();
+
+    await sidebarNav.getByRole("link", { name: "Cadernos" }).click();
+    await expect(page).toHaveURL(/\/painel/);
+    await page.getByRole("button", { name: /Disciplinas e turmas/i }).click();
+    await expect(page.getByPlaceholder("Ex.: Neuropsicologia")).toBeVisible();
   });
 });

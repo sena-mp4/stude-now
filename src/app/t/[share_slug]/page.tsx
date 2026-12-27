@@ -1,9 +1,7 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { getAreaConfig } from "@/config/areas";
 import { getEnvFlags } from "@/config/env";
 import { getSupabaseAdmin } from "@/services/supabase-server";
-import { ThemeToggle } from "@/ui/ThemeToggle";
+import { AppShell } from "@/ui/AppShell";
 import { ClassJoinClient } from "./ClassJoinClient";
 
 interface ClassPageProps {
@@ -46,19 +44,10 @@ export default async function ClassPage({ params }: ClassPageProps) {
   }
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-md space-y-6 px-5 py-6">
-      <header className="flex items-center justify-between">
-        <Link
-          href="/painel"
-          className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)]"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Painel
-        </Link>
-        <ThemeToggle />
-      </header>
-
-      <ClassJoinClient shareSlug={shareSlug} serverClass={serverClass} appUrl={appUrl} />
-    </main>
+    <AppShell>
+      <div className="mx-auto max-w-lg py-4">
+        <ClassJoinClient shareSlug={shareSlug} serverClass={serverClass} appUrl={appUrl} />
+      </div>
+    </AppShell>
   );
 }

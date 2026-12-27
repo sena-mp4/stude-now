@@ -62,18 +62,16 @@ export function QuestionCard({
 
   return (
     <article className="space-y-4">
-      <div className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="rounded-full border border-[var(--line)] bg-[var(--paper)] px-3 py-1 text-xs font-medium text-[var(--ink-muted)]">
+      <div className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
+          <span className="font-medium text-[var(--ink-soft)]">
             {question.title_tag}
           </span>
-          {question.isDemo && (
-            <span className="text-[11px] text-[var(--ink-muted)]">Material demonstrativo</span>
-          )}
+          {question.isDemo && <span>Questão de exemplo</span>}
         </div>
 
         <h2
-          className="font-serif text-[21px] leading-snug text-[var(--ink)]"
+          className="font-serif text-[21px] leading-[1.38] text-[var(--ink)] sm:text-[24px]"
           data-testid="question-stem"
         >
           <MathText text={question.stem} enableLatex={question.has_latex} />
@@ -112,7 +110,7 @@ export function QuestionCard({
       {revealed && (
         <div className="space-y-4" data-testid="answer-feedback">
           <div
-            className={`rounded-xl border px-4 py-3 text-sm leading-relaxed ${
+            className={`rounded-xl border px-4 py-3.5 text-sm leading-relaxed ${
               selectedIndex === question.correct_index
                 ? "border-[var(--sage)] bg-[var(--sage-soft)]"
                 : "border-[var(--terracotta)] bg-[var(--terracotta-soft)]"
@@ -123,7 +121,7 @@ export function QuestionCard({
                 ? "Acerto. Conceito consolidado."
                 : "Quase lá. Vale revisar este detalhe."}
             </p>
-            <p className="mt-1 text-[var(--ink)]">
+            <p className="mt-1.5 text-[var(--ink)]">
               <MathText text={question.explanation} enableLatex={question.has_latex} />
             </p>
           </div>

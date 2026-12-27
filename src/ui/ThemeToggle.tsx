@@ -3,15 +3,29 @@
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 
-export function ThemeToggle() {
+const THEME_STORAGE_KEY = "caderno:theme";
+
+interface ThemeToggleProps {
+  showLabel?: boolean;
+}
+
+export function ThemeToggle({ showLabel = false }: ThemeToggleProps) {
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "dark" || saved === "light") {
+      setTheme(saved);
+      document.documentElement.setAttribute("data-theme", saved);
+      return;
+    }
+
     const current = document.documentElement.getAttribute("data-theme");
     if (current === "dark" || current === "light") {
       setTheme(current);
       return;
     }
+
     const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
     setTheme(prefersDark ? "dark" : "light");
   }, []);
@@ -20,6 +34,11 @@ export function ThemeToggle() {
     const next = theme === "light" ? "dark" : "light";
     setTheme(next);
     document.documentElement.setAttribute("data-theme", next);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors in restricted contexts
+    }
   }
 
   return (
@@ -27,13 +46,16 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={theme === "light" ? "Ativar modo escuro" : "Ativar modo claro"}
-      className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] transition-colors hover:border-[var(--ink-soft)]"
+      className={`flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] transition-colors hover:border-[var(--ink-soft)] ${
+        showLabel ? "w-full gap-2 px-3 text-xs font-medium" : "min-w-[44px]"
+      }`}
     >
       {theme === "light" ? (
-        <Moon className="h-4 w-4" aria-hidden="true" />
+        <Moon className="h-4 w-4 shrink-0" aria-hidden="true" />
       ) : (
-        <Sun className="h-4 w-4" aria-hidden="true" />
+        <Sun className="h-4 w-4 shrink-0" aria-hidden="true" />
       )}
+      {showLabel && <span>{theme === "light" ? "Modo escuro" : "Modo claro"}</span>}
     </button>
   );
 }

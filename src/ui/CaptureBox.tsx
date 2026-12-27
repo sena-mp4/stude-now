@@ -252,7 +252,11 @@ export function CaptureBox({
         </p>
       </div>
 
-      <div className="grid grid-cols-4 gap-2" role="tablist" aria-label="Tipo de material">
+      <div
+        className="grid grid-cols-4 gap-1 rounded-xl border border-[var(--line)] bg-[var(--paper)] p-1"
+        role="tablist"
+        aria-label="Tipo de material"
+      >
         {(
           [
             { id: "pdf", label: "PDF", Icon: FileText },
@@ -269,13 +273,13 @@ export function CaptureBox({
               role="tab"
               aria-selected={active}
               onClick={() => setMode(id)}
-              className={`flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-xs font-medium transition-colors ${
+              className={`flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs font-medium transition-colors ${
                 active
-                  ? "border-[var(--ink)] bg-[var(--paper)] text-[var(--ink)]"
-                  : "border-[var(--line)] bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                  ? "bg-[var(--surface)] text-[var(--ink)] shadow-[var(--shadow-paper)]"
+                  : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
               }`}
             >
-              <Icon className="h-4 w-4" aria-hidden="true" />
+              <Icon className={`h-4 w-4 ${active ? "text-[var(--sage)]" : ""}`} aria-hidden="true" />
               {label}
             </button>
           );
@@ -289,16 +293,19 @@ export function CaptureBox({
             onChange={(e) => setNote(e.target.value)}
             rows={4}
             placeholder="Cole um trecho de leitura ou anotação da aula…"
-            className="w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink)] focus:outline-none"
+            className="w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3.5 text-sm leading-relaxed text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink)] focus:outline-none"
           />
-          <button
-            type="button"
-            disabled={busy || note.trim().length < 20}
-            onClick={handleNoteSubmit}
-            className="flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[var(--ink)] px-4 py-2 text-sm font-medium text-[var(--paper)] disabled:opacity-40"
-          >
-            {busy ? "Processando…" : "Gerar questões da anotação"}
-          </button>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
+            <span>{note.trim().length} caracteres (mín. 20)</span>
+            <button
+              type="button"
+              disabled={busy || note.trim().length < 20}
+              onClick={handleNoteSubmit}
+              className="flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[var(--ink)] px-5 py-2 text-sm font-medium text-[var(--paper)] transition-opacity hover:opacity-90 disabled:opacity-40 sm:w-auto"
+            >
+              {busy ? "Processando…" : "Gerar questões da anotação"}
+            </button>
+          </div>
         </div>
       )}
 
