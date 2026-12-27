@@ -30,6 +30,7 @@ export function buildGenerationPrompt(input: {
   count: number;
   text?: string;
   avoidTitles?: string[];
+  avoidStems?: string[];
 }): string {
   const parts = [
     BASE_RULES,
@@ -40,6 +41,12 @@ export function buildGenerationPrompt(input: {
   if (input.avoidTitles && input.avoidTitles.length > 0) {
     parts.push(
       `Evite repetir os conceitos já cobertos: ${input.avoidTitles.join(", ")}.`,
+    );
+  }
+
+  if (input.avoidStems && input.avoidStems.length > 0) {
+    parts.push(
+      `Não repita nem parafraseie estes enunciados já gerados:\n- ${input.avoidStems.join("\n- ")}`,
     );
   }
 

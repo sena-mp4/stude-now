@@ -11,6 +11,9 @@ export function sanitizeText(input: string, maxLength = 20000): string {
 
 export function normalizeForMatch(input: string): string {
   return input
+    .replace(/\u00A0/g, " ")
+    .replace(/[“”«»]/g, '"')
+    .replace(/[‘’´]/g, "'")
     .toLowerCase()
     .replace(/\s+/g, " ")
     .trim();

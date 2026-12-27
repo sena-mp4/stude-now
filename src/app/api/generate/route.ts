@@ -58,8 +58,13 @@ export async function POST(request: Request) {
     },
     async consumeCredit(generationId, contentHash, area) {
       const supabase = await getSupabaseServer();
-      if (!supabase) return false;
-      const { data, error } = await supabase.rpc("consume_credit", {
+      const admin = getSupabaseAdmin();
+      if (!supabase || !admin) return false;
+      const { data: userData } = await supabase.auth.getUser();
+      const userId = userData.user?.id;
+      if (!userId) return false;
+      const { data, error } = await admin.rpc("consume_credit", {
+        p_user_id: userId,
         p_generation_id: generationId,
         p_content_hash: contentHash,
         p_area_profile: area,
@@ -69,8 +74,13 @@ export async function POST(request: Request) {
     },
     async verifyGenerationAuth(generationId, contentHash, area) {
       const supabase = await getSupabaseServer();
-      if (!supabase) return false;
-      const { data, error } = await supabase.rpc("verify_generation_auth", {
+      const admin = getSupabaseAdmin();
+      if (!supabase || !admin) return false;
+      const { data: userData } = await supabase.auth.getUser();
+      const userId = userData.user?.id;
+      if (!userId) return false;
+      const { data, error } = await admin.rpc("verify_generation_auth", {
+        p_user_id: userId,
         p_generation_id: generationId,
         p_content_hash: contentHash,
         p_area_profile: area,
@@ -80,8 +90,13 @@ export async function POST(request: Request) {
     },
     async refundCredit(generationId) {
       const supabase = await getSupabaseServer();
-      if (!supabase) return false;
-      const { data, error } = await supabase.rpc("refund_credit", {
+      const admin = getSupabaseAdmin();
+      if (!supabase || !admin) return false;
+      const { data: userData } = await supabase.auth.getUser();
+      const userId = userData.user?.id;
+      if (!userId) return false;
+      const { data, error } = await admin.rpc("refund_credit", {
+        p_user_id: userId,
         p_generation_id: generationId,
       });
       if (error) return false;

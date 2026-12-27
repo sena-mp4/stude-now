@@ -1,3 +1,5 @@
+export const MIN_PDF_TEXT_CHARS = 25;
+
 export async function extractPdfText(file: File, maxPages = 40): Promise<string> {
   const pdfjs = await import("pdfjs-dist");
   if (!pdfjs.GlobalWorkerOptions.workerSrc) {

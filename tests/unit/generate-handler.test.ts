@@ -107,12 +107,12 @@ describe("handleGenerateRequest", () => {
     });
 
     const w1 = await handleGenerateRequest(
-      { generationId: GEN_ID, contentHash: VALID_HASH, area: "psicologia", wave: 1, text: "trecho de teste" },
+      { generationId: GEN_ID, contentHash: VALID_HASH, area: "psicologia", wave: 1, text: "trecho de teste com mais de vinte e cinco caracteres" },
       null,
       deps,
     );
     const w2 = await handleGenerateRequest(
-      { generationId: GEN_ID, contentHash: VALID_HASH, area: "psicologia", wave: 2, text: "trecho de teste" },
+      { generationId: GEN_ID, contentHash: VALID_HASH, area: "psicologia", wave: 2, text: "trecho de teste com mais de vinte e cinco caracteres" },
       null,
       deps,
     );
@@ -129,7 +129,7 @@ describe("handleGenerateRequest", () => {
     const generate = vi.fn(async () => [makeQuestion(1), makeQuestion(2)]);
 
     const res = await handleGenerateRequest(
-      { generationId: GEN_ID, contentHash: VALID_HASH, area: "psicologia", wave: 1, text: "trecho de teste" },
+      { generationId: GEN_ID, contentHash: VALID_HASH, area: "psicologia", wave: 1, text: "trecho de teste com mais de vinte e cinco caracteres" },
       null,
       baseDeps({
         hasGemini: true,
@@ -155,7 +155,7 @@ describe("handleGenerateRequest", () => {
     const all = Array.from({ length: 10 }, (_, i) => makeQuestion(i + 1));
 
     const res = await handleGenerateRequest(
-      { generationId: GEN_ID, contentHash: VALID_HASH, area: "psicologia", wave: 1, text: "trecho de teste" },
+      { generationId: GEN_ID, contentHash: VALID_HASH, area: "psicologia", wave: 1, text: "trecho de teste com mais de vinte e cinco caracteres" },
       null,
       baseDeps({
         hasGemini: true,
@@ -178,7 +178,7 @@ describe("handleGenerateRequest", () => {
   it("estorna o credito quando a onda 1 falha por erro de API/timeout", async () => {
     const refundCredit = vi.fn(async () => true);
     const res = await handleGenerateRequest(
-      { generationId: GEN_ID, contentHash: VALID_HASH, area: "psicologia", wave: 1, text: "trecho de teste" },
+      { generationId: GEN_ID, contentHash: VALID_HASH, area: "psicologia", wave: 1, text: "trecho de teste com mais de vinte e cinco caracteres" },
       null,
       baseDeps({
         hasGemini: true,
@@ -227,6 +227,46 @@ describe("handleGenerateRequest", () => {
       baseDeps({ hasGemini: true, hasSupabase: true, getProfile: vi.fn(async () => softWallProfile) }),
     );
     expect(limitRes.status).toBe(402);
+  });
+
+  it("rejeita texto muito curto (PDF escaneado) sem gastar credito", async () => {
+    const consumeCredit = vi.fn(async () => true);
+    const res = await handleGenerateRequest(
+      { generationId: GEN_ID, contentHash: VALID_HASH, area: "psicologia", wave: 1, text: "pouco texto" },
+      null,
+      baseDeps({ hasGemini: true, hasSupabase: true, consumeCredit }),
+    );
+    expect(res.status).toBe(422);
+    expect(consumeCredit).not.toHaveBeenCalled();
+  });
+
+  it("envia avoidStems e texto inteiro na onda 2 para notas curtas", async () => {
+    const generate = vi.fn(async () => [makeQuestion(3)]);
+    const shortNote = "Nota curta sobre acomodação e assimilação em Piaget com conteúdo válido.";
+    const q1 = makeQuestion(1, "Enunciado unico da onda 1?");
+
+    await handleGenerateRequest(
+      { generationId: GEN_ID, contentHash: VALID_HASH, area: "psicologia", wave: 2, text: shortNote },
+      null,
+      baseDeps({
+        hasGemini: true,
+        hasSupabase: true,
+        getCached: vi.fn(async () => ({
+          wave1: [q1],
+          wave2: [],
+          questions: [],
+          isComplete: false,
+        })),
+        generate,
+      }),
+    );
+
+    expect(generate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        text: shortNote,
+        avoidStems: [q1.stem],
+      }),
+    );
   });
 
   it("deduplica questoes por stem normalizado", () => {

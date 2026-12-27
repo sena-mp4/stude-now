@@ -14,6 +14,7 @@ export interface GeminiGenerateInput {
   text?: string;
   inline?: InlineMaterial;
   avoidTitles?: string[];
+  avoidStems?: string[];
   fetchImpl?: typeof fetch;
   apiKey?: string;
   model?: string;
@@ -65,6 +66,7 @@ export async function generateQuestions(
     count: input.count,
     text: input.text,
     avoidTitles: input.avoidTitles,
+    avoidStems: input.avoidStems,
   });
 
   const parts: Array<Record<string, unknown>> = [{ text: promptText }];

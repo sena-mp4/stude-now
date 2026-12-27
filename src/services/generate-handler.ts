@@ -57,6 +57,7 @@ export interface GenerateHandlerDeps {
     text?: string;
     inline?: InlineMaterial;
     avoidTitles?: string[];
+    avoidStems?: string[];
   }) => Promise<GeneratedQuestion[]>;
   saveWaveCache: (input: {
     contentHash: string;
@@ -74,9 +75,10 @@ export interface GenerateHandlerResponse {
 }
 
 const MS_PER_DAY = 86_400_000;
+const MIN_TEXT_CHARS = 25;
 
 export function sliceTextForWave(text: string, wave: 1 | 2): string {
-  if (text.length < 160) return text;
+  if (text.length < 400) return text;
   const approxSplit = Math.floor(text.length * 0.35);
   const nextBreak = text.indexOf(" ", approxSplit);
   const splitAt = nextBreak > 0 && nextBreak < text.length - 40 ? nextBreak : approxSplit;
@@ -185,6 +187,17 @@ export async function handleGenerateRequest(
     }
   }
 
+  if (!inline && (!sanitizedText || sanitizedText.length < MIN_TEXT_CHARS)) {
+    return {
+      status: 422,
+      body: {
+        reason: "insufficient_text",
+        error:
+          "Texto extraído muito curto (PDF escaneado ou nota vazia). Envie uma foto da página ou mais texto.",
+      },
+    };
+  }
+
   const cached = await deps.getCached(contentHash, area);
   if (cached?.isComplete && cached.questions.length > 0) {
     const slice = wave === 1 ? cached.questions.slice(0, 2) : cached.questions.slice(2, 10);
@@ -226,6 +239,8 @@ export async function handleGenerateRequest(
   const waveText = sanitizedText ? sliceTextForWave(sanitizedText, wave) : undefined;
   const avoidTitles =
     wave === 2 && cached?.wave1 ? cached.wave1.map((q) => q.title_tag) : undefined;
+  const avoidStems =
+    wave === 2 && cached?.wave1 ? cached.wave1.map((q) => q.stem) : undefined;
 
   try {
     const rawGenerated = await deps.generate({
@@ -234,6 +249,7 @@ export async function handleGenerateRequest(
       text: waveText,
       inline,
       avoidTitles,
+      avoidStems,
     });
 
     const existingWave1 = cached?.wave1 ?? [];

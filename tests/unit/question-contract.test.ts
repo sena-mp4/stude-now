@@ -21,6 +21,16 @@ describe("validateGenerated", () => {
     expect(result).toHaveLength(1);
   });
 
+  it("aceita source_excerpt com aspas curvas e quebras de linha normalizadas", () => {
+    const sourceWithCurly = "Segundo Piaget, “a acomodação\nenvolve   modificar” esquemas existentes.";
+    const item = {
+      ...VALID,
+      source_excerpt: '"a acomodação envolve modificar" esquemas existentes',
+    };
+    const result = validateGenerated([item], sourceWithCurly);
+    expect(result).toHaveLength(1);
+  });
+
   it("descarta questao com 4 opcoes, correct_index=5 ou excerpt fora da fonte", () => {
     const fourOptions = { ...VALID, options: ["A", "B", "C", "D"] };
     const badIndex = { ...VALID, correct_index: 5 };

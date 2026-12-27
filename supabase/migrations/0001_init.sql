@@ -53,6 +53,8 @@ create table if not exists public.generation_leases (
   content_hash text not null,
   area_profile text not null check (area_profile in ('psicologia', 'ciencias-sociais', 'humanas', 'exatas')),
   status text not null default 'active' check (status in ('active', 'refunded', 'completed')),
+  wave2_used boolean not null default false,
+  expires_at timestamptz not null default (now() + interval '15 minutes'),
   created_at timestamptz not null default now()
 );
 
@@ -193,11 +195,12 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- Funcao atomica de consumo de credito por generation_id antes de acionar o Gemini
+-- Funcao atomica de consumo de credito por generation_id antes de acionar o Gemini (apenas service_role)
 create or replace function public.consume_credit(
-  p_generation_id uuid default null,
-  p_content_hash text default '',
-  p_area_profile text default 'psicologia'
+  p_user_id uuid,
+  p_generation_id uuid,
+  p_content_hash text,
+  p_area_profile text
 )
 returns boolean
 language plpgsql
@@ -205,7 +208,6 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_uid uuid := auth.uid();
   v_profile public.profiles%rowtype;
   v_is_paid boolean;
   v_in_trial boolean;
@@ -213,20 +215,21 @@ declare
   v_limit integer;
   v_updated integer;
 begin
-  if v_uid is null then
+  if p_user_id is null or p_generation_id is null then
     return false;
   end if;
 
-  if p_generation_id is not null and exists (
+  if exists (
     select 1 from public.generation_leases
     where generation_id = p_generation_id
-      and user_id = v_uid
+      and user_id = p_user_id
       and status = 'active'
+      and expires_at > now()
   ) then
     return true;
   end if;
 
-  select * into v_profile from public.profiles where id = v_uid;
+  select * into v_profile from public.profiles where id = p_user_id;
   if not found then
     return false;
   end if;
@@ -255,16 +258,16 @@ begin
       else credits_period_start
     end,
     credits_limit = v_limit
-  where id = v_uid
+  where id = p_user_id
     and (
       now() - credits_period_start >= v_window
       or credits_used < v_limit
     );
 
   get diagnostics v_updated = row_count;
-  if v_updated = 1 and p_generation_id is not null then
-    insert into public.generation_leases (generation_id, user_id, content_hash, area_profile, status)
-    values (p_generation_id, v_uid, coalesce(p_content_hash, ''), coalesce(p_area_profile, 'psicologia'), 'active')
+  if v_updated = 1 then
+    insert into public.generation_leases (generation_id, user_id, content_hash, area_profile, status, wave2_used, expires_at)
+    values (p_generation_id, p_user_id, coalesce(p_content_hash, ''), coalesce(p_area_profile, 'psicologia'), 'active', false, now() + interval '15 minutes')
     on conflict (generation_id) do nothing;
   end if;
 
@@ -272,59 +275,74 @@ begin
 end;
 $$;
 
-revoke all on function public.consume_credit(uuid, text, text) from public;
-grant execute on function public.consume_credit(uuid, text, text) to authenticated;
+revoke all on function public.consume_credit(uuid, uuid, text, text) from public, anon, authenticated;
+grant execute on function public.consume_credit(uuid, uuid, text, text) to service_role;
 
--- Valida se a onda 2 pertence a uma geracao ja autorizada e cobrada
+-- Valida uso unico e TTL da onda 2 para uma geracao ja autorizada e cobrada (apenas service_role)
 create or replace function public.verify_generation_auth(
+  p_user_id uuid,
   p_generation_id uuid,
   p_content_hash text,
   p_area_profile text
 )
-returns boolean
-language sql
-security definer
-set search_path = ''
-as $$
-  select exists (
-    select 1 from public.generation_leases
-    where generation_id = p_generation_id
-      and user_id = auth.uid()
-      and content_hash = p_content_hash
-      and area_profile = p_area_profile
-      and status = 'active'
-  );
-$$;
-
-revoke all on function public.verify_generation_auth(uuid, text, text) from public;
-grant execute on function public.verify_generation_auth(uuid, text, text) to authenticated;
-
--- Estorna 1 credito uma unica vez caso a onda 1 falhe por erro de API/timeout
-create or replace function public.refund_credit(p_generation_id uuid)
 returns boolean
 language plpgsql
 security definer
 set search_path = ''
 as $$
 declare
-  v_uid uuid := auth.uid();
   v_updated integer;
 begin
-  if v_uid is null or p_generation_id is null then
+  if p_user_id is null or p_generation_id is null then
+    return false;
+  end if;
+
+  update public.generation_leases
+  set wave2_used = true
+  where generation_id = p_generation_id
+    and user_id = p_user_id
+    and content_hash = p_content_hash
+    and area_profile = p_area_profile
+    and status = 'active'
+    and wave2_used = false
+    and expires_at > now();
+
+  get diagnostics v_updated = row_count;
+  return v_updated = 1;
+end;
+$$;
+
+revoke all on function public.verify_generation_auth(uuid, uuid, text, text) from public, anon, authenticated;
+grant execute on function public.verify_generation_auth(uuid, uuid, text, text) to service_role;
+
+-- Estorna 1 credito uma unica vez caso a onda 1 falhe por erro de API/timeout (apenas service_role)
+create or replace function public.refund_credit(
+  p_user_id uuid,
+  p_generation_id uuid
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_updated integer;
+begin
+  if p_user_id is null or p_generation_id is null then
     return false;
   end if;
 
   update public.generation_leases
   set status = 'refunded'
   where generation_id = p_generation_id
-    and user_id = v_uid
+    and user_id = p_user_id
     and status = 'active';
 
   get diagnostics v_updated = row_count;
   if v_updated = 1 then
     update public.profiles
     set credits_used = greatest(0, credits_used - 1)
-    where id = v_uid;
+    where id = p_user_id;
     return true;
   end if;
 
@@ -332,5 +350,5 @@ begin
 end;
 $$;
 
-revoke all on function public.refund_credit(uuid) from public;
-grant execute on function public.refund_credit(uuid) to authenticated;
+revoke all on function public.refund_credit(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.refund_credit(uuid, uuid) to service_role;

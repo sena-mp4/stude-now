@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import type { AreaId } from "@/config/areas";
 import type { StoredQuestion } from "@/domain/question";
 import { sha256Hex } from "@/services/hash";
-import { extractPdfText } from "@/services/pdf";
+import { extractPdfText, MIN_PDF_TEXT_CHARS } from "@/services/pdf";
 import { compressImageToWebP } from "@/services/image";
 import { startAudioRecorder } from "@/services/audio";
 import type { PendingMaterial } from "@/services/local-store";
@@ -122,6 +122,10 @@ export function CaptureBox({
           onQuestionsGenerated(secondBatch, payload.label);
           setStatus(`Total de ${firstBatch.length + secondBatch.length} questões adicionadas.`);
         }
+      } else {
+        setStatus(
+          `${firstBatch.length} questões prontas. A segunda onda não concluiu agora — reenvie o material para tentar novamente.`,
+        );
       }
     } catch {
       onPendingSaved({
@@ -160,8 +164,11 @@ export function CaptureBox({
     setStatus("Extraindo texto do PDF no navegador…");
     try {
       const text = await extractPdfText(file);
-      if (!text) {
-        setStatus("Não foi possível ler texto neste PDF (pode ser digitalizado).");
+      if (!text || text.length < MIN_PDF_TEXT_CHARS) {
+        setStatus(
+          "Este PDF parece escaneado ou sem texto suficiente. Envie uma foto da página na aba Foto (nenhum crédito gasto).",
+        );
+        setBusy(false);
         return;
       }
       const hash = await sha256Hex(text);
