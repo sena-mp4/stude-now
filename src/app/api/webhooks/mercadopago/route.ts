@@ -1,32 +1,36 @@
 import { NextResponse } from "next/server";
 import { getEnvFlags, readEnv } from "@/config/env";
 import {
-  handleAbacatePayWebhookRequest,
+  handleMercadoPagoWebhookRequest,
   type PlanId,
-} from "@/services/abacatepay";
+} from "@/services/mercadopago";
 import { sendPaymentConfirmedEmail } from "@/services/email";
 import { getSupabaseAdmin } from "@/services/supabase-server";
 
 export async function POST(request: Request) {
   const rawBody = await request.text();
-  const signatureHeader =
-    request.headers.get("x-abacatepay-signature") ??
-    request.headers.get("webhook-signature") ??
-    request.headers.get("x-webhook-signature");
-  const querySecret = new URL(request.url).searchParams.get("webhookSecret");
+  const url = new URL(request.url);
+  const queryType = url.searchParams.get("type") ?? url.searchParams.get("topic");
+  const queryDataId = url.searchParams.get("data.id") ?? url.searchParams.get("id");
+  const signatureHeader = request.headers.get("x-signature");
+  const requestId = request.headers.get("x-request-id");
 
   const flags = getEnvFlags();
-  const webhookSecret = readEnv("ABACATEPAY_WEBHOOK_SECRET");
+  const webhookSecret = readEnv("MERCADOPAGO_WEBHOOK_SECRET");
+  const accessToken = readEnv("MERCADOPAGO_ACCESS_TOKEN");
 
   try {
-    const result = await handleAbacatePayWebhookRequest(
+    const result = await handleMercadoPagoWebhookRequest(
       {
         rawBody,
+        queryType,
+        queryDataId,
         signatureHeader,
-        querySecret,
+        requestId,
       },
       {
         webhookSecret,
+        accessToken,
         appUrl: flags.appUrl,
         async findPendingPayment(externalId) {
           const admin = getSupabaseAdmin();

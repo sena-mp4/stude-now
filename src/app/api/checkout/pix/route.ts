@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getEnvFlags, readEnv } from "@/config/env";
-import { handlePixCheckoutRequest } from "@/services/abacatepay";
+import { handlePixCheckoutRequest } from "@/services/mercadopago";
 import { getSupabaseAdmin, getSupabaseServer } from "@/services/supabase-server";
 
 export async function POST(request: Request) {
@@ -12,11 +12,11 @@ export async function POST(request: Request) {
   }
 
   const flags = getEnvFlags();
-  const apiKey = readEnv("ABACATEPAY_API_KEY");
+  const accessToken = readEnv("MERCADOPAGO_ACCESS_TOKEN");
 
   const result = await handlePixCheckoutRequest(body, {
-    hasAbacatePay: flags.hasAbacatePay,
-    apiKey,
+    hasMercadoPago: flags.hasMercadoPago,
+    accessToken,
     appUrl: flags.appUrl,
     async getUser() {
       const supabase = await getSupabaseServer();
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
       if (!admin) return;
       await admin.from("payment_events").upsert(
         {
-          provider: "abacatepay",
+          provider: "mercadopago",
           external_id: input.externalId,
           user_id: input.userId,
           plan_id: input.planId,
