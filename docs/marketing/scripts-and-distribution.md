@@ -21,7 +21,7 @@ O crescimento do FitFolio (+150k downloads) e do Ziggur (100k+ usuários) não v
                                                                            [Trial 17d + Soft Wall Dia 18]
                                                                                          │
                                                                                          ▼
-                                                                              [Checkout Pix AbacatePay]
+                                                                              [Checkout Pix Mercado Pago]
 ```
 
 ### Engrenagem 1 — Fazenda de Carrosséis TikTok-First (Playbook Matheus Gobbi / FitFolio)
@@ -78,7 +78,7 @@ O crescimento do FitFolio (+150k downloads) e do Ziggur (100k+ usuários) não v
 
 1. **Fase A (Agora — Produção Recém-Ativada):**
    - **Manter `src/config/plans.ts` exatamente como está** (`R$ 14,90` → `R$ 24,90` → `R$ 69,90` → `R$ 99,00` → `R$ 119,90`, todos `available: true`).
-   - **Motivo:** Os preços atuais já passaram nos testes E2E, o webhook AbacatePay e a tabela `payment_events` já validam `amount_cents >= plan.priceCents` em produção, e estudantes universitários no Brasil têm menor poder aquisitivo imediato que o público fitness/negócios de Ziggur/FitFolio. Primeiro validamos conversão do Trial de 17 dias para o primeiro Pix pago.
+   - **Motivo:** Os preços atuais já passaram nos testes E2E, o webhook Mercado Pago e a tabela `payment_events` já validam `amount_cents >= plan.priceCents` em produção, e estudantes universitários no Brasil têm menor poder aquisitivo imediato que o público fitness/negócios de Ziggur/FitFolio. Primeiro validamos conversão do Trial de 17 dias para o primeiro Pix pago.
 2. **Fase B (Teste de Ancoragem Ziggur + FitFolio — SOMENTE após aprovação explícita do usuário):**
    - Assim que o `stude.now` registrar os primeiros **30–50 pagamentos Pix reais** (ou se a taxa de escolha do Semestral/Anual ficar abaixo de 25%), aplicar a lógica de **ancoragem de preço + oferta de recuperação** observada no Ziggur e FitFolio:
      - Subir a âncora **Mensal** de `R$ 24,90` para **`R$ 34,90`** (ou `R$ 39,90` para empatar com Ziggur/FitFolio), mantendo **`R$ 19,90`** como oferta de recuperação pós-Soft Wall (Dia 18+).

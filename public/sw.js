@@ -64,12 +64,24 @@ self.addEventListener("fetch", (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(event.request).then((hit) => hit || caches.match("/"))),
+      .catch(() => {
+        if (event.request.mode === "navigate") {
+          return caches.match(event.request).then((hit) => hit || caches.match("/"));
+        }
+        return caches.match(event.request).then((hit) => hit || Response.error());
+      }),
   );
 });
 
 self.addEventListener("push", (event) => {
-  const data = event.data ? event.data.json() : {};
+  let data = {};
+  if (event.data) {
+    try {
+      data = event.data.json() || {};
+    } catch {
+      data = { body: event.data.text() };
+    }
+  }
   const title = data.title || "stude.now";
   const body = data.body || "5 questões rápidas para manter sua sequência.";
   event.waitUntil(

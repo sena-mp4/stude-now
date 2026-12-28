@@ -15,9 +15,12 @@ export async function POST(request: Request) {
   }
 
   const flags = getEnvFlags();
-  const remoteIp = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for");
+  const rawIp = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for");
+  const remoteIp = rawIp ? rawIp.split(",")[0]?.trim() || null : null;
 
-  const result = await handleGenerateRequest(body, remoteIp, {
+  let result;
+  try {
+    result = await handleGenerateRequest(body, remoteIp, {
     hasGemini: flags.hasGemini,
     hasSupabase: flags.hasSupabase && flags.hasSupabaseAdmin,
     verifyTurnstile,
@@ -107,7 +110,7 @@ export async function POST(request: Request) {
       const admin = getSupabaseAdmin();
       if (!admin) return;
       if (wave === 1) {
-        await admin.from("question_caches").upsert(
+        const { error: cacheError } = await admin.from("question_caches").upsert(
           {
             content_hash: contentHash,
             area_profile: area,
@@ -117,8 +120,11 @@ export async function POST(request: Request) {
           },
           { onConflict: "content_hash,area_profile" },
         );
+        if (cacheError) {
+          console.warn("[generate] Falha ao gravar cache onda 1:", cacheError.message);
+        }
       } else {
-        await admin.from("question_caches").upsert(
+        const { error: cacheError } = await admin.from("question_caches").upsert(
           {
             content_hash: contentHash,
             area_profile: area,
@@ -128,9 +134,16 @@ export async function POST(request: Request) {
           },
           { onConflict: "content_hash,area_profile" },
         );
+        if (cacheError) {
+          console.warn("[generate] Falha ao gravar cache onda 2:", cacheError.message);
+        }
       }
     },
   });
+  } catch (err) {
+    console.error("[generate] Falha interna:", err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: "Falha interna ao gerar questões." }, { status: 500 });
+  }
 
   return NextResponse.json(result.body, { status: result.status });
 }

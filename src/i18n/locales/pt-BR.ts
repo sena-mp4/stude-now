@@ -97,7 +97,7 @@ export const ptBR: TranslationDict = {
       audio: "Áudio",
     },
     notePlaceholder: "Cole seu resumo, trecho de texto ou anotação da aula…",
-    minChars: "Mín. 20 caracteres",
+    minChars: "Mín. 25 caracteres",
     charCount: "{count} caracteres",
     createQuestions: "Criar questões",
     generating: "Gerando…",

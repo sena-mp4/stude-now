@@ -97,7 +97,7 @@ export const zhCN: TranslationDict = {
       audio: "音频",
     },
     notePlaceholder: "粘贴你的摘要、课文段落或课堂笔记…",
-    minChars: "至少 20 个字符",
+    minChars: "至少 25 个字符",
     charCount: "{count} 个字符",
     createQuestions: "生成题目",
     generating: "生成中…",

@@ -279,6 +279,11 @@ export function CaptureBox({
         reason?: string;
       };
 
+      if (res1.status === 400 || res1.status === 401 || res1.status === 403 || res1.status === 422) {
+        setStatus(data1.error || t.capture.tempFailReason);
+        return false;
+      }
+
       if (data1.mode === "demo" || res1.status === 402 || !res1.ok) {
         const reason =
           data1.mode === "demo"
@@ -419,13 +424,15 @@ export function CaptureBox({
     if (!trimmed) return;
     playSfx("tap", loadLocalState().soundEnabled);
     const hash = await sha256Hex(trimmed);
-    await dispatchWaves({
+    const ok = await dispatchWaves({
       contentHash: hash,
       label: tr(t.capture.noteLabelPrefix, { snippet: trimmed.slice(0, 28) }),
       kind: "nota",
       text: trimmed,
     });
-    setNote("");
+    if (ok !== false) {
+      setNote("");
+    }
   }
 
   async function handlePdfFile(file: File | undefined) {
@@ -481,16 +488,21 @@ export function CaptureBox({
     playSfx("tap", loadLocalState().soundEnabled);
     if (recording && recorderRef.current) {
       setRecording(false);
-      const result = await recorderRef.current.stop();
-      recorderRef.current = null;
-      const buf = await result.blob.arrayBuffer();
-      const hash = await sha256Hex(buf);
-      await dispatchWaves({
-        contentHash: hash,
-        label: t.capture.audioMaterialLabel,
-        kind: "audio",
-        inline: { mime: result.mime, base64: result.base64 },
-      });
+      try {
+        const result = await recorderRef.current.stop();
+        recorderRef.current = null;
+        const buf = await result.blob.arrayBuffer();
+        const hash = await sha256Hex(buf);
+        await dispatchWaves({
+          contentHash: hash,
+          label: t.capture.audioMaterialLabel,
+          kind: "audio",
+          inline: { mime: result.mime, base64: result.base64 },
+        });
+      } catch {
+        recorderRef.current = null;
+        setStatus(t.capture.tempFailReason);
+      }
       return;
     }
 
@@ -636,7 +648,7 @@ export function CaptureBox({
                 </span>
                 <button
                   type="button"
-                  disabled={busy || note.trim().length < 20}
+                  disabled={busy || note.trim().length < 25}
                   onClick={handleNoteSubmit}
                   className="tactile-btn flex min-h-[48px] w-full items-center justify-center rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-6 py-2 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:border-[var(--line)] disabled:bg-[var(--paper-elevated)] disabled:text-[var(--ink-muted)] sm:w-auto"
                 >
@@ -658,7 +670,11 @@ export function CaptureBox({
                 accept="application/pdf"
                 className="sr-only"
                 disabled={busy}
-                onChange={(e) => handlePdfFile(e.target.files?.[0])}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.currentTarget.value = "";
+                  void handlePdfFile(file);
+                }}
               />
             </label>
           )}
@@ -676,7 +692,11 @@ export function CaptureBox({
                 capture="environment"
                 className="sr-only"
                 disabled={busy}
-                onChange={(e) => handleImageFile(e.target.files?.[0])}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.currentTarget.value = "";
+                  void handleImageFile(file);
+                }}
               />
             </label>
           )}

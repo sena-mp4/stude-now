@@ -97,7 +97,7 @@ export const en: TranslationDict = {
       audio: "Audio",
     },
     notePlaceholder: "Paste your summary, reading excerpt, or lecture notes…",
-    minChars: "Min. 20 characters",
+    minChars: "Min. 25 characters",
     charCount: "{count} characters",
     createQuestions: "Create questions",
     generating: "Generating…",

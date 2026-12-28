@@ -97,7 +97,7 @@ export const ja: TranslationDict = {
       audio: "音声",
     },
     notePlaceholder: "要約、テキストの抜粋、授業ノートを貼り付け…",
-    minChars: "20文字以上",
+    minChars: "25文字以上",
     charCount: "{count} 文字",
     createQuestions: "問題を作成",
     generating: "作成中…",

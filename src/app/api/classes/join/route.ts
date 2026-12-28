@@ -33,12 +33,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Faça login com Google para entrar na turma." }, { status: 401 });
   }
 
-  const { data: cls } = await admin
+  const { data: cls, error: clsError } = await admin
     .from("classes")
     .select("id, is_public_link")
     .eq("share_slug", parsed.data.shareSlug)
     .eq("is_public_link", true)
     .maybeSingle();
+
+  if (clsError) {
+    return NextResponse.json({ error: "Erro ao consultar turma." }, { status: 500 });
+  }
 
   if (!cls) {
     return NextResponse.json({ error: "Turma não encontrada." }, { status: 404 });
@@ -49,7 +53,7 @@ export async function POST(request: Request) {
       class_id: cls.id,
       user_id: userData.user.id,
     },
-    { onConflict: "class_id,user_id" },
+    { onConflict: "class_id,user_id", ignoreDuplicates: true },
   );
 
   if (error) {

@@ -3,7 +3,20 @@ import { z } from "zod";
 import { getSupabaseServer } from "@/services/supabase-server";
 
 const PushSubSchema = z.object({
-  endpoint: z.string().url().max(2048),
+  endpoint: z
+    .string()
+    .url()
+    .max(2048)
+    .refine(
+      (u) => {
+        try {
+          return new URL(u).protocol === "https:";
+        } catch {
+          return false;
+        }
+      },
+      { message: "Endpoint deve usar HTTPS." },
+    ),
   p256dh: z.string().min(10).max(512),
   auth: z.string().min(6).max(256),
 });

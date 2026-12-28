@@ -97,7 +97,7 @@ export const hi: TranslationDict = {
       audio: "ऑडियो",
     },
     notePlaceholder: "अपना सारांश, पाठ का अंश या कक्षा के नोट्स यहाँ पेस्ट करें…",
-    minChars: "न्यूनतम 20 अक्षर",
+    minChars: "न्यूनतम 25 अक्षर",
     charCount: "{count} अक्षर",
     createQuestions: "प्रश्न बनाएं",
     generating: "तैयार हो रहा है…",

@@ -346,6 +346,23 @@ export function QuizSession({
         </div>
       </div>
 
+      {!completed && !currentQuestion && (
+        <div className="space-y-3 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-6 text-center shadow-[var(--shadow-paper)]">
+          <p className="text-sm font-extrabold text-[var(--ink-soft)]">
+            {t.capture.noQuestionsGenerated}
+          </p>
+          {onExit && (
+            <button
+              type="button"
+              onClick={onExit}
+              className="tactile-btn inline-flex min-h-[44px] items-center justify-center rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] px-5 py-2 text-xs font-extrabold text-[var(--ink)]"
+            >
+              {resolvedExitLabel}
+            </button>
+          )}
+        </div>
+      )}
+
       {!completed && currentQuestion && (
         <>
           <div className="space-y-3">

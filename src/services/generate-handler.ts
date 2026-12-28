@@ -5,6 +5,17 @@ import { normalizeForMatch, sanitizeText } from "@/domain/sanitize";
 import { SUPPORTED_LOCALES, type Locale } from "@/i18n";
 import type { InlineMaterial } from "./gemini";
 
+const ALLOWED_INLINE_MIMES = [
+  "image/webp",
+  "image/jpeg",
+  "image/png",
+  "audio/webm",
+  "audio/mp4",
+  "audio/mpeg",
+  "audio/ogg",
+  "audio/wav",
+] as const;
+
 const GenerateBodySchema = z
   .object({
     generationId: z.string().uuid("generationId inválido (UUID esperado)"),
@@ -15,7 +26,17 @@ const GenerateBodySchema = z
     text: z.string().max(40000).optional(),
     inline: z
       .object({
-        mime: z.string().min(3).max(80),
+        mime: z
+          .string()
+          .min(3)
+          .max(80)
+          .refine(
+            (v) => {
+              const base = v.split(";")[0]?.trim().toLowerCase() ?? "";
+              return (ALLOWED_INLINE_MIMES as readonly string[]).includes(base);
+            },
+            { message: "Tipo de mídia não suportado." },
+          ),
         base64: z.string().min(10).max(8_000_000),
       })
       .optional(),

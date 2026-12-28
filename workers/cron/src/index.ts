@@ -141,8 +141,8 @@ async function patchProfileFlag(
   headers: Record<string, string>,
   profileId: string,
   patch: Record<string, string>,
-) {
-  await fetch(
+): Promise<boolean> {
+  const res = await fetch(
     `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(profileId)}`,
     {
       method: "PATCH",
@@ -154,6 +154,10 @@ async function patchProfileFlag(
       body: JSON.stringify(patch),
     },
   );
+  if (!res.ok) {
+    console.warn("[cron] Falha ao atualizar flag do perfil:", res.status);
+  }
+  return res.ok;
 }
 
 async function fetchDueQuestionsCount(
@@ -229,15 +233,20 @@ export default {
 
     const now = new Date();
     const nowIso = now.toISOString();
-    const privateJwk = hasVapid
-      ? (JSON.parse(env.VAPID_PRIVATE_JWK as string) as JsonWebKey)
-      : null;
+    let privateJwk: JsonWebKey | null = null;
+    if (hasVapid) {
+      try {
+        privateJwk = JSON.parse(env.VAPID_PRIVATE_JWK as string) as JsonWebKey;
+      } catch {
+        console.error("[cron] VAPID_PRIVATE_JWK inválido; pulando push e mantendo e-mails.");
+      }
+    }
 
     for (const profile of profiles) {
       const isTrialOrFree = profile.plan === "trial" || profile.plan === "free";
       const daysSinceStudy = profile.last_study_date
         ? daysBetween(`${profile.last_study_date}T00:00:00Z`, now)
-        : 1;
+        : -1;
       const daysToTrialEnd = Math.ceil(
         (new Date(profile.trial_ends_at).getTime() - now.getTime()) / 86_400_000,
       );
@@ -266,7 +275,13 @@ export default {
                     options: { ttl: 86400 },
                   },
                 });
-                await fetch(endpoint, { method: "POST", headers: pushHeaders, body });
+                const pushRes = await fetch(endpoint, { method: "POST", headers: pushHeaders, body });
+                if (pushRes.status === 404 || pushRes.status === 410) {
+                  await fetch(
+                    `${supabaseUrl}/rest/v1/push_subscriptions?endpoint=eq.${encodeURIComponent(sub.endpoint)}`,
+                    { method: "DELETE", headers },
+                  ).catch(() => {});
+                }
               } catch {
                 console.warn("[cron] Falha ao enviar push individual.");
               }

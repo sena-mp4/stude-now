@@ -97,7 +97,7 @@ export const ko: TranslationDict = {
       audio: "오디오",
     },
     notePlaceholder: "요약본, 본문 발췌 또는 수업 필기를 붙여넣으세요…",
-    minChars: "최소 20자",
+    minChars: "최소 25자",
     charCount: "{count}자",
     createQuestions: "문제 만들기",
     generating: "생성 중…",

@@ -97,7 +97,7 @@ export const de: TranslationDict = {
       audio: "Audio",
     },
     notePlaceholder: "Zusammenfassung, Textauszug oder Vorlesungsnotiz einfügen…",
-    minChars: "Min. 20 Zeichen",
+    minChars: "Min. 25 Zeichen",
     charCount: "{count} Zeichen",
     createQuestions: "Fragen erstellen",
     generating: "Wird erstellt…",

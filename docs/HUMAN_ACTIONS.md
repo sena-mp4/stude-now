@@ -30,16 +30,16 @@ O serviço transacional `src/services/email.ts` e o Worker `workers/cron/src/ind
 
 ---
 
-## 3. AbacatePay — Chave de API, Webhook Pix e Teste Real
+## 3. Mercado Pago Pix — Chave de API, Webhook e Teste Real
 
-O checkout Pix (`POST /api/checkout/pix`) e o webhook (`POST /api/webhooks/abacatepay`) já estão implementados e com os 5 planos ativos (`available: true`) em `src/config/plans.ts`.
+O checkout Pix (`POST /api/checkout/pix`) e o webhook (`POST /api/webhooks/mercadopago`) já estão implementados e com os 5 planos ativos (`available: true`) em `src/config/plans.ts`.
 
-1. Acesse `https://app.abacatepay.com/` e conclua login/2FA.
-2. Gere uma API Key (`ABACATEPAY_API_KEY`).
-3. Configure o Webhook de produção apontando para:
-   - **URL do Webhook:** `https://estudo-sistema.estudo-sistema.workers.dev/api/webhooks/abacatepay`
-   - **Eventos:** pagamento confirmado (`billing.paid` / `pix.paid`)
-   - **Segredo do Webhook:** defina/copie o segredo (`ABACATEPAY_WEBHOOK_SECRET`).
+1. Acesse `https://www.mercadopago.com.br/developers/panel/app` e abra o app `stude.now`.
+2. Em **Credenciais de produção**, copie o **Access Token** (`MERCADOPAGO_ACCESS_TOKEN`).
+3. Em **Webhooks → Modo de produção**, configure:
+   - **URL do Webhook:** `https://estudo-sistema.estudo-sistema.workers.dev/api/webhooks/mercadopago`
+   - **Eventos:** `Pagamentos`
+   - **Assinatura secreta:** copie para `MERCADOPAGO_WEBHOOK_SECRET`.
 4. Após injetar os segredos no passo 4 abaixo, faça **1 teste real de Pix** (ex.: plano `Semana de Prova` de `R$ 14,90`) em `https://estudo-sistema.estudo-sistema.workers.dev/conta` para validar compensação, ativação automática do plano no Supabase e envio do e-mail de confirmação via Resend.
 
 ---
@@ -51,8 +51,8 @@ Injete os segredos nos Workers publicados (`estudo-sistema` na raiz e `estudo-si
 ```powershell
 # 1. Worker principal (raiz do repositorio)
 npx wrangler secret put RESEND_API_KEY
-npx wrangler secret put ABACATEPAY_API_KEY
-npx wrangler secret put ABACATEPAY_WEBHOOK_SECRET
+npx wrangler secret put MERCADOPAGO_ACCESS_TOKEN
+npx wrangler secret put MERCADOPAGO_WEBHOOK_SECRET
 
 # Confirmar presenca dos segredos (sem imprimir valores)
 npx wrangler secret list

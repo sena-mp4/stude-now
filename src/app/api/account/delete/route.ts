@@ -8,9 +8,9 @@ export async function POST() {
     return NextResponse.json({ ok: true, mode: "demo" });
   }
 
-  const { data: userData } = await supabase.auth.getUser();
+  const { data: userData, error: authError } = await supabase.auth.getUser();
   const userId = userData.user?.id;
-  if (!userId) {
+  if (authError || !userId) {
     return NextResponse.json({ error: "Usuário não autenticado." }, { status: 401 });
   }
 

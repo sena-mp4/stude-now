@@ -14,37 +14,43 @@ export async function POST(request: Request) {
   const flags = getEnvFlags();
   const accessToken = readEnv("MERCADOPAGO_ACCESS_TOKEN");
 
-  const result = await handlePixCheckoutRequest(body, {
-    hasMercadoPago: flags.hasMercadoPago,
-    accessToken,
-    appUrl: flags.appUrl,
-    async getUser() {
-      const supabase = await getSupabaseServer();
-      if (!supabase) return null;
-      const { data } = await supabase.auth.getUser();
-      if (!data.user) return null;
-      return { id: data.user.id, email: data.user.email };
-    },
-    async recordPendingPayment(input) {
-      const admin = getSupabaseAdmin();
-      if (!admin) return;
-      const { error } = await admin.from("payment_events").upsert(
-        {
-          provider: "mercadopago",
-          external_id: input.externalId,
-          user_id: input.userId,
-          plan_id: input.planId,
-          amount_cents: input.amountCents,
-          status: "pending",
-          raw_payload: input.rawPayload,
-        },
-        { onConflict: "external_id", ignoreDuplicates: true },
-      );
-      if (error) {
-        throw new Error(error.message);
-      }
-    },
-  });
+  let result;
+  try {
+    result = await handlePixCheckoutRequest(body, {
+      hasMercadoPago: flags.hasMercadoPago,
+      accessToken,
+      appUrl: flags.appUrl,
+      async getUser() {
+        const supabase = await getSupabaseServer();
+        if (!supabase) return null;
+        const { data } = await supabase.auth.getUser();
+        if (!data.user) return null;
+        return { id: data.user.id, email: data.user.email };
+      },
+      async recordPendingPayment(input) {
+        const admin = getSupabaseAdmin();
+        if (!admin) return;
+        const { error } = await admin.from("payment_events").upsert(
+          {
+            provider: "mercadopago",
+            external_id: input.externalId,
+            user_id: input.userId,
+            plan_id: input.planId,
+            amount_cents: input.amountCents,
+            status: "pending",
+            raw_payload: input.rawPayload,
+          },
+          { onConflict: "external_id", ignoreDuplicates: true },
+        );
+        if (error) {
+          throw new Error(error.message);
+        }
+      },
+    });
+  } catch (err) {
+    console.error("[checkout/pix] Falha interna:", err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: "Falha interna ao iniciar checkout Pix." }, { status: 500 });
+  }
 
   return NextResponse.json(result.body, { status: result.status });
 }
