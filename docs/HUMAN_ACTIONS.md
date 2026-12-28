@@ -1,5 +1,8 @@
 # Ações Humanas Consolidadas — `stude.now`
 
+> [!NOTE]
+> Este arquivo é um registro histórico de 2026-12-27. A migração `0002_materials_payments.sql`, as credenciais de produção do Mercado Pago e do Stripe e os 10 segredos do Worker `stude-now` já foram concluídos. Consulte [HANDOFF.md](../HANDOFF.md) na raiz para o estado atual e as pendências reais.
+
 **Data:** 2026-12-27  
 **Regra de Segurança:** Nenhum segredo, token ou chave privada está gravado ou impresso no repositório. Execute os comandos abaixo apenas no seu terminal/painel local.
 
