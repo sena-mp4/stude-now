@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html
+  lang="pt-BR"
+  data-composition-variables='[
+    {"id":"timestampHud","type":"string","label":"Horário HUD","default":"23:40 · VÉSPERA DE P1"},
+    {"id":"hookTop","type":"string","label":"Gancho Superior","default":"80 slides abertos"},
+    {"id":"hookBottom","type":"string","label":"Gancho Inferior","default":"prova em 9 horas"},
+    {"id":"accent","type":"color","label":"Cor Principal","default":"#58CC02"},
+    {"id":"surfaceDark","type":"color","label":"Fundo Noturno","default":"#0B0E14"},
+    {"id":"amber","type":"color","label":"Destaque HUD","default":"#E59008"},
+    {"id":"floodWord","type":"string","label":"Virada Tela Cheia","default":"5 questões em 8s"},
+    {"id":"ctaLine","type":"string","label":"CTA Final","default":"testa grátis em stude.now"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>stude.now — Template Faceless Retro (Late-Night Cram #DhXyAOuxExj)</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--surfaceDark, #0b0e14);
+        font-family: "Nunito", sans-serif;
+        color: #f4f1ea;
+      }
+
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: radial-gradient(circle at 50% 34%, #1a2333 0%, #0b0e14 72%);
+      }
+
+      /* Pure CSS retro scanlines + subtle low-poly perspective grid (no CSS filters) */
+      .crt-grid {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(rgba(88, 204, 2, 0.055) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(88, 204, 2, 0.055) 1px, transparent 1px);
+        background-size: 48px 48px;
+      }
+
+      .crt-scanlines {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: repeating-linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0) 0px,
+          rgba(0, 0, 0, 0) 3px,
+          rgba(0, 0, 0, 0.22) 4px
+        );
+      }
+
+      .clip {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      /* 9:16 TikTok / Reels / Shorts Safe-zone: top 300px, right 220px, bottom 560px, left 104px */
+      .stage-safe {
+        position: absolute;
+        top: 300px;
+        right: 220px;
+        bottom: 560px;
+        left: 104px;
+      }
+
+      .hud-bar {
+        position: absolute;
+        top: 120px;
+        left: 104px;
+        right: 220px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 22px;
+        font-weight: 700;
+        color: #c7c2b8;
+        letter-spacing: 0.04em;
+      }
+
+      .rec-dot {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #d42c3d;
+        margin-right: 10px;
+      }
+
+      .pixel-frame {
+        background: #141923;
+        border: 4px solid #3b4252;
+        border-radius: 20px;
+        box-shadow: 0 12px 0 #05070b, inset 0 0 0 2px rgba(244, 241, 234, 0.08);
+      }
+
+      .retro-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 18px;
+        background: #141923;
+        border: 3px solid var(--amber, #e59008);
+        border-radius: 12px;
+        box-shadow: 5px 5px 0 #05070b;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--amber, #e59008);
+      }
+
+      .headline-retro {
+        font-family: "Nunito", sans-serif;
+        font-weight: 900;
+        font-size: 72px;
+        line-height: 0.98;
+        letter-spacing: -0.03em;
+        color: #f4f1ea;
+        text-shadow: 0 6px 0 #05070b;
+      }
+
+      .mono-stat {
+        font-family: "JetBrains Mono", monospace;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .slide-stack {
+        position: relative;
+        height: 410px;
+        margin-top: 28px;
+      }
+
+      .slide-card {
+        position: absolute;
+        left: 0;
+        right: 0;
+        padding: 24px 26px;
+        background: #1c2331;
+        border: 3px solid #4b5563;
+        border-radius: 20px;
+        box-shadow: 8px 8px 0 #05070b;
+      }
+
+      .flood-panel {
+        position: absolute;
+        inset: 0;
+        background: #158a43;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 300px 220px 560px 104px;
+        text-align: center;
+      }
+
+      .app-window {
+        background: #fbf8f1;
+        color: #1f1d1a;
+        border: 4px solid #1f1d1a;
+        border-radius: 28px;
+        box-shadow: 12px 12px 0 #05070b;
+        padding: 30px;
+      }
+
+      .tab-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .tab-chip {
+        padding: 12px 6px;
+        border-radius: 14px;
+        border: 3px solid #e4dcce;
+        background: #ffffff;
+        text-align: center;
+        font-weight: 800;
+        font-size: 20px;
+        color: #4b463f;
+      }
+
+      .tab-chip.active {
+        border-color: #158a43;
+        background: #e9f9ee;
+        color: #0f6631;
+      }
+
+      .quiz-option {
+        padding: 16px 20px;
+        border-radius: 16px;
+        border: 3px solid #e4dcce;
+        background: #ffffff;
+        font-size: 22px;
+        font-weight: 700;
+        color: #1f1d1a;
+        margin-top: 12px;
+      }
+
+      .quiz-option.correct {
+        border-color: #158a43;
+        background: #e9f9ee;
+        color: #0f6631;
+      }
+
+      .caption-safe {
+        position: absolute;
+        left: 104px;
+        right: 220px;
+        bottom: 430px;
+        text-align: center;
+      }
+
+      .caption-box {
+        display: inline-block;
+        padding: 14px 26px;
+        border-radius: 18px;
+        background: rgba(11, 14, 20, 0.94);
+        border: 3px solid #f4f1ea;
+        box-shadow: 6px 6px 0 #05070b;
+        font-family: "Nunito", sans-serif;
+        font-weight: 900;
+        font-size: 40px;
+        line-height: 1.1;
+        color: #f4f1ea;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="14"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div class="crt-grid" data-layout-ignore></div>
+      <div class="crt-scanlines" data-layout-ignore></div>
+
+      <div class="hud-bar" data-layout-ignore>
+        <span><span class="rec-dot"></span><span data-var-text="timestampHud">23:40 · VÉSPERA DE P1</span></span>
+        <span>stude.now</span>
+      </div>
+
+      <!-- Beat 1 (0.0s - 4.2s): Retro Late-Night Cram Hook -->
+      <section id="beat-cram" class="clip" data-start="0" data-duration="4.2" data-track-index="1">
+        <div id="beat-cram-inner" class="stage-safe">
+          <div style="margin-top:10px;">
+            <span class="retro-pill">MODO PASSIVO · RISCO DE BRANCO</span>
+            <h1 class="headline-retro" style="margin-top:18px;" data-var-text="hookTop">
+              80 slides abertos
+            </h1>
+            <p class="headline-retro" style="color:var(--amber,#E59008);font-size:54px;margin-top:8px;" data-var-text="hookBottom">
+              prova em 9 horas
+            </p>
+          </div>
+
+          <div class="slide-stack">
+            <div id="card-pile-1" class="slide-card" style="top:0;">
+              <p class="mono-stat" style="font-size:19px;color:#918B80;">AULA_07_REVISAO_FINAL_V3.PDF</p>
+              <p style="font-size:28px;font-weight:800;margin-top:8px;">80 slides sem questão nenhuma</p>
+            </div>
+            <div id="card-pile-2" class="slide-card" style="top:132px;border-color:#D42C3D;">
+              <p class="mono-stat" style="font-size:19px;color:#F87171;">PASSOU O OLHO 3x</p>
+              <p style="font-size:28px;font-weight:800;margin-top:8px;">sensação de saber · zero prática</p>
+            </div>
+            <div id="card-pile-3" class="slide-card" style="top:264px;border-color:#E59008;">
+              <p class="mono-stat" style="font-size:19px;color:#FBBF24;">23:40 NO RELÓGIO</p>
+              <p style="font-size:28px;font-weight:800;margin-top:8px;">não dá tempo de resumir tudo</p>
+            </div>
+          </div>
+
+          <div style="margin-top:24px;display:flex;align-items:center;gap:16px;">
+            <!-- Brio geometric notepad mascot (own stude.now IP) -->
+            <svg width="72" height="72" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M32 6V12" stroke="#E59008" stroke-width="3" stroke-linecap="round" />
+              <circle cx="32" cy="5.5" r="3.5" fill="#58CC02" stroke="#F4F1EA" stroke-width="1.8" />
+              <rect x="11" y="13" width="42" height="42" rx="14" fill="#FEF5E1" stroke="#F4F1EA" stroke-width="2.8" />
+              <path d="M21 11V16M32 11V16M43 11V16" stroke="#F4F1EA" stroke-width="2.6" stroke-linecap="round" />
+              <rect x="17" y="22" width="30" height="24" rx="9" fill="#FFFFFF" stroke="#CFC4B0" stroke-width="2" />
+              <circle cx="25" cy="31.5" r="2.4" fill="#1F1D1A" />
+              <path d="M36.5 31.5H41.5" stroke="#1F1D1A" stroke-width="2.6" stroke-linecap="round" />
+              <circle cx="32" cy="38.5" r="2" fill="#E59008" />
+            </svg>
+            <div class="pixel-frame" style="padding:16px 22px;flex:1;">
+              <p class="mono-stat" style="font-size:24px;color:#58CC02;">BRIO: troca leitura por teste agora</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Beat 2 (4.2s - 6.6s): Emerald Cut / Hard Shift -->
+      <section id="beat-shift" class="clip" data-start="4.2" data-duration="2.4" data-track-index="1">
+        <div id="beat-shift-inner" class="flood-panel">
+          <span class="retro-pill" style="background:#0F6631;border-color:#FFFFFF;color:#FFFFFF;margin-bottom:30px;">
+            1 ENVIO · ZERO CADASTRO
+          </span>
+          <p class="headline-retro" style="font-size:78px;color:#FFFFFF;" data-var-text="floodWord">
+            5 questões em 8s
+          </p>
+        </div>
+      </section>
+
+      <!-- Beat 3 (6.6s - 11.2s): stude.now UI Proof + Brio Cheering -->
+      <section id="beat-proof" class="clip" data-start="6.6" data-duration="4.6" data-track-index="1">
+        <div id="beat-proof-inner" class="stage-safe">
+          <div class="app-window" style="margin-top:44px;">
+            <div class="tab-row">
+              <div class="tab-chip">Nota</div>
+              <div class="tab-chip active">PDF</div>
+              <div class="tab-chip">Foto</div>
+              <div class="tab-chip">Áudio</div>
+            </div>
+
+            <div style="border:3px dashed #CFC4B0;border-radius:20px;padding:24px;background:#FFFFFF;margin-bottom:22px;">
+              <p class="mono-stat" style="font-size:20px;color:#158A43;">aula_07_revisao_final_v3.pdf</p>
+              <p style="font-size:28px;font-weight:800;margin-top:6px;">Lote pronto: 5 questões · FSRS ativo</p>
+            </div>
+
+            <p style="font-size:26px;font-weight:800;line-height:1.25;">
+              Qual mecanismo garante a maior retenção antes da prova?
+            </p>
+            <div class="quiz-option">A) Reler os 80 slides duas vezes</div>
+            <div id="opt-correct" class="quiz-option correct">
+              B) Responder questões curtas e revisar os erros
+            </div>
+          </div>
+
+          <div style="margin-top:34px;display:flex;align-items:center;gap:16px;">
+            <svg width="68" height="68" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M32 6V12" stroke="#58CC02" stroke-width="3" stroke-linecap="round" />
+              <circle cx="32" cy="5.5" r="3.5" fill="#89E219" stroke="#F4F1EA" stroke-width="1.8" />
+              <rect x="11" y="13" width="42" height="42" rx="14" fill="#E9F9EE" stroke="#F4F1EA" stroke-width="2.8" />
+              <path d="M21 11V16M32 11V16M43 11V16" stroke="#F4F1EA" stroke-width="2.6" stroke-linecap="round" />
+              <rect x="17" y="22" width="30" height="24" rx="9" fill="#FFFFFF" stroke="#CFC4B0" stroke-width="2" />
+              <path d="M22.5 32.5C23.5 29.8 26.5 29.8 27.5 32.5" stroke="#1F1D1A" stroke-width="2.6" stroke-linecap="round" />
+              <path d="M36.5 32.5C37.5 29.8 40.5 29.8 41.5 32.5" stroke="#1F1D1A" stroke-width="2.6" stroke-linecap="round" />
+              <path d="M27.5 37.5C29.5 40.2 34.5 40.2 36.5 37.5" stroke="#158A43" stroke-width="2.6" stroke-linecap="round" />
+            </svg>
+            <div class="pixel-frame" style="padding:18px 24px;flex:1;border-color:#58CC02;">
+              <p class="mono-stat" style="font-size:24px;color:#89E219;">+15 XP · revisão marcada em 3 dias</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Beat 4 (11.2s - 14.0s): Safe-Zone CTA Endcard -->
+      <section id="beat-cta" class="clip" data-start="11.2" data-duration="2.8" data-track-index="1">
+        <div id="beat-cta-inner" class="stage-safe" style="display:flex;flex-direction:column;justify-content:center;gap:22px;">
+          <div id="cta-pill-1" class="retro-pill" style="align-self:flex-start;">nota · pdf · foto · áudio</div>
+          <div id="cta-pill-2" class="retro-pill" style="align-self:flex-start;border-color:#58CC02;color:#89E219;">
+            sem cadastro na entrada
+          </div>
+          <p class="headline-retro" style="font-size:64px;margin-top:16px;" data-var-text="ctaLine">
+            testa grátis em stude.now
+          </p>
+          <p class="mono-stat" style="font-size:26px;color:#C7C2B8;">
+            estudo-sistema.estudo-sistema.workers.dev
+          </p>
+        </div>
+      </section>
+
+      <!-- Dedicated Captions Track (9:16 Safe Zone) -->
+      <section id="cap-1" class="clip" data-start="0.2" data-duration="3.8" data-track-index="2" data-track-kind="captions">
+        <div id="cap-1-inner" class="caption-safe">
+          <span class="caption-box">80 slides às 23:40?</span>
+        </div>
+      </section>
+      <section id="cap-2" class="clip" data-start="4.3" data-duration="2.2" data-track-index="2" data-track-kind="captions">
+        <div id="cap-2-inner" class="caption-safe">
+          <span class="caption-box" style="border-color:#58CC02;color:#89E219;">joga no stude.now</span>
+        </div>
+      </section>
+      <section id="cap-3" class="clip" data-start="6.8" data-duration="4.2" data-track-index="2" data-track-kind="captions">
+        <div id="cap-3-inner" class="caption-safe">
+          <span class="caption-box">5 questões na hora</span>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#beat-cram-inner", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.16, ease: "power4.out" }, 0);
+      tl.fromTo("#card-pile-1", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.18, ease: "power4.out" }, 0.25);
+      tl.fromTo("#card-pile-2", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.18, ease: "power4.out" }, 0.75);
+      tl.fromTo("#card-pile-3", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.18, ease: "power4.out" }, 1.25);
+
+      tl.fromTo("#beat-shift-inner", { opacity: 0, scale: 1.05 }, { opacity: 1, scale: 1, duration: 0.18, ease: "power4.out" }, 4.2);
+
+      tl.fromTo("#beat-proof-inner", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.24, ease: "power4.out" }, 6.6);
+      tl.fromTo("#opt-correct", { scale: 0.96 }, { scale: 1, duration: 0.2, ease: "back.out(1.6)" }, 8.2);
+
+      tl.fromTo("#beat-cta-inner", { opacity: 0 }, { opacity: 1, duration: 0.14 }, 11.2);
+      tl.fromTo("#cta-pill-1", { opacity: 0, x: -28 }, { opacity: 1, x: 0, duration: 0.18, ease: "power4.out" }, 11.35);
+      tl.fromTo("#cta-pill-2", { opacity: 0, x: -28 }, { opacity: 1, x: 0, duration: 0.18, ease: "power4.out" }, 11.7);
+
+      tl.fromTo("#cap-1-inner", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.14 }, 0.2);
+      tl.fromTo("#cap-2-inner", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.14 }, 4.3);
+      tl.fromTo("#cap-3-inner", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.14 }, 6.8);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

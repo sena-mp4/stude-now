@@ -82,6 +82,11 @@ export const ptBR: TranslationDict = {
     savedMaterialsCount: "{count} material(is) salvo(s) em Estudar",
     mascotGreeting: "Bora transformar sua aula em questões em menos de 1 minuto.",
     mascotReady: "Cole um trecho ou suba seu arquivo que eu monto o lote.",
+    valueCues: [
+      "5 questões em segundos",
+      "Nota na hora",
+      "Sem cadastro",
+    ],
   },
   capture: {
     materialTypeAria: "Tipo de material",
@@ -122,6 +127,9 @@ export const ptBR: TranslationDict = {
     noteLabelPrefix: "Nota: {snippet}",
     audioMaterialLabel: "Áudio da aula",
     privacyWarning: "Não envie dados pessoais reais de pacientes ou terceiros.",
+    loaderReading: "Lendo seu material…",
+    loaderBuilding: "Criando questões com o Brio…",
+    loaderHint: "Preparando 2 imediatas + 8 em sequência",
   },
   study: {
     title: "Estudar",
@@ -287,7 +295,18 @@ export const ptBR: TranslationDict = {
     confirmDelete: "Confirmar exclusão",
     deleteSuccess: "Sua conta e seus materiais foram excluídos.",
     deleteServerError:
-      "Dados locais apagados. Não foi possível excluir no servidor.",
+      "Não foi possível excluir sua conta no servidor. Seus dados locais foram mantidos.",
+    privacyTermsTitle: "Privacidade e Termos",
+    privacyTermsDesc:
+      "Armazenamento local ativo para estudo offline e zero cookies de anúncios. Exporte todos os seus dados em JSON ou consulte os documentos completos.",
+    privacyLinkLabel: "Política de Privacidade",
+    termsLinkLabel: "Termos de Uso",
+    storageSummaryActive:
+      "Armazenamento local ativo ({materials} material(is) · lembretes: {push})",
+    exportJson: "Exportar meus dados (JSON)",
+    exportJsonDone: "Arquivo JSON exportado.",
+    plansRefundNotice:
+      "Passes pré-pagos por período fixo, sem renovação automática. Garantia de arrependimento em 7 dias (Art. 49 do CDC) via oi@stude.now.",
     plans: {
       boost: {
         name: "Semana de Prova",
@@ -433,5 +452,91 @@ export const ptBR: TranslationDict = {
     reviewHtml1:
       "Você tem <strong>{countLabel}</strong> aguardando revisão no seu ritmo FSRS.",
     reviewCta: "Revisar agora",
+  },
+  legal: {
+    backHome: "Voltar ao início",
+    goAccount: "Ir para Conta",
+    readPrivacy: "Ler Privacidade",
+    readTerms: "Ler Termos de Uso",
+    lastUpdatedLabel: "Última atualização",
+    lastUpdatedDate: "28/12/2026",
+    footerPrivacy: "Privacidade",
+    footerTerms: "Termos",
+    privacyBadge: "LGPD · Marco Civil · Google OAuth",
+    privacyTitle: "Política de Privacidade",
+    privacySubtitle:
+      "Como o stude.now protege seus materiais de estudo, respeita a LGPD (Lei nº 13.709/2018) e cumpre a Política de Uso Limitado do Google.",
+    privacySections: [
+      {
+        title: "1. Controlador e canal de contato",
+        body: "O controlador dos dados tratados no aplicativo stude.now é José Ribamar — stude.now. Dúvidas, solicitações de acesso, correção, portabilidade ou reembolso podem ser enviadas para oi@stude.now.",
+      },
+      {
+        title: "2. Dados coletados e armazenamento no navegador",
+        body: "O aplicativo funciona de forma local-first com zero cookies de publicidade ou rastreamento de terceiros. No seu dispositivo são armazenados apenas os itens técnicos essenciais: chave de sessão Supabase Auth (sb-*-auth-token, somente quando conectado), estado de estudo (caderno:v1), status do guia inicial (studenow:onboarded:v1), preferência de tema (caderno:theme) e cache offline do Service Worker (studenow-shell-v3). Quando você entra com Google, sincronizamos no servidor as tabelas profiles, materials, questions, classes, class_members, push_subscriptions (endpoint, p256dh, auth) e payment_events.",
+      },
+      {
+        title: "3. Bases legais e Marco Civil da Internet (Art. 7º da LGPD)",
+        body: "Tratamos dados estritamente para: (a) execução do serviço educacional e revisão espaçada contratados ou solicitados; (b) legítimo interesse na segurança operacional, proteção antiabuso via Cloudflare Turnstile e guarda de registros técnicos conforme a Lei nº 12.965/2014 (Marco Civil da Internet); e (c) consentimento explícito para envio de lembretes Web Push e sincronização opcional via Google OAuth.",
+      },
+      {
+        title: "4. Proibição de dados pessoais sensíveis (Art. 11 da LGPD)",
+        body: "É expressamente proibido enviar dados pessoais reais ou clínicos de pacientes, clientes ou terceiros identificáveis em notas, PDFs, fotos ou áudios. Antes do envio, recomendamos anonimizar nomes, documentos e prontuários.",
+      },
+      {
+        title: "5. Google OAuth e Política de Uso Limitado",
+        body: "Quando você escolhe entrar com Google, solicitamos apenas escopos básicos de identidade e e-mail via Supabase Auth. O uso das informações recebidas das APIs do Google segue integralmente a Google API Services User Data Policy, incluindo os requisitos de Uso Limitado (Limited Use): seus dados Google são usados apenas para autenticar sua conta e sincronizar seu progresso, jamais sendo vendidos, usados para anúncios segmentados ou empregados no treinamento de modelos generalistas de IA.",
+      },
+      {
+        title: "6. Subprocessadores e transferência internacional (Art. 33 da LGPD)",
+        body: "Para operar o serviço em nuvem com baixa latência, utilizamos infraestrutura e APIs de Cloudflare (hospedagem Workers e proteção Turnstile), Supabase (banco Postgres e autenticação), Google (OAuth e API Gemini para geração educacional de questões), Mercado Pago, Stripe e Polar.sh (processamento de pagamentos) e Resend (e-mails transacionais), adotando salvaguardas contratuais e criptografia em trânsito.",
+      },
+      {
+        title: "7. Retenção, registros anonimizados e exclusão imediata",
+        body: "Você pode excluir sua conta a qualquer momento em Conta -> Exclua sua conta (/api/account/delete). A exclusão remove seu usuário em auth.users e apaga em cascata profiles, materials, questions, classes, class_members, generation_leases e push_subscriptions, além dos dados locais do navegador. Por obrigação legal e fiscal, registros em payment_events têm o user_id definido como NULL (ON DELETE SET NULL), e o cache de desempenho question_caches permanece apenas de forma anonimizada por hash de conteúdo e área, sem vínculo com sua identidade.",
+      },
+      {
+        title: "8. Direitos do titular e portabilidade (Art. 18 da LGPD)",
+        body: "Você tem direito à confirmação de tratamento, acesso, correção, revogação de consentimento (inclusive desativando notificações no navegador), eliminação e portabilidade integral. Na página Conta você pode baixar instantaneamente seus cartões em CSV (Anki) e exportar todo o seu acervo local e resumo de perfil em JSON (studenow-dados-lgpd.json), ou escrever para oi@stude.now.",
+      },
+    ],
+    termsBadge: "CDC · Planos Pré-Pagos · IA Educacional",
+    termsTitle: "Termos de Uso",
+    termsSubtitle:
+      "Regras claras sobre uso educacional, geração por inteligência artificial, planos pré-pagos sem renovação automática e garantia de 7 dias.",
+    termsSections: [
+      {
+        title: "1. Aceitação e objeto do serviço",
+        body: "Ao acessar ou usar o stude.now (operado por José Ribamar — stude.now, contato oi@stude.now), você concorda com estes Termos de Uso. O serviço transforma resumos, PDFs, fotos e áudios enviados pelo estudante em questões de múltipla escolha com repetição espaçada (FSRS).",
+      },
+      {
+        title: "2. Aviso sobre inteligência artificial",
+        body: "As questões, pistas e explicações geradas automaticamente por inteligência artificial (Google Gemini) têm finalidade exclusivamente educacional e de apoio à revisão. Modelos de IA podem cometer imprecisões; confira sempre conteúdos críticos com seu material didático oficial e professores.",
+      },
+      {
+        title: "3. Conteúdo enviado e conduta",
+        body: "Você mantém a titularidade sobre suas anotações e arquivos, declarando ter permissão para utilizá-los em estudo pessoal. É proibido enviar dados pessoais reais ou clínicos de pacientes/terceiros, conteúdo ilícito, malware ou tentar contornar limites técnicos e verificações antiabuso.",
+      },
+      {
+        title: "4. Teste de 17 dias e modo gratuito permanente",
+        body: "Novos usuários contam com 17 dias de acesso completo (até 50 materiais por ciclo) sem necessidade de cartão de crédito. Após o 17º dia, todos os materiais já enviados, questões e turmas continuam salvos e acessíveis, e você segue no modo gratuito com 1 novo material por semana ou pode adquirir um passe.",
+      },
+      {
+        title: "5. Planos pré-pagos sem renovação automática (Decreto nº 7.962/2013)",
+        body: "Os passes oferecidos em Conta (Semana de Prova 14 dias, Mensal 30 dias, Semestral 180 dias, Turma 30 dias para até 50 alunos e Anual 365 dias) são cobranças avulsas pré-pagas por período determinado via Mercado Pago (Pix), Stripe ou Polar.sh. Ao confirmar o pagamento, a data plan_ends_at é estendida pelo prazo contratado, sem renovação automática recorrente.",
+      },
+      {
+        title: "6. Direito de arrependimento em 7 dias (Art. 49 do CDC)",
+        body: "Em conformidade com o Código de Defesa do Consumidor, você pode solicitar o cancelamento e reembolso integral de qualquer compra em até 7 dias corridos após a ativação, enviando e-mail para oi@stude.now com o endereço da sua conta.",
+      },
+      {
+        title: "7. Menores de idade (Art. 14 da LGPD e ECA)",
+        body: "O stude.now é voltado a estudantes universitários e de exames preparatórios. Menores de 18 anos devem utilizar o serviço com ciência e consentimento de pais ou responsáveis legais; não é permitido o cadastro de crianças menores de 13 anos.",
+      },
+      {
+        title: "8. Atualizações, disponibilidade e foro",
+        body: "Buscamos alta disponibilidade na borda da rede, mas podem ocorrer manutenções ou indisponibilidades pontuais de provedores externos. Estes termos são regidos pelas leis da República Federativa do Brasil, preservando o foro do domicílio do consumidor. Contato: oi@stude.now.",
+      },
+    ],
   },
 };

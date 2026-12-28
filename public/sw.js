@@ -1,5 +1,28 @@
-const CACHE_NAME = "studenow-shell-v2";
-const SHELL_URLS = ["/", "/estudar", "/conta", "/manifest.webmanifest", "/icon.svg"];
+const CACHE_NAME = "studenow-shell-v3";
+const SHELL_URLS = [
+  "/",
+  "/estudar",
+  "/conta",
+  "/privacidade",
+  "/termos",
+  "/manifest.webmanifest",
+  "/icon.svg",
+];
+
+function sanitizeNotificationTarget(rawTarget) {
+  if (typeof rawTarget !== "string" || !rawTarget.trim()) {
+    return "/estudar";
+  }
+  try {
+    const parsed = new URL(rawTarget, self.location.origin);
+    if (parsed.origin !== self.location.origin) {
+      return "/estudar";
+    }
+    return `${parsed.pathname}${parsed.search}${parsed.hash}` || "/estudar";
+  } catch {
+    return "/estudar";
+  }
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -54,13 +77,14 @@ self.addEventListener("push", (event) => {
       body,
       icon: "/icon.svg",
       badge: "/icon.svg",
-      data: { url: data.url || "/estudar" },
+      data: { url: sanitizeNotificationTarget(data.url) },
     }),
   );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const target = (event.notification.data && event.notification.data.url) || "/estudar";
+  const rawTarget = event.notification.data && event.notification.data.url;
+  const target = sanitizeNotificationTarget(rawTarget);
   event.waitUntil(self.clients.openWindow(target));
 });

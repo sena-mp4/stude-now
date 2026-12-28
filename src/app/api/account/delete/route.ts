@@ -19,5 +19,7 @@ export async function POST() {
     return NextResponse.json({ error: "Não foi possível excluir a conta." }, { status: 500 });
   }
 
+  await supabase.auth.signOut().catch(() => {});
+
   return NextResponse.json({ ok: true });
 }

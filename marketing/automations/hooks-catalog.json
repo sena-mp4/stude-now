@@ -148,6 +148,542 @@
         "floodWord": "foca só no que você erra",
         "ctaLine": "abre direto em stude.now"
       }
+    },
+    {
+      "id": "var-04-faceless-retro",
+      "template": "template-faceless-retro.html",
+      "variables": {
+        "timestampHud": "23:40 · VÉSPERA DE P1",
+        "hookTop": "80 slides abertos",
+        "hookBottom": "prova em 9 horas",
+        "accent": "#58CC02",
+        "surfaceDark": "#0B0E14",
+        "amber": "#E59008",
+        "floodWord": "5 questões em 8s",
+        "ctaLine": "testa grátis em stude.now"
+      }
+    }
+  ],
+  "facelessScripts": [
+    {
+      "id": "retro-cram-23h40",
+      "template": "template-faceless-retro.html",
+      "aesthetic": "retro-ps2-cram",
+      "durationSec": 14,
+      "targetWpm": 165,
+      "targetLufs": -14,
+      "locales": {
+        "pt-BR": {
+          "hudLabel": "23:40 · VÉSPERA DE P1",
+          "hook": "23:40, 80 slides abertos e prova amanhã de manhã.",
+          "narration": "São onze e quarenta da noite, tem oitenta slides abertos e a prova começa às oito. Para de tentar resumir tudo. Joga o PDF no stude.now, responde cinco questões na hora e revisa só o que você errou.",
+          "cta": "Testa grátis em stude.now sem criar conta.",
+          "captionBeats": [
+            { "startSec": 0.2, "endSec": 4.0, "text": "80 slides às 23:40?" },
+            { "startSec": 4.3, "endSec": 6.5, "text": "joga no stude.now" },
+            { "startSec": 6.8, "endSec": 11.0, "text": "5 questões na hora" },
+            { "startSec": 11.3, "endSec": 13.8, "text": "revisa só o que errou" }
+          ],
+          "shotlist": [
+            { "time": "0.0-4.2s", "visual": "HUD 23:40 + 3 cards empilhados + Brio pensando", "sfx": "tick + low-synth pulse" },
+            { "time": "4.2-6.6s", "visual": "Corte seco verde #158A43: 5 questões em 8s", "sfx": "whoosh" },
+            { "time": "6.6-11.2s", "visual": "Captura real da CaptureBox PDF -> questão B correta +15 XP", "sfx": "pop + chime" },
+            { "time": "11.2-14.0s", "visual": "Endcard CTA seguro sem cadastro na entrada", "sfx": "pop" }
+          ],
+          "templateVars": {
+            "timestampHud": "23:40 · VÉSPERA DE P1",
+            "hookTop": "80 slides abertos",
+            "hookBottom": "prova em 9 horas",
+            "floodWord": "5 questões em 8s",
+            "ctaLine": "testa grátis em stude.now"
+          }
+        },
+        "en": {
+          "hudLabel": "11:40 PM · EXAM EVE",
+          "hook": "11:40 PM, 80 lecture slides open, exam at 8 AM.",
+          "narration": "It is 11:40 PM, you have eighty lecture slides open, and the exam is at eight. Stop rewriting notes from scratch. Drop the PDF into stude.now, answer five active-recall questions right now, and review only what you missed.",
+          "cta": "Try it free at stude.now, no signup wall.",
+          "captionBeats": [
+            { "startSec": 0.2, "endSec": 4.0, "text": "80 slides at 11:40 PM?" },
+            { "startSec": 4.3, "endSec": 6.5, "text": "drop into stude.now" },
+            { "startSec": 6.8, "endSec": 11.0, "text": "5 questions in seconds" },
+            { "startSec": 11.3, "endSec": 13.8, "text": "drill only what you miss" }
+          ],
+          "shotlist": [
+            { "time": "0.0-4.2s", "visual": "11:40 PM HUD + 3 stacked slide cards + Brio thinking", "sfx": "tick + low-synth pulse" },
+            { "time": "4.2-6.6s", "visual": "Hard emerald cut: 5 questions in 8s", "sfx": "whoosh" },
+            { "time": "6.6-11.2s", "visual": "Real CaptureBox PDF flow -> correct answer +15 XP", "sfx": "pop + chime" },
+            { "time": "11.2-14.0s", "visual": "Safe-zone CTA endcard, no signup gate", "sfx": "pop" }
+          ],
+          "templateVars": {
+            "timestampHud": "11:40 PM · EXAM EVE",
+            "hookTop": "80 slides open",
+            "hookBottom": "exam in 8 hours",
+            "floodWord": "5 questions in 8s",
+            "ctaLine": "try free on stude.now"
+          }
+        },
+        "es": {
+          "hudLabel": "23:40 · VÍSPERA DEL PARCIAL",
+          "hook": "23:40, 80 diapositivas abiertas y parcial mañana.",
+          "narration": "Son las once y cuarenta de la noche, tienes ochenta diapositivas abiertas y rindes a las ocho. Deja de hacer resúmenes largos. Sube el PDF a stude.now, responde cinco preguntas al instante y repasa solo lo que fallaste.",
+          "cta": "Pruébalo gratis en stude.now sin registrarte antes.",
+          "captionBeats": [
+            { "startSec": 0.2, "endSec": 4.0, "text": "¿80 slides a las 23:40?" },
+            { "startSec": 4.3, "endSec": 6.5, "text": "súbelo a stude.now" },
+            { "startSec": 6.8, "endSec": 11.0, "text": "5 preguntas al toque" },
+            { "startSec": 11.3, "endSec": 13.8, "text": "repasa solo tus errores" }
+          ],
+          "shotlist": [
+            { "time": "0.0-4.2s", "visual": "HUD 23:40 + tarjetas de PDF + Brio pensando", "sfx": "tick + pulso synth" },
+            { "time": "4.2-6.6s", "visual": "Corte verde directo: 5 preguntas en 8s", "sfx": "whoosh" },
+            { "time": "6.6-11.2s", "visual": "Captura real PDF en CaptureBox -> acierto +15 XP", "sfx": "pop + chime" },
+            { "time": "11.2-14.0s", "visual": "Cierre CTA zona segura sin registro previo", "sfx": "pop" }
+          ],
+          "templateVars": {
+            "timestampHud": "23:40 · PARCIAL MAÑANA",
+            "hookTop": "80 slides abiertos",
+            "hookBottom": "examen en 9 horas",
+            "floodWord": "5 preguntas en 8s",
+            "ctaLine": "prueba gratis en stude.now"
+          }
+        },
+        "fr": {
+          "hudLabel": "23:40 · VEILLE DE PARTIEL",
+          "hook": "23h40, 80 diapos ouvertes et partiel demain matin.",
+          "narration": "Il est 23h40, tu as quatre-vingts diapos ouvertes et ton partiel est à huit heures. Arrête de recopier ton cours. Dépose ton PDF sur stude.now, réponds à cinq questions tout de suite et révise uniquement tes erreurs.",
+          "cta": "Teste gratuitement sur stude.now sans créer de compte.",
+          "captionBeats": [
+            { "startSec": 0.2, "endSec": 4.0, "text": "80 diapos à 23h40 ?" },
+            { "startSec": 4.3, "endSec": 6.5, "text": "mets sur stude.now" },
+            { "startSec": 6.8, "endSec": 11.0, "text": "5 questions directes" },
+            { "startSec": 11.3, "endSec": 13.8, "text": "revois tes erreurs" }
+          ],
+          "shotlist": [
+            { "time": "0.0-4.2s", "visual": "HUD 23:40 + pile de slides + Brio concentré", "sfx": "tick + synth" },
+            { "time": "4.2-6.6s", "visual": "Coupure franche verte : 5 questions en 8s", "sfx": "whoosh" },
+            { "time": "6.6-11.2s", "visual": "Capture réelle PDF -> bonne réponse +15 XP", "sfx": "pop + chime" },
+            { "time": "11.2-14.0s", "visual": "Écran final CTA sans inscription obligatoire", "sfx": "pop" }
+          ],
+          "templateVars": {
+            "timestampHud": "23:40 · VEILLE DE PARTIEL",
+            "hookTop": "80 diapos ouvertes",
+            "hookBottom": "partiel dans 9 heures",
+            "floodWord": "5 questions en 8s",
+            "ctaLine": "teste sur stude.now"
+          }
+        },
+        "de": {
+          "hudLabel": "23:40 · VOR DER KLAUSUR",
+          "hook": "23:40 Uhr, 80 Folien offen und morgen früh Klausur.",
+          "narration": "Es ist 23:40 Uhr, achtzig Vorlesungsfolien sind offen und um acht ist Klausur. Hör auf, alles neu zusammenzufassen. Lade das PDF in stude.now hoch, beantworte sofort fünf Prüfungsfragen und wiederhole nur deine Fehler.",
+          "cta": "Kostenlos testen auf stude.now ohne Konto.",
+          "captionBeats": [
+            { "startSec": 0.2, "endSec": 4.0, "text": "80 Folien um 23:40?" },
+            { "startSec": 4.3, "endSec": 6.5, "text": "ab in stude.now" },
+            { "startSec": 6.8, "endSec": 11.0, "text": "5 Fragen in Sekunden" },
+            { "startSec": 11.3, "endSec": 13.8, "text": "nur Fehler üben" }
+          ],
+          "shotlist": [
+            { "time": "0.0-4.2s", "visual": "23:40 HUD + Folienstapel + Brio denkt nach", "sfx": "tick + synth" },
+            { "time": "4.2-6.6s", "visual": "Harter Schnitt Grün: 5 Fragen in 8s", "sfx": "whoosh" },
+            { "time": "6.6-11.2s", "visual": "Echte CaptureBox PDF-Ansicht -> richtig +15 XP", "sfx": "pop + chime" },
+            { "time": "11.2-14.0s", "visual": "Endcard CTA ohne Registrierungszwang", "sfx": "pop" }
+          ],
+          "templateVars": {
+            "timestampHud": "23:40 · KLAUSUR MORGEN",
+            "hookTop": "80 Folien offen",
+            "hookBottom": "Klausur in 8 Stunden",
+            "floodWord": "5 Fragen in 8s",
+            "ctaLine": "gratis testen: stude.now"
+          }
+        },
+        "it": {
+          "hudLabel": "23:40 · VIGILIA D'ESAME",
+          "hook": "23:40, 80 slide aperte e esame domani mattina.",
+          "narration": "Sono le undici e quaranta di sera, hai ottanta slide aperte e l'esame alle otto. Smetti di riscrivere appunti da zero. Carica il PDF su stude.now, rispondi subito a cinque domande e ripassa solo quello che hai sbagliato.",
+          "cta": "Provalo gratis su stude.now senza registrazione.",
+          "captionBeats": [
+            { "startSec": 0.2, "endSec": 4.0, "text": "80 slide alle 23:40?" },
+            { "startSec": 4.3, "endSec": 6.5, "text": "carica su stude.now" },
+            { "startSec": 6.8, "endSec": 11.0, "text": "5 domande al volo" },
+            { "startSec": 11.3, "endSec": 13.8, "text": "ripassa solo gli errori" }
+          ],
+          "shotlist": [
+            { "time": "0.0-4.2s", "visual": "HUD 23:40 + pila di slide + Brio concentrato", "sfx": "tick + synth" },
+            { "time": "4.2-6.6s", "visual": "Taglio netto verde: 5 domande in 8s", "sfx": "whoosh" },
+            { "time": "6.6-11.2s", "visual": "Schermata reale CaptureBox PDF -> risposta esatta +15 XP", "sfx": "pop + chime" },
+            { "time": "11.2-14.0s", "visual": "Endcard CTA senza blocco registrazione", "sfx": "pop" }
+          ],
+          "templateVars": {
+            "timestampHud": "23:40 · ESAME DOMANI",
+            "hookTop": "80 slide aperte",
+            "hookBottom": "esame tra 9 ore",
+            "floodWord": "5 domande in 8s",
+            "ctaLine": "prova gratis su stude.now"
+          }
+        },
+        "ja": {
+          "hudLabel": "23:40 · 試験前夜",
+          "hook": "夜23時40分、スライド80枚、明日の朝が試験。",
+          "narration": "夜11時40分、未整理のスライドが80枚、試験は明日の朝8時。今からまとめノートを作るのはやめて。PDFをstude.nowに入れて、すぐ5問解いて、間違えた問題だけを復習しよう。",
+          "cta": "登録不要でstude.nowを今すぐ試せる。",
+          "captionBeats": [
+            { "startSec": 0.2, "endSec": 4.0, "text": "23:40にスライド80枚？" },
+            { "startSec": 4.3, "endSec": 6.5, "text": "stude.nowへ投入" },
+            { "startSec": 6.8, "endSec": 11.0, "text": "即5問テスト" },
+            { "startSec": 11.3, "endSec": 13.8, "text": "弱点だけ復習" }
+          ],
+          "shotlist": [
+            { "time": "0.0-4.2s", "visual": "23:40 HUD + スライド3枚 + 考えるBrio", "sfx": "tick + synth" },
+            { "time": "4.2-6.6s", "visual": "エメラルド全面カット: 8秒で5問", "sfx": "whoosh" },
+            { "time": "6.6-11.2s", "visual": "CaptureBox実画面PDF -> 正解 +15 XP", "sfx": "pop + chime" },
+            { "time": "11.2-14.0s", "visual": "安全領域CTAエンドカード（登録不要）", "sfx": "pop" }
+          ],
+          "templateVars": {
+            "timestampHud": "23:40 · 試験前夜",
+            "hookTop": "スライド80枚",
+            "hookBottom": "試験まであと9時間",
+            "floodWord": "8秒で5問生成",
+            "ctaLine": "stude.nowで無料体験"
+          }
+        },
+        "ko": {
+          "hudLabel": "23:40 · 시험 전날 밤",
+          "hook": "밤 11시 40분, 슬라이드 80장, 내일 아침 시험.",
+          "narration": "밤 열한 시 사십 분, 슬라이드 여든 장이 쌓여 있고 시험은 아침 여덟 시입니다. 처음부터 정리본 쓰지 마세요. PDF를 stude.now에 넣고 바로 다섯 문제 풀고 틀린 것만 복습하세요.",
+          "cta": "가입 없이 stude.now에서 바로 시작하세요.",
+          "captionBeats": [
+            { "startSec": 0.2, "endSec": 4.0, "text": "밤 11:40 슬라이드 80장?" },
+            { "startSec": 4.3, "endSec": 6.5, "text": "stude.now에 올리기" },
+            { "startSec": 6.8, "endSec": 11.0, "text": "바로 5문제 풀기" },
+            { "startSec": 11.3, "endSec": 13.8, "text": "틀린 문제만 복습" }
+          ],
+          "shotlist": [
+            { "time": "0.0-4.2s", "visual": "23:40 HUD + 슬라이드 카드 3장 + 고민하는 Brio", "sfx": "tick + synth" },
+            { "time": "4.2-6.6s", "visual": "초록 풀스크린 컷: 8초 만에 5문제", "sfx": "whoosh" },
+            { "time": "6.6-11.2s", "visual": "실제 CaptureBox PDF 화면 -> 정답 +15 XP", "sfx": "pop + chime" },
+            { "time": "11.2-14.0s", "visual": "안전 영역 CTA 엔드카드", "sfx": "pop" }
+          ],
+          "templateVars": {
+            "timestampHud": "23:40 · 시험 전날",
+            "hookTop": "슬라이드 80장",
+            "hookBottom": "시험까지 8시간",
+            "floodWord": "8초 만에 5문제",
+            "ctaLine": "stude.now 무료 체험"
+          }
+        },
+        "zh-CN": {
+          "hudLabel": "23:40 · 考前夜",
+          "hook": "晚上十一点四十，80页PPT，明早八点考试。",
+          "narration": "晚上十一点四十，面前还有八十页课件，明早八点就考。别再从头抄笔记了。把PDF丢进stude.now，立刻做五道题，只复习做错的考点。",
+          "cta": "免注册直接在 stude.now 免费试做。",
+          "captionBeats": [
+            { "startSec": 0.2, "endSec": 4.0, "text": "23:40 还有80页PPT？" },
+            { "startSec": 4.3, "endSec": 6.5, "text": "丢进 stude.now" },
+            { "startSec": 6.8, "endSec": 11.0, "text": "秒出5道自测题" },
+            { "startSec": 11.3, "endSec": 13.8, "text": "只刷做错的题" }
+          ],
+          "shotlist": [
+            { "time": "0.0-4.2s", "visual": "23:40 HUD + 3张课件卡片 + Brio思考", "sfx": "tick + synth" },
+            { "time": "4.2-6.6s", "visual": "翠绿硬切画面: 8秒出5题", "sfx": "whoosh" },
+            { "time": "6.6-11.2s", "visual": "真实 CaptureBox PDF 界面 -> 答对 +15 XP", "sfx": "pop + chime" },
+            { "time": "11.2-14.0s", "visual": "安全区结尾CTA（无需先注册）", "sfx": "pop" }
+          ],
+          "templateVars": {
+            "timestampHud": "23:40 · 考前夜",
+            "hookTop": "80页课件未看",
+            "hookBottom": "距离考试9小时",
+            "floodWord": "8秒生成5道题",
+            "ctaLine": "打开 stude.now 免费测"
+          }
+        },
+        "hi": {
+          "hudLabel": "23:40 · परीक्षा की पूर्व संध्या",
+          "hook": "रात 11:40, 80 स्लाइड्स बाकी हैं और सुबह 8 बजे परीक्षा।",
+          "narration": "रात के ग्यारह चालीस बज रहे हैं, अस्सी स्लाइड्स खुली हैं और सुबह आठ बजे परीक्षा है। पूरा नोट्स लिखना बंद करें। पीडीएफ stude.now में डालें, तुरंत पाँच सवाल हल करें और सिर्फ गलत जवाब दोहराएँ।",
+          "cta": "बिना साइन-अप के stude.now पर मुफ़्त आज़माएँ।",
+          "captionBeats": [
+            { "startSec": 0.2, "endSec": 4.0, "text": "रात 11:40, 80 स्लाइड्स?" },
+            { "startSec": 4.3, "endSec": 6.5, "text": "stude.now में डालें" },
+            { "startSec": 6.8, "endSec": 11.0, "text": "तुरंत 5 सवाल हल करें" },
+            { "startSec": 11.3, "endSec": 13.8, "text": "सिर्फ़ गलतियाँ दोहराएँ" }
+          ],
+          "shotlist": [
+            { "time": "0.0-4.2s", "visual": "23:40 HUD + 3 स्लाइड कार्ड + Brio सोचते हुए", "sfx": "tick + synth" },
+            { "time": "4.2-6.6s", "visual": "हरा फुल-स्क्रीन कट: 8 सेकंड में 5 सवाल", "sfx": "whoosh" },
+            { "time": "6.6-11.2s", "visual": "असली CaptureBox PDF स्क्रीन -> सही जवाब +15 XP", "sfx": "pop + chime" },
+            { "time": "11.2-14.0s", "visual": "सेफ-ज़ोन CTA कार्ड, साइन-अप ज़रूरी नहीं", "sfx": "pop" }
+          ],
+          "templateVars": {
+            "timestampHud": "23:40 · कल परीक्षा",
+            "hookTop": "80 स्लाइड्स बाकी",
+            "hookBottom": "परीक्षा में 9 घंटे",
+            "floodWord": "8 सेकंड में 5 सवाल",
+            "ctaLine": "stude.now पर मुफ़्त टेस्ट"
+          }
+        }
+      }
+    },
+    {
+      "id": "swiss-pop-whiteboard-photo",
+      "template": "template-base.html",
+      "aesthetic": "swiss-pop-collage",
+      "durationSec": 15,
+      "targetWpm": 160,
+      "targetLufs": -14,
+      "locales": {
+        "pt-BR": {
+          "hudLabel": "LOUSA DA AULA -> QUESTÕES",
+          "hook": "Tirou foto da lousa e nunca mais abriu a galeria?",
+          "narration": "Sua galeria tem cinquenta fotos de lousa que você nunca revisa. Abre o stude.now, manda a foto direto na aba Foto e responde cinco questões da aula no caminho de volta pra casa.",
+          "cta": "Testa sua última foto da lousa em stude.now.",
+          "captionBeats": [
+            { "startSec": 0.2, "endSec": 4.0, "text": "foto da lousa parada?" },
+            { "startSec": 4.2, "endSec": 6.8, "text": "manda na aba Foto" },
+            { "startSec": 7.0, "endSec": 11.4, "text": "5 questões no ônibus" },
+            { "startSec": 11.6, "endSec": 14.6, "text": "stude.now sem cadastro" }
+          ],
+          "shotlist": [
+            { "time": "0.0-4.0s", "visual": "Colagem Swiss-Pop papel #FBF8F1 com 4 tags de galeria", "sfx": "pop x4" },
+            { "time": "4.0-6.8s", "visual": "Colour flood #225DA0: foto vira simulado em 15s", "sfx": "whoosh" },
+            { "time": "6.8-11.5s", "visual": "UI real CaptureBox aba Foto + anel de prontidão", "sfx": "pop + chime" },
+            { "time": "11.5-15.0s", "visual": "Pilha cinética de benefícios + CTA", "sfx": "tick" }
+          ],
+          "templateVars": {
+            "hookTop": "tirou foto da lousa",
+            "hookBottom": "e nunca mais abriu?",
+            "accent": "#225DA0",
+            "floodWord": "foto vira simulado em 15s",
+            "ctaLine": "testa grátis no stude.now"
+          }
+        },
+        "en": {
+          "hudLabel": "BOARD PHOTO -> QUIZ",
+          "hook": "Took a photo of the whiteboard and forgot it in your camera roll?",
+          "narration": "Your camera roll is full of whiteboard photos you never look at again. Open stude.now, drop the photo in the Photo tab, and answer five questions from today's lecture on your ride home.",
+          "cta": "Test your last whiteboard photo on stude.now.",
+          "captionBeats": [
+            { "startSec": 0.2, "endSec": 4.0, "text": "forgotten board photos?" },
+            { "startSec": 4.2, "endSec": 6.8, "text": "drop in Photo tab" },
+            { "startSec": 7.0, "endSec": 11.4, "text": "5 questions on commute" },
+            { "startSec": 11.6, "endSec": 14.6, "text": "free at stude.now" }
+          ],
+          "shotlist": [
+            { "time": "0.0-4.0s", "visual": "Swiss-Pop collage #FBF8F1 with 4 camera-roll tags", "sfx": "pop x4" },
+            { "time": "4.0-6.8s", "visual": "Cobalt colour flood: photo to quiz in 15s", "sfx": "whoosh" },
+            { "time": "6.8-11.5s", "visual": "Real CaptureBox Photo tab UI + readiness ring", "sfx": "pop + chime" },
+            { "time": "11.5-15.0s", "visual": "Kinetic stack + CTA", "sfx": "tick" }
+          ],
+          "templateVars": {
+            "hookTop": "snapped the board",
+            "hookBottom": "never opened it again?",
+            "accent": "#225DA0",
+            "floodWord": "photo to 5 questions",
+            "ctaLine": "try free on stude.now"
+          }
+        },
+        "es": {
+          "hudLabel": "PIZARRÓN -> PREGUNTAS",
+          "hook": "¿Sacaste foto del pizarrón y quedó perdida en tu galería?",
+          "narration": "Tu galería tiene cincuenta fotos del pizarrón que nunca repasas. Abre stude.now, sube la imagen en la pestaña Foto y responde cinco preguntas de la clase camino a casa.",
+          "cta": "Prueba tu última foto en stude.now.",
+          "captionBeats": [
+            { "startSec": 0.2, "endSec": 4.0, "text": "¿fotos sin repasar?" },
+            { "startSec": 4.2, "endSec": 6.8, "text": "sube en Foto" },
+            { "startSec": 7.0, "endSec": 11.4, "text": "5 preguntas al volver" },
+            { "startSec": 11.6, "endSec": 14.6, "text": "stude.now sin cuenta" }
+          ],
+          "shotlist": [
+            { "time": "0.0-4.0s", "visual": "Collage Swiss-Pop papel con 4 etiquetas", "sfx": "pop x4" },
+            { "time": "4.0-6.8s", "visual": "Pantalla cobalto: foto a quiz en 15s", "sfx": "whoosh" },
+            { "time": "6.8-11.5s", "visual": "UI real CaptureBox Foto", "sfx": "pop + chime" },
+            { "time": "11.5-15.0s", "visual": "Pila cinética + CTA", "sfx": "tick" }
+          ],
+          "templateVars": {
+            "hookTop": "foto del pizarrón",
+            "hookBottom": "olvidada en galería?",
+            "accent": "#225DA0",
+            "floodWord": "5 preguntas en 15s",
+            "ctaLine": "prueba en stude.now"
+          }
+        },
+        "fr": {
+          "hudLabel": "TABLEAU -> QUIZ",
+          "hook": "Tu as pris le tableau en photo sans jamais la rouvrir ?",
+          "narration": "Ta pellicule déborde de photos du tableau jamais révisées. Ouvre stude.now, importe la photo et réponds à cinq questions du cours dans le métro en rentrant.",
+          "cta": "Essaie ta dernière photo sur stude.now.",
+          "captionBeats": [
+            { "startSec": 0.2, "endSec": 4.0, "text": "photo oubliée ?" },
+            { "startSec": 4.2, "endSec": 6.8, "text": "onglet Photo" },
+            { "startSec": 7.0, "endSec": 11.4, "text": "5 questions en trajet" },
+            { "startSec": 11.6, "endSec": 14.6, "text": "stude.now gratuit" }
+          ],
+          "shotlist": [
+            { "time": "0.0-4.0s", "visual": "Collage Swiss-Pop papier avec 4 tags", "sfx": "pop x4" },
+            { "time": "4.0-6.8s", "visual": "Plein écran bleu : photo vers quiz", "sfx": "whoosh" },
+            { "time": "6.8-11.5s", "visual": "Capture réelle CaptureBox Photo", "sfx": "pop + chime" },
+            { "time": "11.5-15.0s", "visual": "Pile cinétique + CTA", "sfx": "tick" }
+          ],
+          "templateVars": {
+            "hookTop": "photo du tableau",
+            "hookBottom": "jamais relue ?",
+            "accent": "#225DA0",
+            "floodWord": "5 questions en 15s",
+            "ctaLine": "teste sur stude.now"
+          }
+        },
+        "de": {
+          "hudLabel": "TAFELFOTO -> QUIZ",
+          "hook": "Tafel abfotografiert und nie wieder angeschaut?",
+          "narration": "Deine Galerie ist voll mit Tafelfotos aus der Vorlesung. Öffne stude.now, lade das Bild hoch und beantworte fünf Fragen direkt auf dem Heimweg.",
+          "cta": "Teste dein letztes Tafelfoto auf stude.now.",
+          "captionBeats": [
+            { "startSec": 0.2, "endSec": 4.0, "text": "Tafelfoto vergessen?" },
+            { "startSec": 4.2, "endSec": 6.8, "text": "in Foto hochladen" },
+            { "startSec": 7.0, "endSec": 11.4, "text": "5 Fragen unterwegs" },
+            { "startSec": 11.6, "endSec": 14.6, "text": "stude.now testen" }
+          ],
+          "shotlist": [
+            { "time": "0.0-4.0s", "visual": "Swiss-Pop Collage Papier mit 4 Tags", "sfx": "pop x4" },
+            { "time": "4.0-6.8s", "visual": "Vollbild Blau: Foto zu 5 Fragen", "sfx": "whoosh" },
+            { "time": "6.8-11.5s", "visual": "Echte CaptureBox Foto-UI", "sfx": "pop + chime" },
+            { "time": "11.5-15.0s", "visual": "Kinetischer Stapel + CTA", "sfx": "tick" }
+          ],
+          "templateVars": {
+            "hookTop": "tafel fotografiert",
+            "hookBottom": "und nie wieder geöffnet?",
+            "accent": "#225DA0",
+            "floodWord": "foto wird zu 5 fragen",
+            "ctaLine": "teste auf stude.now"
+          }
+        },
+        "it": {
+          "hudLabel": "LAVAGNA -> QUIZ",
+          "hook": "Hai fotografato la lavagna e l'hai lasciata in galleria?",
+          "narration": "La tua galleria è piena di foto della lavagna che non ripassi mai. Apri stude.now, carica la foto e rispondi a cinque domande della lezione mentre torni a casa.",
+          "cta": "Prova la tua ultima foto su stude.now.",
+          "captionBeats": [
+            { "startSec": 0.2, "endSec": 4.0, "text": "foto dimenticate?" },
+            { "startSec": 4.2, "endSec": 6.8, "text": "carica in Foto" },
+            { "startSec": 7.0, "endSec": 11.4, "text": "5 domande al volo" },
+            { "startSec": 11.6, "endSec": 14.6, "text": "stude.now gratis" }
+          ],
+          "shotlist": [
+            { "time": "0.0-4.0s", "visual": "Collage Swiss-Pop con 4 tag galleria", "sfx": "pop x4" },
+            { "time": "4.0-6.8s", "visual": "Schermo pieno blu: foto in 5 domande", "sfx": "whoosh" },
+            { "time": "6.8-11.5s", "visual": "UI reale CaptureBox Foto", "sfx": "pop + chime" },
+            { "time": "11.5-15.0s", "visual": "Lista cinetica + CTA", "sfx": "tick" }
+          ],
+          "templateVars": {
+            "hookTop": "foto alla lavagna",
+            "hookBottom": "mai più riaperta?",
+            "accent": "#225DA0",
+            "floodWord": "5 domande in 15s",
+            "ctaLine": "prova su stude.now"
+          }
+        },
+        "ja": {
+          "hudLabel": "板書写真 -> クイズ",
+          "hook": "黒板を撮ったままカメラロールに眠っていませんか？",
+          "narration": "講義の板書写真を見返さずに溜めていませんか。stude.nowの写真タブにそのまま送れば、帰り道の2分でその授業から5問テストできます。",
+          "cta": "stude.nowで最新の板書写真を試そう。",
+          "captionBeats": [
+            { "startSec": 0.2, "endSec": 4.0, "text": "板書写真そのまま？" },
+            { "startSec": 4.2, "endSec": 6.8, "text": "写真タブへ送信" },
+            { "startSec": 7.0, "endSec": 11.4, "text": "帰り道で5問" },
+            { "startSec": 11.6, "endSec": 14.6, "text": "stude.now 無料" }
+          ],
+          "shotlist": [
+            { "time": "0.0-4.0s", "visual": "Swiss-Pop紙面コラージュ + 4枚のタグ", "sfx": "pop x4" },
+            { "time": "4.0-6.8s", "visual": "全面ブルー切替: 写真が15秒でクイズに", "sfx": "whoosh" },
+            { "time": "6.8-11.5s", "visual": "実機CaptureBox写真タブUI", "sfx": "pop + chime" },
+            { "time": "11.5-15.0s", "visual": "キネティックCTA", "sfx": "tick" }
+          ],
+          "templateVars": {
+            "hookTop": "板書を撮ったまま",
+            "hookBottom": "見返していない？",
+            "accent": "#225DA0",
+            "floodWord": "写真から5問作成",
+            "ctaLine": "stude.nowで試す"
+          }
+        },
+        "ko": {
+          "hudLabel": "칠판 사진 -> 퀴즈",
+          "hook": "칠판 사진만 찍고 갤러리에 묵혀두고 있나요?",
+          "narration": "강의실 칠판 사진만 찍고 다시 안 보는 경우가 많습니다. stude.now 사진 탭에 올리면 집 가는 길에 오늘 수업 내용 5문제를 바로 풀 수 있습니다.",
+          "cta": "stude.now에서 마지막 칠판 사진으로 테스트하세요.",
+          "captionBeats": [
+            { "startSec": 0.2, "endSec": 4.0, "text": "칠판 사진 방치 중?" },
+            { "startSec": 4.2, "endSec": 6.8, "text": "사진 탭에 업로드" },
+            { "startSec": 7.0, "endSec": 11.4, "text": "하굣길 5문제" },
+            { "startSec": 11.6, "endSec": 14.6, "text": "stude.now 무료" }
+          ],
+          "shotlist": [
+            { "time": "0.0-4.0s", "visual": "Swiss-Pop 종이 콜라주 + 태그 4개", "sfx": "pop x4" },
+            { "time": "4.0-6.8s", "visual": "코발트 풀스크린: 사진이 15초 만에 퀴즈로", "sfx": "whoosh" },
+            { "time": "6.8-11.5s", "visual": "실제 CaptureBox 사진 탭 UI", "sfx": "pop + chime" },
+            { "time": "11.5-15.0s", "visual": "키네틱 스택 + CTA", "sfx": "tick" }
+          ],
+          "templateVars": {
+            "hookTop": "칠판 사진 찍고",
+            "hookBottom": "다시 안 봤나요?",
+            "accent": "#225DA0",
+            "floodWord": "사진이 5문제로",
+            "ctaLine": "stude.now에서 시작"
+          }
+        },
+        "zh-CN": {
+          "hudLabel": "黑板照片 -> 测验",
+          "hook": "拍完黑板照片就留在相册里吃灰了吗？",
+          "narration": "相册里存了几十张黑板照片却从不复习。打开 stude.now 上传到图片标签页，回家的路上就能把今天讲的内容练5道题。",
+          "cta": "用你最近一张课堂照片在 stude.now 测一下。",
+          "captionBeats": [
+            { "startSec": 0.2, "endSec": 4.0, "text": "黑板照片在吃灰？" },
+            { "startSec": 4.2, "endSec": 6.8, "text": "传到图片标签" },
+            { "startSec": 7.0, "endSec": 11.4, "text": "通勤练5道题" },
+            { "startSec": 11.6, "endSec": 14.6, "text": "stude.now 免费试" }
+          ],
+          "shotlist": [
+            { "time": "0.0-4.0s", "visual": "Swiss-Pop 纸面拼贴 + 4个相册标签", "sfx": "pop x4" },
+            { "time": "4.0-6.8s", "visual": "钴蓝满屏切镜: 15秒照片变试题", "sfx": "whoosh" },
+            { "time": "6.8-11.5s", "visual": "真实 CaptureBox 图片界面", "sfx": "pop + chime" },
+            { "time": "11.5-15.0s", "visual": "动态列表 + CTA", "sfx": "tick" }
+          ],
+          "templateVars": {
+            "hookTop": "拍了黑板照片",
+            "hookBottom": "却再没点开过？",
+            "accent": "#225DA0",
+            "floodWord": "15秒变成5道题",
+            "ctaLine": "上 stude.now 免费试"
+          }
+        },
+        "hi": {
+          "hudLabel": "बोर्ड फ़ोटो -> क्विज़",
+          "hook": "बोर्ड की फ़ोटो खींची और गैलरी में ही भूल गए?",
+          "narration": "फ़ोन में क्लास बोर्ड की दर्जनों फ़ोटो पड़ी रहती हैं। stude.now के फ़ोटो टैब में इमेज डालें और घर लौटते समय ही आज के लेक्चर के पाँच सवाल हल कर लें।",
+          "cta": "अपनी पिछली क्लास फ़ोटो stude.now पर टेस्ट करें।",
+          "captionBeats": [
+            { "startSec": 0.2, "endSec": 4.0, "text": "बोर्ड फ़ोटो भूले पड़े हैं?" },
+            { "startSec": 4.2, "endSec": 6.8, "text": "फ़ोटो टैब में डालें" },
+            { "startSec": 7.0, "endSec": 11.4, "text": "रास्ते में 5 सवाल" },
+            { "startSec": 11.6, "endSec": 14.6, "text": "stude.now मुफ़्त आज़माएँ" }
+          ],
+          "shotlist": [
+            { "time": "0.0-4.0s", "visual": "Swiss-Pop पेपर कोलाज + 4 गैलरी टैग", "sfx": "pop x4" },
+            { "time": "4.0-6.8s", "visual": "नीला फुल-स्क्रीन कट: 15 सेकंड में सवाल", "sfx": "whoosh" },
+            { "time": "6.8-11.5s", "visual": "असली CaptureBox फ़ोटो स्क्रीन", "sfx": "pop + chime" },
+            { "time": "11.5-15.0s", "visual": "काइनेटिक स्टैक + CTA", "sfx": "tick" }
+          ],
+          "templateVars": {
+            "hookTop": "बोर्ड की फ़ोटो ली",
+            "hookBottom": "और फिर कभी नहीं खोली?",
+            "accent": "#225DA0",
+            "floodWord": "15 सेकंड में 5 सवाल",
+            "ctaLine": "stude.now पर आज़माएँ"
+          }
+        }
+      }
     }
   ],
   "dmDrafts": [

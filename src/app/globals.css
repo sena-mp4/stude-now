@@ -288,6 +288,27 @@ a {
   }
 }
 
+@keyframes comet-orbit {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loader-dash {
+  0% {
+    stroke-dashoffset: 180;
+  }
+  50% {
+    stroke-dashoffset: 56;
+  }
+  100% {
+    stroke-dashoffset: 180;
+  }
+}
+
 .animate-drawer-up {
   animation: drawer-slide-up 240ms var(--ease-snappy) both;
 }
@@ -312,6 +333,15 @@ a {
   animation: heart-pulse 240ms var(--ease-spring) 1 both;
 }
 
+.animate-comet-orbit {
+  animation: comet-orbit 1.4s linear infinite;
+  transform-origin: center;
+}
+
+.animate-loader-dash {
+  animation: loader-dash 1.8s var(--ease-snappy) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -320,5 +350,10 @@ a {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .animate-comet-orbit,
+  .animate-loader-dash {
+    animation: none !important;
   }
 }

@@ -351,17 +351,26 @@ export async function handlePixCheckoutRequest(
     };
   }
 
-  await deps.recordPendingPayment({
-    externalId: charge.externalReference,
-    userId: user.id,
-    planId: plan.id,
-    amountCents: plan.priceCents,
-    rawPayload: {
-      event: "preference.created",
-      status: "pending",
-      preferenceId: charge.billingId,
-    },
-  });
+  try {
+    await deps.recordPendingPayment({
+      externalId: charge.externalReference,
+      userId: user.id,
+      planId: plan.id,
+      amountCents: plan.priceCents,
+      rawPayload: {
+        event: "preference.created",
+        status: "pending",
+        preferenceId: charge.billingId,
+      },
+    });
+  } catch {
+    return {
+      status: 500,
+      body: {
+        error: "Erro interno ao registrar pagamento pendente.",
+      },
+    };
+  }
 
   return {
     status: 200,

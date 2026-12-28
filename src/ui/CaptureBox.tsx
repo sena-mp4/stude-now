@@ -1,7 +1,7 @@
 "use client";
 
 import { Camera, FileText, Mic, Square, Type } from "lucide-react";
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { AreaId } from "@/config/areas";
 import type { StoredQuestion } from "@/domain/question";
 import { useI18n } from "@/i18n/context";
@@ -11,8 +11,27 @@ import { compressImageToWebP } from "@/services/image";
 import { loadLocalState, type LocalMaterial, type PendingMaterial } from "@/services/local-store";
 import { extractPdfText, MIN_PDF_TEXT_CHARS } from "@/services/pdf";
 import { playSfx } from "@/services/sfx";
+import { MascotCompanion } from "./MascotCompanion";
 
 type CaptureMode = "nota" | "pdf" | "foto" | "audio";
+
+interface TurnstileInstance {
+  render: (container: HTMLElement, options: Record<string, unknown>) => string;
+  execute: (widgetId: string) => void;
+  reset: (widgetId: string) => void;
+  remove: (widgetId: string) => void;
+}
+
+declare global {
+  interface Window {
+    turnstile?: TurnstileInstance;
+  }
+}
+
+const TURNSTILE_SITE_KEY = (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "").trim();
+const TURNSTILE_SCRIPT_SRC =
+  "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+const TURNSTILE_TIMEOUT_MS = 1200;
 
 interface CaptureBoxProps {
   area?: AreaId;
@@ -35,12 +54,187 @@ export function CaptureBox({
   const [mode, setMode] = useState<CaptureMode>("nota");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loaderStep, setLoaderStep] = useState<0 | 1>(0);
   const [recording, setRecording] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const recorderRef = useRef<{
     stop: () => Promise<{ mime: string; base64: string; blob: Blob }>;
     cancel: () => void;
   } | null>(null);
+
+  const turnstileHostRef = useRef<HTMLDivElement | null>(null);
+  const turnstileWidgetIdRef = useRef<string | null>(null);
+  const turnstileCallbacksRef = useRef<{
+    resolve: (token: string | undefined) => void;
+  } | null>(null);
+  const turnstileWarmAttemptedRef = useRef(false);
+  const turnstileScriptFailedRef = useRef(false);
+
+  useEffect(() => {
+    if (!busy) {
+      setLoaderStep(0);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setLoaderStep(1);
+    }, 1250);
+    return () => window.clearTimeout(timer);
+  }, [busy]);
+
+  useEffect(() => {
+    return () => {
+      const widgetId = turnstileWidgetIdRef.current;
+      if (widgetId && typeof window !== "undefined" && window.turnstile) {
+        try {
+          window.turnstile.remove(widgetId);
+        } catch {
+          // ignore cleanup error
+        }
+      }
+      turnstileWidgetIdRef.current = null;
+      if (turnstileCallbacksRef.current) {
+        turnstileCallbacksRef.current.resolve(undefined);
+        turnstileCallbacksRef.current = null;
+      }
+    };
+  }, []);
+
+  const ensureTurnstileScript = useCallback(async (): Promise<TurnstileInstance | null> => {
+    if (typeof window === "undefined" || !TURNSTILE_SITE_KEY) return null;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
+    if (window.turnstile) {
+      turnstileScriptFailedRef.current = false;
+      return window.turnstile;
+    }
+    if (turnstileScriptFailedRef.current) return null;
+
+    const existing = document.querySelector<HTMLScriptElement>(
+      `script[src="${TURNSTILE_SCRIPT_SRC}"]`,
+    );
+    if (existing?.dataset.turnstileFailed === "1") {
+      turnstileScriptFailedRef.current = true;
+      return null;
+    }
+    if (existing?.dataset.turnstileLoaded === "1") {
+      return window.turnstile ?? null;
+    }
+
+    return await new Promise<TurnstileInstance | null>((resolve) => {
+      let settled = false;
+      const finish = (api: TurnstileInstance | null) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        resolve(api);
+      };
+
+      const timer = window.setTimeout(() => {
+        if (!window.turnstile) {
+          turnstileScriptFailedRef.current = true;
+        }
+        finish(window.turnstile ?? null);
+      }, TURNSTILE_TIMEOUT_MS);
+
+      if (existing) {
+        existing.addEventListener(
+          "load",
+          () => {
+            existing.dataset.turnstileLoaded = "1";
+            delete existing.dataset.turnstileFailed;
+            turnstileScriptFailedRef.current = false;
+            finish(window.turnstile ?? null);
+          },
+          { once: true },
+        );
+        existing.addEventListener(
+          "error",
+          () => {
+            existing.dataset.turnstileFailed = "1";
+            turnstileScriptFailedRef.current = true;
+            finish(null);
+          },
+          { once: true },
+        );
+        return;
+      }
+
+      const script = document.createElement("script");
+      script.src = TURNSTILE_SCRIPT_SRC;
+      script.async = true;
+      script.defer = true;
+      script.onload = () => {
+        script.dataset.turnstileLoaded = "1";
+        delete script.dataset.turnstileFailed;
+        turnstileScriptFailedRef.current = false;
+        finish(window.turnstile ?? null);
+      };
+      script.onerror = () => {
+        script.dataset.turnstileFailed = "1";
+        turnstileScriptFailedRef.current = true;
+        finish(null);
+      };
+      document.head.appendChild(script);
+    });
+  }, []);
+
+  const warmTurnstile = useCallback(() => {
+    if (
+      turnstileWarmAttemptedRef.current ||
+      !TURNSTILE_SITE_KEY ||
+      (typeof navigator !== "undefined" && navigator.onLine === false)
+    ) {
+      return;
+    }
+    turnstileWarmAttemptedRef.current = true;
+    void ensureTurnstileScript();
+  }, [ensureTurnstileScript]);
+
+  const obtainTurnstileToken = useCallback(async (): Promise<string | undefined> => {
+    if (!TURNSTILE_SITE_KEY) return undefined;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return undefined;
+
+    const api = await ensureTurnstileScript();
+    const host = turnstileHostRef.current;
+    if (!api || !host) return undefined;
+
+    return await new Promise<string | undefined>((resolve) => {
+      let settled = false;
+      const finish = (token: string | undefined) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        turnstileCallbacksRef.current = null;
+        resolve(token);
+      };
+
+      const timer = window.setTimeout(() => finish(undefined), TURNSTILE_TIMEOUT_MS);
+      turnstileCallbacksRef.current = { resolve: finish };
+
+      try {
+        if (!turnstileWidgetIdRef.current) {
+          turnstileWidgetIdRef.current = api.render(host, {
+            sitekey: TURNSTILE_SITE_KEY,
+            execution: "execute",
+            appearance: "execute",
+            callback: (token: string) => {
+              turnstileCallbacksRef.current?.resolve(token || undefined);
+            },
+            "error-callback": () => {
+              turnstileCallbacksRef.current?.resolve(undefined);
+            },
+            "expired-callback": () => {
+              turnstileCallbacksRef.current?.resolve(undefined);
+            },
+          });
+        } else {
+          api.reset(turnstileWidgetIdRef.current);
+        }
+        api.execute(turnstileWidgetIdRef.current);
+      } catch {
+        finish(undefined);
+      }
+    });
+  }, [ensureTurnstileScript]);
 
   async function dispatchWaves(payload: {
     contentHash: string;
@@ -50,6 +244,7 @@ export function CaptureBox({
     inline?: { mime: string; base64: string };
   }) {
     setBusy(true);
+    setLoaderStep(0);
     setStatus(t.capture.preparingStatus);
 
     const materialId = crypto.randomUUID();
@@ -67,10 +262,15 @@ export function CaptureBox({
     };
 
     try {
+      const turnstileToken1 = await obtainTurnstileToken();
       const res1 = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...baseBody, wave: 1 }),
+        body: JSON.stringify({
+          ...baseBody,
+          wave: 1,
+          ...(turnstileToken1 ? { turnstileToken: turnstileToken1 } : {}),
+        }),
       });
       const data1 = (await res1.json().catch(() => ({}))) as {
         mode?: string;
@@ -144,10 +344,15 @@ export function CaptureBox({
       onMaterialReady(wave1Material, firstBatch);
       setStatus(tr(t.capture.wave1ReadyStatus, { count: firstBatch.length }));
 
+      const turnstileToken2 = await obtainTurnstileToken();
       const res2 = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...baseBody, wave: 2 }),
+        body: JSON.stringify({
+          ...baseBody,
+          wave: 2,
+          ...(turnstileToken2 ? { turnstileToken: turnstileToken2 } : {}),
+        }),
       });
       if (res2.ok) {
         const data2 = (await res2.json().catch(() => ({}))) as {
@@ -225,7 +430,9 @@ export function CaptureBox({
 
   async function handlePdfFile(file: File | undefined) {
     if (!file) return;
+    playSfx("tap", loadLocalState().soundEnabled);
     setBusy(true);
+    setLoaderStep(0);
     setStatus(t.capture.readingPdfStatus);
     try {
       const text = await extractPdfText(file);
@@ -249,7 +456,9 @@ export function CaptureBox({
 
   async function handleImageFile(file: File | undefined) {
     if (!file) return;
+    playSfx("tap", loadLocalState().soundEnabled);
     setBusy(true);
+    setLoaderStep(0);
     setStatus(t.capture.preparingPhotoStatus);
     try {
       const compressed = await compressImageToWebP(file, 1280, 0.8);
@@ -306,8 +515,13 @@ export function CaptureBox({
     }
   }
 
+  const loaderTitle = loaderStep === 0 ? t.capture.loaderReading : t.capture.loaderBuilding;
+
   return (
-    <section className="space-y-4 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-6">
+    <section
+      onFocus={warmTurnstile}
+      className="space-y-4 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-6"
+    >
       <div
         className="grid grid-cols-4 gap-2"
         role="tablist"
@@ -328,11 +542,12 @@ export function CaptureBox({
               type="button"
               role="tab"
               aria-selected={active}
+              disabled={busy}
               onClick={() => {
                 playSfx("tap", loadLocalState().soundEnabled);
                 setMode(id);
               }}
-              className={`tactile-btn flex min-h-[58px] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-1.5 py-2 text-xs font-extrabold ${
+              className={`tactile-btn flex min-h-[58px] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-1.5 py-2 text-xs font-extrabold disabled:cursor-not-allowed disabled:opacity-70 ${
                 active
                   ? "border-[var(--cobalt-accent)] border-b-[var(--cobalt-dark)] bg-[var(--cobalt-soft)] text-[var(--cobalt-ink)]"
                   : "border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] text-[var(--ink-soft)] hover:text-[var(--ink)]"
@@ -345,93 +560,164 @@ export function CaptureBox({
         })}
       </div>
 
-      {mode === "nota" && (
-        <div className="space-y-3">
-          <textarea
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            rows={5}
-            placeholder={t.capture.notePlaceholder}
-            className="w-full rounded-2xl border-2 border-[var(--line)] bg-[var(--paper)] p-4 text-[15px] leading-relaxed text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--cobalt-accent)] focus:outline-none"
-          />
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-bold text-[var(--ink-muted)]">
-              {note.trim().length > 0
-                ? tr(t.capture.charCount, { count: note.trim().length })
-                : t.capture.minChars}
-            </span>
-            <button
-              type="button"
-              disabled={busy || note.trim().length < 20}
-              onClick={handleNoteSubmit}
-              className="tactile-btn flex min-h-[48px] w-full items-center justify-center rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-6 py-2 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:border-[var(--line)] disabled:bg-[var(--paper-elevated)] disabled:text-[var(--ink-muted)] sm:w-auto"
+      {busy ? (
+        <div
+          data-testid="capture-loader"
+          role="status"
+          aria-live="polite"
+          className="animate-drawer-up flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-[var(--cobalt-accent)]/60 bg-[var(--paper)] px-4 py-6 text-center sm:flex-row sm:gap-5 sm:px-6 sm:text-left"
+        >
+          <div className="relative flex h-20 w-20 shrink-0 items-center justify-center">
+            <svg
+              viewBox="0 0 80 80"
+              className="pointer-events-none absolute inset-0 h-20 w-20"
+              aria-hidden="true"
             >
-              {busy ? t.capture.generating : t.capture.createQuestions}
-            </button>
+              <circle
+                cx="40"
+                cy="40"
+                r="32"
+                fill="none"
+                stroke="var(--line)"
+                strokeWidth="4.5"
+              />
+              <circle
+                cx="40"
+                cy="40"
+                r="32"
+                fill="none"
+                stroke="var(--emerald-bright)"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+                strokeDasharray="201"
+                strokeDashoffset="92"
+                transform="rotate(-90 40 40)"
+                className="animate-loader-dash"
+              />
+              <g className="animate-comet-orbit">
+                <circle
+                  cx="40"
+                  cy="8"
+                  r="4"
+                  fill="var(--cobalt-accent)"
+                  stroke="var(--surface)"
+                  strokeWidth="1.5"
+                />
+              </g>
+            </svg>
+            <MascotCompanion mood="thinking" size="md" />
+          </div>
+
+          <div className="min-w-0 space-y-1">
+            <p className="text-sm font-black text-[var(--ink)] sm:text-base">
+              {loaderTitle}
+            </p>
+            <p className="text-xs font-semibold text-[var(--ink-soft)]">
+              {t.capture.loaderHint}
+            </p>
           </div>
         </div>
-      )}
-
-      {mode === "pdf" && (
-        <label className="flex min-h-[124px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[var(--line-strong)] bg-[var(--paper)] px-4 py-6 text-center transition-colors hover:border-[var(--cobalt-accent)]">
-          <FileText className="h-8 w-8 text-[var(--emerald-ink)]" aria-hidden="true" />
-          <span className="text-sm font-extrabold text-[var(--ink)]">{t.capture.choosePdf}</span>
-          <input
-            type="file"
-            accept="application/pdf"
-            className="sr-only"
-            disabled={busy}
-            onChange={(e) => handlePdfFile(e.target.files?.[0])}
-          />
-        </label>
-      )}
-
-      {mode === "foto" && (
-        <label className="flex min-h-[124px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[var(--line-strong)] bg-[var(--paper)] px-4 py-6 text-center transition-colors hover:border-[var(--cobalt-accent)]">
-          <Camera className="h-8 w-8 text-[var(--cobalt-ink)]" aria-hidden="true" />
-          <span className="text-sm font-extrabold text-[var(--ink)]">{t.capture.photoPrompt}</span>
-          <input
-            type="file"
-            accept="image/*"
-            capture="environment"
-            className="sr-only"
-            disabled={busy}
-            onChange={(e) => handleImageFile(e.target.files?.[0])}
-          />
-        </label>
-      )}
-
-      {mode === "audio" && (
-        <div className="space-y-2">
-          {audioLocked ? (
-            <p className="rounded-2xl border-2 border-dashed border-[var(--line)] bg-[var(--paper)] px-4 py-4 text-center text-xs font-semibold text-[var(--ink-muted)]">
-              {t.capture.audioLocked}
-            </p>
-          ) : (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={handleAudioToggle}
-              className={`tactile-btn flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-extrabold ${
-                recording
-                  ? "border-[var(--coral)] border-b-[var(--coral-dark)] bg-[var(--coral-soft)] text-[var(--coral-ink)]"
-                  : "border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] text-[var(--ink)]"
-              }`}
-            >
-              {recording ? (
-                <>
-                  <Square className="h-5 w-5" aria-hidden="true" />
-                  <span>{t.capture.stopRecording}</span>
-                </>
-              ) : (
-                <>
-                  <Mic className="h-5 w-5 text-[var(--coral)]" aria-hidden="true" />
-                  <span>{t.capture.recordAudio}</span>
-                </>
-              )}
-            </button>
+      ) : (
+        <>
+          {mode === "nota" && (
+            <div className="space-y-3">
+              <textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                rows={5}
+                placeholder={t.capture.notePlaceholder}
+                className="w-full rounded-2xl border-2 border-[var(--line)] bg-[var(--paper)] p-4 text-[15px] leading-relaxed text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--cobalt-accent)] focus:outline-none"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[var(--ink-muted)]">
+                  {note.trim().length > 0
+                    ? tr(t.capture.charCount, { count: note.trim().length })
+                    : t.capture.minChars}
+                </span>
+                <button
+                  type="button"
+                  disabled={busy || note.trim().length < 20}
+                  onClick={handleNoteSubmit}
+                  className="tactile-btn flex min-h-[48px] w-full items-center justify-center rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-6 py-2 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:border-[var(--line)] disabled:bg-[var(--paper-elevated)] disabled:text-[var(--ink-muted)] sm:w-auto"
+                >
+                  {t.capture.createQuestions}
+                </button>
+              </div>
+            </div>
           )}
-        </div>
+
+          {mode === "pdf" && (
+            <label
+              onClick={() => playSfx("tap", loadLocalState().soundEnabled)}
+              className="tactile-btn flex min-h-[124px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-dashed border-[var(--line-strong)] border-b-[var(--line-strong)] bg-[var(--paper)] px-4 py-6 text-center hover:border-[var(--cobalt-accent)] focus-within:border-[var(--cobalt-accent)] focus-within:outline focus-within:outline-2 focus-within:outline-[var(--cobalt-accent)]"
+            >
+              <FileText className="h-8 w-8 text-[var(--emerald-ink)]" aria-hidden="true" />
+              <span className="text-sm font-extrabold text-[var(--ink)]">{t.capture.choosePdf}</span>
+              <input
+                type="file"
+                accept="application/pdf"
+                className="sr-only"
+                disabled={busy}
+                onChange={(e) => handlePdfFile(e.target.files?.[0])}
+              />
+            </label>
+          )}
+
+          {mode === "foto" && (
+            <label
+              onClick={() => playSfx("tap", loadLocalState().soundEnabled)}
+              className="tactile-btn flex min-h-[124px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-dashed border-[var(--line-strong)] border-b-[var(--line-strong)] bg-[var(--paper)] px-4 py-6 text-center hover:border-[var(--cobalt-accent)] focus-within:border-[var(--cobalt-accent)] focus-within:outline focus-within:outline-2 focus-within:outline-[var(--cobalt-accent)]"
+            >
+              <Camera className="h-8 w-8 text-[var(--cobalt-ink)]" aria-hidden="true" />
+              <span className="text-sm font-extrabold text-[var(--ink)]">{t.capture.photoPrompt}</span>
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="sr-only"
+                disabled={busy}
+                onChange={(e) => handleImageFile(e.target.files?.[0])}
+              />
+            </label>
+          )}
+
+          {mode === "audio" && (
+            <div className="space-y-2">
+              {audioLocked ? (
+                <p className="rounded-2xl border-2 border-dashed border-[var(--line)] bg-[var(--paper)] px-4 py-4 text-center text-xs font-semibold text-[var(--ink-muted)]">
+                  {t.capture.audioLocked}
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={handleAudioToggle}
+                  className={`tactile-btn flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-extrabold ${
+                    recording
+                      ? "border-[var(--coral)] border-b-[var(--coral-dark)] bg-[var(--coral-soft)] text-[var(--coral-ink)]"
+                      : "border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] text-[var(--ink)]"
+                  }`}
+                >
+                  {recording ? (
+                    <>
+                      <Square className="h-5 w-5" aria-hidden="true" />
+                      <span>{t.capture.stopRecording}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Mic className="h-5 w-5 text-[var(--coral)]" aria-hidden="true" />
+                      <span>{t.capture.recordAudio}</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+          )}
+        </>
+      )}
+
+      {TURNSTILE_SITE_KEY && (
+        <div ref={turnstileHostRef} className="sr-only" aria-hidden="true" />
       )}
 
       {status && (

@@ -82,6 +82,11 @@ export const zhCN: TranslationDict = {
     savedMaterialsCount: "学习页已保存 {count} 份资料",
     mascotGreeting: "不到 1 分钟，把课堂笔记变成练习题。",
     mascotReady: "粘贴一段文字或上传文件，我来为你组题。",
+    valueCues: [
+      "几秒生成 5 题",
+      "即时出分",
+      "免注册开练",
+    ],
   },
   capture: {
     materialTypeAria: "资料类型",
@@ -122,6 +127,9 @@ export const zhCN: TranslationDict = {
     noteLabelPrefix: "笔记：{snippet}",
     audioMaterialLabel: "课堂录音",
     privacyWarning: "请勿上传患者或他人的真实个人隐私信息。",
+    loaderReading: "正在读取你的资料…",
+    loaderBuilding: "Brio 正在为你出题…",
+    loaderHint: "先出 2 题立即可练 + 随后补充 8 题",
   },
   study: {
     title: "学习",
@@ -287,7 +295,18 @@ export const zhCN: TranslationDict = {
     confirmDelete: "确认删除",
     deleteSuccess: "你的账户与资料已全部删除。",
     deleteServerError:
-      "本地数据已清除，但未能删除服务器记录。",
+      "未能删除服务器记录，你的本地数据已完整保留。",
+    privacyTermsTitle: "隐私与条款",
+    privacyTermsDesc:
+      "已启用本地存储支持离线复习，零广告 Cookie。可一键导出完整 JSON 数据或阅读法律全文。",
+    privacyLinkLabel: "隐私政策",
+    termsLinkLabel: "服务条款",
+    storageSummaryActive:
+      "本地存储已启用（{materials} 份资料 · 提醒：{push}）",
+    exportJson: "导出我的数据（JSON）",
+    exportJsonDone: "已导出 JSON 文件。",
+    plansRefundNotice:
+      "固定周期预付费通行证，无自动续费。支持 7 天无理由退款（联系 oi@stude.now）。",
     plans: {
       boost: {
         name: "考前冲刺周卡",
@@ -433,5 +452,91 @@ export const zhCN: TranslationDict = {
     reviewHtml1:
       "根据你的 FSRS 节奏，目前有 <strong>{countLabel}</strong> 等待复习。",
     reviewCta: "立即复习",
+  },
+  legal: {
+    backHome: "返回首页",
+    goAccount: "前往账户",
+    readPrivacy: "阅读隐私政策",
+    readTerms: "阅读服务条款",
+    lastUpdatedLabel: "最后更新",
+    lastUpdatedDate: "2026-12-28",
+    footerPrivacy: "隐私政策",
+    footerTerms: "服务条款",
+    privacyBadge: "LGPD · Marco Civil · Google OAuth",
+    privacyTitle: "隐私政策",
+    privacySubtitle:
+      "说明 stude.now 如何保护你的学习资料、遵守巴西 LGPD（第 13.709/2018 号法律）及 Google API 有限使用政策。",
+    privacySections: [
+      {
+        title: "1. 数据控制者与联系方式",
+        body: "stude.now 的数据处理控制者为 José Ribamar — stude.now。如需咨询、访问、更正、数据可携或退款申请，请发送邮件至 oi@stude.now。",
+      },
+      {
+        title: "2. 收集的数据与浏览器本地存储",
+        body: "stude.now 采用本地优先架构，不使用任何广告或第三方追踪 Cookie。设备端仅保存必要的技术键：Supabase Auth 会话（sb-*-auth-token，仅登录时）、学习状态（caderno:v1）、引导标记（studenow:onboarded:v1）、主题偏好（caderno:theme）及 Service Worker 离线缓存（studenow-shell-v3）。使用 Google 登录后，服务器将同步 profiles、materials、questions、classes、class_members、push_subscriptions（endpoint、p256dh、auth）和 payment_events。",
+      },
+      {
+        title: "3. 法律依据与互联网民法框架（LGPD 第 7 条与 Marco Civil）",
+        body: "我们仅基于以下依据处理数据：(a) 履行你请求的学习测验与间隔重复服务；(b) 保障系统安全、通过 Cloudflare Turnstile 防滥用及依巴西第 12.965/2014 号法律（Marco Civil）维护技术日志的合法利益；(c) 针对 Web Push 提醒和 Google OAuth 同步的明确同意。",
+      },
+      {
+        title: "4. 禁止上传患者或敏感隐私数据（LGPD 第 11 条）",
+        body: "严禁在笔记、PDF、照片或音频中上传患者或可识别第三方的真实个人或临床数据。上传前请先对姓名与病例记录做匿名化处理。",
+      },
+      {
+        title: "5. Google OAuth 与有限使用政策（Limited Use）",
+        body: "选择使用 Google 登录时，我们仅通过 Supabase Auth 请求基础身份与邮箱权限。对 Google API 所获信息的使用严格遵循 Google API Services User Data Policy（含 Limited Use 要求）：仅用于身份验证和学习进度同步，绝不出售，绝不用于定向广告，也不用于训练通用 AI/ML 模型。",
+      },
+      {
+        title: "6. 子处理方与跨境传输（LGPD 第 33 条）",
+        body: "为提供低延迟云服务，我们在传输加密和合同保障下使用 Cloudflare（Workers 托管与 Turnstile）、Supabase（Postgres 与 Auth）、Google（OAuth 与用于出题的 Gemini API）、Mercado Pago、Stripe、Polar.sh（支付）及 Resend（事务邮件）。",
+      },
+      {
+        title: "7. 数据保留、匿名记录与立即删除",
+        body: "你可随时在 账户 -> 注销账户（/api/account/delete）立即删除账户。系统将删除 auth.users 并级联清除 profiles、materials、questions、classes、class_members、generation_leases、push_subscriptions 及本地存储。为履行法定税务与审计义务，payment_events 会将 user_id 置为 NULL（ON DELETE SET NULL），question_caches 仅按内容哈希和学科领域匿名保留。",
+      },
+      {
+        title: "8. 用户权利与完整数据导出（LGPD 第 18 条）",
+        body: "你享有确认处理、访问、更正、撤回同意（含关闭浏览器通知）、立即删除与数据可携权。在账户页可随时下载 Anki CSV 闪卡并导出完整本地数据与档案摘要 JSON（studenow-dados-lgpd.json），或联系 oi@stude.now。",
+      },
+    ],
+    termsBadge: "消费者保护 · 预付费通行证 · 教育 AI",
+    termsTitle: "服务条款",
+    termsSubtitle:
+      "关于学习用途、AI 出题免责声明、无自动续费的预付费通行证以及 7 天退款保障的清晰规则。",
+    termsSections: [
+      {
+        title: "1. 条款接受与服务内容",
+        body: "访问或使用 stude.now（由 José Ribamar — stude.now 运营，联系 oi@stude.now）即表示同意本条款。本应用将你提交的笔记、PDF、照片和音频转换为带 FSRS 间隔重复的练习题。",
+      },
+      {
+        title: "2. 人工智能辅助学习声明",
+        body: "由人工智能（Google Gemini）自动生成的题目、提示与解析仅供学习参考，可能存在误差。重要知识点请务必对照官方教材与授课教师核实。",
+      },
+      {
+        title: "3. 用户内容与合规使用",
+        body: "你保留所上传学习资料的所有权，并确认有权用于个人学习。禁止上传患者或第三方真实隐私数据、违法内容或试图绕过速率与防滥用限制。",
+      },
+      {
+        title: "4. 17 天完整试用与永久免费模式",
+        body: "新用户无需绑定银行卡即可享受 17 天完整功能（每周期最多 50 份资料）。17 天后，原有资料、题目和班级均会保留，你可继续使用每周 1 份新资料的免费模式或按需购买通行证。",
+      },
+      {
+        title: "5. 固定周期预付费通行证（无自动续费）",
+        body: "账户页提供的全部方案（考前冲刺 14 天、月度 30 天、半年 180 天、班级 30 天最多 50 人、年度 365 天）均通过 Mercado Pago（Pix）、Stripe 或 Polar.sh 进行单次预付费。付款确认后按所选天数延长 plan_ends_at，绝无自动扣费续订。",
+      },
+      {
+        title: "6. 7 天无理由退款权（CDC 第 49 条）",
+        body: "依据巴西《消费者保护法》（CDC 第 49 条）及第 7.962/2013 号法令，购买或激活后 7 个自然日内可发送邮件至 oi@stude.now 申请全额退款。",
+      },
+      {
+        title: "7. 未成年人保护（LGPD 第 14 条）",
+        body: "stude.now 面向大学生与备考人群。未满 18 周岁者应在监护人同意下使用；禁止未满 13 周岁儿童注册账户。",
+      },
+      {
+        title: "8. 服务可用性与适用法律",
+        body: "我们致力于提供高可用的边缘服务，但可能因上游维护或外部故障短暂中断。在不减损强制性消费者权益的前提下，本条款受巴西法律管辖。联系邮箱：oi@stude.now。",
+      },
+    ],
   },
 };

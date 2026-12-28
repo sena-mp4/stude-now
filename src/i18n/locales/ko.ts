@@ -82,6 +82,11 @@ export const ko: TranslationDict = {
     savedMaterialsCount: "학습 탭에 자료 {count}개 저장됨",
     mascotGreeting: "1분 안에 수업 노트를 실전 문제로 바꿔 볼까요?",
     mascotReady: "텍스트를 붙여넣거나 파일을 올리면 바로 세트를 만들어 드립니다.",
+    valueCues: [
+      "몇 초 만에 5문제",
+      "즉시 채점",
+      "가입 없이 바로 시작",
+    ],
   },
   capture: {
     materialTypeAria: "자료 유형",
@@ -122,6 +127,9 @@ export const ko: TranslationDict = {
     noteLabelPrefix: "노트: {snippet}",
     audioMaterialLabel: "수업 오디오",
     privacyWarning: "환자나 제3자의 실제 개인정보는 업로드하지 마세요.",
+    loaderReading: "자료를 읽는 중…",
+    loaderBuilding: "Brio가 문제를 만드는 중…",
+    loaderHint: "바로 2문제 + 이어서 8문제 준비 중",
   },
   study: {
     title: "학습",
@@ -287,7 +295,18 @@ export const ko: TranslationDict = {
     confirmDelete: "삭제 확인",
     deleteSuccess: "계정과 모든 자료가 삭제되었습니다.",
     deleteServerError:
-      "로컬 데이터는 삭제되었으나 서버 데이터 삭제에 실패했습니다.",
+      "서버 데이터 삭제에 실패했습니다. 로컬 데이터는 유지되었습니다.",
+    privacyTermsTitle: "개인정보 및 약관",
+    privacyTermsDesc:
+      "오프라인 학습을 위한 로컬 저장소가 활성화되어 있으며 광고 쿠키가 없습니다. 전체 데이터를 JSON으로 내보내거나 전문을 확인하세요.",
+    privacyLinkLabel: "개인정보 처리방침",
+    termsLinkLabel: "이용약관",
+    storageSummaryActive:
+      "로컬 저장소 활성 ({materials}개 자료 · 알림: {push})",
+    exportJson: "내 데이터 내보내기 (JSON)",
+    exportJsonDone: "JSON 파일을 내보냈습니다.",
+    plansRefundNotice:
+      "자동 갱신 없는 고정 기간 선불 패스입니다. oi@stude.now를 통한 7일 무조건 환불 보장.",
     plans: {
       boost: {
         name: "시험 주간 패스",
@@ -433,5 +452,91 @@ export const ko: TranslationDict = {
     reviewHtml1:
       "FSRS 주기에 맞춰 <strong>{countLabel}</strong>가 복습을 기다리고 있습니다.",
     reviewCta: "지금 복습하기",
+  },
+  legal: {
+    backHome: "홈으로 돌아가기",
+    goAccount: "계정으로 이동",
+    readPrivacy: "개인정보 방침 읽기",
+    readTerms: "이용약관 읽기",
+    lastUpdatedLabel: "최종 업데이트",
+    lastUpdatedDate: "2026-12-28",
+    footerPrivacy: "개인정보",
+    footerTerms: "이용약관",
+    privacyBadge: "LGPD · Marco Civil · Google OAuth",
+    privacyTitle: "개인정보 처리방침",
+    privacySubtitle:
+      "stude.now가 학습 자료를 보호하는 방법, 브라질 LGPD(법률 13.709/2018) 및 Google 제한적 사용 정책 준수 사항을 안내합니다.",
+    privacySections: [
+      {
+        title: "1. 개인정보 처리 책임자 및 연락처",
+        body: "stude.now의 데이터 관리자는 José Ribamar — stude.now입니다. 열람, 정정, 이동성 또는 환불 요청은 oi@stude.now로 보내주세요.",
+      },
+      {
+        title: "2. 수집 데이터 및 브라우저 로컬 저장",
+        body: "stude.now는 로컬 우선으로 동작하며 광고나 제3자 추적 쿠키를 전혀 사용하지 않습니다. 기기에는 필수 기술 키만 저장됩니다: Supabase Auth 세션(sb-*-auth-token, 로그인 시에만), 학습 상태(caderno:v1), 온보딩 상태(studenow:onboarded:v1), 테마 설정(caderno:theme), 서비스 워커 오프라인 캐시(studenow-shell-v3). Google 로그인 시 서버의 profiles, materials, questions, classes, class_members, push_subscriptions(endpoint, p256dh, auth), payment_events와 동기화됩니다.",
+      },
+      {
+        title: "3. 법적 근거 및 인터넷 기본법 (LGPD 제7조 · Marco Civil)",
+        body: "당사는 (a) 요청된 교육 퀴즈 및 간격 반복 서비스 제공, (b) Cloudflare Turnstile을 통한 남용 방지, 보안 및 법률 제12.965/2014호(Marco Civil)에 따른 기술 로그 유지라는 정당한 이익, (c) 웹 푸시 알림 및 Google OAuth 선택적 동기화에 대한 명시적 동의를 근거로 데이터를 처리합니다.",
+      },
+      {
+        title: "4. 민감한 임상·환자 정보 업로드 금지 (LGPD 제11조)",
+        body: "노트, PDF, 사진 또는 오디오에 환자나 제3자를 식별할 수 있는 실제 개인정보나 진료 데이터를 업로드할 수 없습니다. 업로드 전에 이름과 기록을 반드시 비식별화하세요.",
+      },
+      {
+        title: "5. Google OAuth 및 제한적 사용(Limited Use) 정책",
+        body: "Google 로그인을 선택하면 Supabase Auth를 통해 기본 프로필과 이메일 범위만 요청합니다. Google API에서 수신한 정보의 사용은 Google API Services User Data Policy(Limited Use 요건)를 철저히 준수하며, 계정 인증 및 학습 동기화에만 사용되고 판매, 맞춤형 광고, 범용 AI 모델 학습에는 절대 사용되지 않습니다.",
+      },
+      {
+        title: "6. 수탁업체 및 국외 이전 (LGPD 제33조)",
+        body: "안정적인 저지연 제공을 위해 Cloudflare(Workers·Turnstile), Supabase(Postgres·Auth), Google(OAuth·문제 생성용 Gemini API), Mercado Pago·Stripe·Polar.sh(결제), Resend(트랜잭션 이메일)를 전송 암호화 및 계약적 보호 조치 아래 이용합니다.",
+      },
+      {
+        title: "7. 보관, 비식별 기록 및 즉시 삭제",
+        body: "계정 -> 계정 삭제(/api/account/delete)에서 언제든 삭제할 수 있습니다. 삭제 시 auth.users가 제거되고 profiles, materials, questions, classes, class_members, generation_leases, push_subscriptions 및 로컬 데이터가 연쇄 삭제됩니다. 세무·회계 법령 준수를 위해 payment_events는 user_id가 NULL(ON DELETE SET NULL)로 남으며, question_caches는 콘텐츠 해시와 영역 기준으로만 비식별 보관됩니다.",
+      },
+      {
+        title: "8. 정보주체의 권리 및 데이터 이동성 (LGPD 제18조)",
+        body: "처리 확인, 열람, 정정, 동의 철회(브라우저 알림 해제 포함), 즉시 삭제 및 데이터 이동권을 가집니다. 계정 페이지에서 Anki CSV와 전체 로컬 데이터·프로필 요약 JSON(studenow-dados-lgpd.json)을 내려받거나 oi@stude.now로 요청할 수 있습니다.",
+      },
+    ],
+    termsBadge: "소비자 보호 · 선불 패스 · 교육용 AI",
+    termsTitle: "이용약관",
+    termsSubtitle:
+      "교육적 이용, AI 생성 문제 안내, 자동 갱신 없는 선불 패스 및 7일 환불 보장에 관한 명확한 기준입니다.",
+    termsSections: [
+      {
+        title: "1. 약관 동의 및 서비스 범위",
+        body: "stude.now(운영: José Ribamar — stude.now, oi@stude.now)에 접속하거나 이용하면 본 약관에 동의하게 됩니다. 앱은 학습자의 노트, PDF, 사진, 오디오를 FSRS 간격 반복이 적용된 객관식 퀴즈로 변환합니다.",
+      },
+      {
+        title: "2. 인공지능(AI) 교육 면책 안내",
+        body: "AI(Google Gemini)가 자동 생성한 문제, 힌트, 해설은 학습 보조 자료이며 오류가 포함될 수 있습니다. 중요한 시험 개념은 반드시 공식 교재 및 교수자의 안내와 대조해 확인하세요.",
+      },
+      {
+        title: "3. 사용자 콘텐츠 및 허용된 이용",
+        body: "업로드한 자료의 소유권은 사용자에게 있으며 개인 학습 목적으로 사용할 권한이 있음을 보증합니다. 환자·제3자의 실제 개인정보, 불법 콘텐츠 또는 남용 방지 제한 우회 시도는 금지됩니다.",
+      },
+      {
+        title: "4. 17일 무료 체험 및 영구 무료 모드",
+        body: "신규 사용자는 카드 등록 없이 17일간 전체 기능(주기당 최대 50개 자료)을 이용할 수 있습니다. 17일 이후에도 기존 자료와 그룹은 안전하게 유지되며 주당 1개 새 자료가 제공되는 무료 모드로 계속 이용할 수 있습니다.",
+      },
+      {
+        title: "5. 자동 갱신 없는 고정 기간 선불 패스",
+        body: "계정 페이지의 모든 패스(시험 주간 14일, 월간 30일, 6개월 180일, 스터디 그룹 30일/최대 50명, 연간 365일)는 Mercado Pago(Pix), Stripe 또는 Polar.sh를 통한 일회성 선불 결제입니다. 결제 확인 시 선택한 기간만큼 plan_ends_at이 연장되며 자동 정기 결제는 없습니다.",
+      },
+      {
+        title: "6. 7일 청약 철회 및 환불 권리 (CDC 제49조)",
+        body: "브라질 소비자보호법(CDC 제49조) 및 법령 7.962/2013에 따라 구매·활성화 후 7일 이내에 oi@stude.now로 이메일을 보내면 전액 환불을 요청할 수 있습니다.",
+      },
+      {
+        title: "7. 미성년자 이용 안내 (LGPD 제14조)",
+        body: "stude.now는 대학생 및 수험생을 대상으로 합니다. 만 18세 미만은 보호자의 동의 아래 이용해야 하며, 만 13세 미만 아동의 계정 생성은 허용되지 않습니다.",
+      },
+      {
+        title: "8. 가용성 및 준거법",
+        body: "엣지 네트워크에서 높은 가용성을 지향하나 외부 서비스 점검 또는 장애로 일시 중단될 수 있습니다. 본 약관은 강행적 소비자 보호 규정을 해치지 않는 범위에서 브라질 법률을 따릅니다. 문의: oi@stude.now.",
+      },
+    ],
   },
 };

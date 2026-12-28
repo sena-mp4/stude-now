@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n/context";
 import { loadLocalState } from "@/services/local-store";
 import { playSfx } from "@/services/sfx";
@@ -24,6 +24,7 @@ export function OnboardingModal({ forceOpen = false, onCloseExternal }: Onboardi
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
+  const nextButtonRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     if (forceOpen) {
@@ -40,6 +41,12 @@ export function OnboardingModal({ forceOpen = false, onCloseExternal }: Onboardi
       // ignore storage restrictions
     }
   }, [forceOpen]);
+
+  useEffect(() => {
+    if (open) {
+      nextButtonRef.current?.focus();
+    }
+  }, [open]);
 
   const finish = useCallback(() => {
     try {
@@ -71,14 +78,19 @@ export function OnboardingModal({ forceOpen = false, onCloseExternal }: Onboardi
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+      onClick={(ev) => {
+        if (ev.target === ev.currentTarget) {
+          finish();
+        }
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/50 p-3 backdrop-blur-xs sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="onboarding-title"
       data-testid="onboarding-modal"
     >
-      <div className="animate-drawer-up w-full max-w-md rounded-3xl border-2 border-[var(--line-strong)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:p-7">
-        <div className="flex items-center justify-between">
+      <div className="animate-drawer-up max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl border-2 border-[var(--line-strong)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-7">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5" aria-hidden="true">
             {t.onboarding.steps.map((_, i) => (
               <span
@@ -94,25 +106,25 @@ export function OnboardingModal({ forceOpen = false, onCloseExternal }: Onboardi
           <button
             type="button"
             onClick={finish}
-            className="min-h-[44px] rounded-xl px-3 text-xs font-bold text-[var(--ink-muted)] hover:text-[var(--ink)]"
+            className="tactile-btn min-h-[44px] rounded-xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] px-3.5 text-xs font-extrabold text-[var(--ink-soft)] hover:text-[var(--ink)]"
           >
             {t.onboarding.skip}
           </button>
         </div>
 
         <div
-          className="mx-auto mt-5 flex h-24 w-24 items-center justify-center rounded-3xl border-2 border-[var(--line)]"
+          className="mx-auto mt-4 flex h-20 w-20 items-center justify-center rounded-3xl border-2 border-[var(--line)] sm:mt-5 sm:h-24 sm:w-24"
           style={{ backgroundColor: currentStyle.accent }}
         >
           {currentStyle.icon === "mascot" && <MascotCompanion mood="cheering" size="lg" />}
           {currentStyle.icon === "check" && (
-            <SketchCheckIcon className="h-11 w-11 text-[var(--cobalt-ink)]" />
+            <SketchCheckIcon className="h-10 w-10 text-[var(--cobalt-ink)] sm:h-11 sm:w-11" />
           )}
-          {currentStyle.icon === "flame" && <SketchFlameIcon active className="h-12 w-12" />}
+          {currentStyle.icon === "flame" && <SketchFlameIcon active className="h-11 w-11 sm:h-12 sm:w-12" />}
         </div>
 
-        <div className="mt-5 space-y-2 text-center">
-          <h2 id="onboarding-title" className="text-2xl font-extrabold text-[var(--ink)]">
+        <div className="mt-4 space-y-2 text-center sm:mt-5">
+          <h2 id="onboarding-title" className="text-xl font-extrabold text-[var(--ink)] sm:text-2xl">
             {currentStep.title}
           </h2>
           <p className="text-sm font-medium leading-relaxed text-[var(--ink-soft)]">
@@ -120,7 +132,7 @@ export function OnboardingModal({ forceOpen = false, onCloseExternal }: Onboardi
           </p>
         </div>
 
-        <div className="mt-6 flex gap-2.5">
+        <div className="mt-5 flex gap-2.5 sm:mt-6">
           {step > 0 && (
             <button
               type="button"
@@ -134,6 +146,7 @@ export function OnboardingModal({ forceOpen = false, onCloseExternal }: Onboardi
             </button>
           )}
           <button
+            ref={nextButtonRef}
             type="button"
             onClick={() => {
               if (isLast) {

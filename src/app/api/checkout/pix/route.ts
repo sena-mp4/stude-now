@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     async recordPendingPayment(input) {
       const admin = getSupabaseAdmin();
       if (!admin) return;
-      await admin.from("payment_events").upsert(
+      const { error } = await admin.from("payment_events").upsert(
         {
           provider: "mercadopago",
           external_id: input.externalId,
@@ -40,6 +40,9 @@ export async function POST(request: Request) {
         },
         { onConflict: "external_id", ignoreDuplicates: true },
       );
+      if (error) {
+        throw new Error(error.message);
+      }
     },
   });
 

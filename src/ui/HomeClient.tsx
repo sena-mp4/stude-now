@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BookOpen, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, Check, Zap } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { TRIAL_DAYS } from "@/config/plans";
 import { recordMaterialAddedGamification } from "@/domain/gamification";
@@ -225,11 +225,29 @@ export function HomeClient() {
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-5">
-      <header className="space-y-1.5">
+      <header className="space-y-2">
         <h1 className="text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
           {t.home.title}
         </h1>
         <p className="text-sm font-medium text-[var(--ink-soft)]">{t.home.subtitle}</p>
+        <ul
+          data-testid="home-value-cues"
+          className="flex flex-wrap items-center gap-1.5 pt-0.5"
+        >
+          {t.home.valueCues.map((cue, index) => (
+            <li
+              key={index}
+              className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-extrabold text-[var(--ink)] shadow-[var(--shadow-paper)] sm:text-xs"
+            >
+              <Check
+                className="h-3.5 w-3.5 shrink-0 text-[var(--emerald-ink)]"
+                strokeWidth={2.8}
+                aria-hidden="true"
+              />
+              <span className="truncate">{cue}</span>
+            </li>
+          ))}
+        </ul>
       </header>
 
       <MascotCompanion

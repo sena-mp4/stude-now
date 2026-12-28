@@ -82,6 +82,11 @@ export const ja: TranslationDict = {
     savedMaterialsCount: "学習タブに {count} 件の教材を保存中",
     mascotGreeting: "1分以内に授業ノートを練習問題に変えましょう。",
     mascotReady: "テキストを貼るかファイルを選ぶと、すぐに問題セットを作ります。",
+    valueCues: [
+      "数秒で5問作成",
+      "すぐ採点",
+      "登録不要",
+    ],
   },
   capture: {
     materialTypeAria: "教材の種類",
@@ -122,6 +127,9 @@ export const ja: TranslationDict = {
     noteLabelPrefix: "メモ：{snippet}",
     audioMaterialLabel: "授業の音声",
     privacyWarning: "患者や第三者の実在する個人情報はアップロードしないでください。",
+    loaderReading: "教材を読み取っています…",
+    loaderBuilding: "Brioが問題を作成しています…",
+    loaderHint: "すぐに2問 + 続けて8問を準備中",
   },
   study: {
     title: "学習",
@@ -287,7 +295,18 @@ export const ja: TranslationDict = {
     confirmDelete: "削除を確定",
     deleteSuccess: "アカウントと教材を削除しました。",
     deleteServerError:
-      "端末のデータは消去されましたが、サーバー側の削除に失敗しました。",
+      "サーバー側の削除に失敗しました。端末のデータは保持されています。",
+    privacyTermsTitle: "プライバシーと利用規約",
+    privacyTermsDesc:
+      "オフライン学習用のローカル保存が有効です（広告Cookieなし）。すべてのデータをJSONで書き出すか、規約全文を確認できます。",
+    privacyLinkLabel: "プライバシーポリシー",
+    termsLinkLabel: "利用規約",
+    storageSummaryActive:
+      "ローカル保存が有効（教材 {materials} 件 · リマインダー：{push}）",
+    exportJson: "自分のデータを書き出す（JSON）",
+    exportJsonDone: "JSONファイルを書き出しました。",
+    plansRefundNotice:
+      "自動更新なしの期間固定プリペイドパスです。7日間の無条件返金保証（oi@stude.now）。",
     plans: {
       boost: {
         name: "試験直前パス",
@@ -433,5 +452,91 @@ export const ja: TranslationDict = {
     reviewHtml1:
       "FSRSスケジュールに <strong>{countLabel}</strong> の復習が準備できています。",
     reviewCta: "今すぐ復習",
+  },
+  legal: {
+    backHome: "ホームへ戻る",
+    goAccount: "アカウントへ",
+    readPrivacy: "プライバシーを読む",
+    readTerms: "利用規約を読む",
+    lastUpdatedLabel: "最終更新日",
+    lastUpdatedDate: "2026/12/28",
+    footerPrivacy: "プライバシー",
+    footerTerms: "利用規約",
+    privacyBadge: "LGPD · Marco Civil · Google OAuth",
+    privacyTitle: "プライバシーポリシー",
+    privacySubtitle:
+      "stude.nowが学習データをどのように保護し、ブラジルLGPD（法13.709/2018）およびGoogleユーザーデータポリシー（制限付き使用）を遵守するかを説明します。",
+    privacySections: [
+      {
+        title: "1. 管理者および連絡先",
+        body: "stude.nowにおけるデータ管理者は José Ribamar — stude.now です。開示・訂正・ポータビリティ・返金に関するお問い合わせは oi@stude.now までお送りください。",
+      },
+      {
+        title: "2. 収集データとブラウザ保存",
+        body: "stude.nowはローカルファーストで動作し、広告・追跡Cookieを一切使用しません。端末には技術上必須のデータのみを保存します：Supabase Authセッション（sb-*-auth-token、ログイン時のみ）、学習状態（caderno:v1）、初回ガイド状態（studenow:onboarded:v1）、テーマ設定（caderno:theme）、Service Workerキャッシュ（studenow-shell-v3）。Googleログイン時は profiles, materials, questions, classes, class_members, push_subscriptions（endpoint, p256dh, auth）, payment_events を同期します。",
+      },
+      {
+        title: "3. 法的根拠とインターネット基本法（LGPD第7条・Marco Civil）",
+        body: "データは(a)依頼された学習・間隔反復サービスの提供、(b)Cloudflare Turnstileによる不正防止およびブラジル法12.965/2014（Marco Civil）に基づくセキュリティ・技術ログ保全の正当な利益、(c)Webプッシュ通知およびGoogle OAuth連携への明示的同意に基づいて処理します。",
+      },
+      {
+        title: "4. 患者・第三者の機微情報の禁止（LGPD第11条）",
+        body: "メモ、PDF、写真、音声に患者や第三者を特定できる実名・診療情報をアップロードすることは禁止されています。送信前に氏名やカルテ番号を匿名化してください。",
+      },
+      {
+        title: "5. Google OAuthと制限付き使用ポリシー",
+        body: "Googleでログインを選択した場合、Supabase Auth経由で基本プロフィールとメールアドレスのみを要求します。Google APIから取得した情報の利用は Google API Services User Data Policy（Limited Use要件）を厳守し、認証と学習同期のみに使用され、販売・ターゲティング広告・汎用AIモデルの学習には一切使用されません。",
+      },
+      {
+        title: "6. 委託先と越境移転（LGPD第33条）",
+        body: "低遅延運用のため、Cloudflare（Workers・Turnstile）、Supabase（Postgres・Auth）、Google（OAuth・問題生成用Gemini API）、Mercado Pago・Stripe・Polar.sh（決済）、Resend（通知メール）の基盤を通信暗号化と契約上の保護措置のもとで利用します。",
+      },
+      {
+        title: "7. 保持期間・匿名化記録・即時削除",
+        body: "アカウント -> アカウントを削除（/api/account/delete）からいつでも即時削除できます。auth.usersが削除され、profiles, materials, questions, classes, class_members, generation_leases, push_subscriptionsおよびローカルデータが消去されます。法令・税務上の義務によりpayment_eventsはuser_idをNULL（ON DELETE SET NULL）として保持され、question_cachesはコンテンツハッシュと分野のみで匿名化保持されます。",
+      },
+      {
+        title: "8. 利用者の権利と完全ポータビリティ（LGPD第18条）",
+        body: "処理確認・閲覧・訂正・同意撤回（ブラウザ通知停止含む）・即時削除・データ持ち出しの権利があります。アカウント画面からAnki CSVと全ローカルデータ＋プロフィール要約JSON（studenow-dados-lgpd.json）を書き出せるほか、oi@stude.now でも受け付けます。",
+      },
+    ],
+    termsBadge: "消費者保護 · プリペイドパス · 教育AI",
+    termsTitle: "利用規約",
+    termsSubtitle:
+      "学習利用、AI生成問題に関する注意、自動更新なしのプリペイドパス、7日間返金保証についての明確なルールです。",
+    termsSections: [
+      {
+        title: "1. 同意とサービス内容",
+        body: "stude.now（運営：José Ribamar — stude.now、oi@stude.now）を利用することで本規約に同意したものとみなされます。本アプリはノート・PDF・写真・音声をFSRS間隔反復付き4〜5択問題に変換します。",
+      },
+      {
+        title: "2. AI生成コンテンツに関する免責",
+        body: "AI（Google Gemini）が自動生成する問題・ヒント・解説は学習補助目的であり、誤りを含む可能性があります。重要な内容は必ず公式教材や教員の確認と照合してください。",
+      },
+      {
+        title: "3. 投稿コンテンツと禁止事項",
+        body: "投稿した教材の権利は利用者に帰属します。患者や第三者の実個人情報、違法コンテンツ、悪用防止制限を回避する行為は禁止します。",
+      },
+      {
+        title: "4. 17日間トライアルと永続無料モード",
+        body: "新規利用者はクレジットカード不要で17日間フル機能（1周期あたり最大50教材）を利用できます。17日目以降も既存教材とクラスは保持され、週1教材までの無料モードで継続またはパス購入を選べます。",
+      },
+      {
+        title: "5. 自動更新なしの期間固定プリペイドパス",
+        body: "アカウント内の全パス（試験直前14日、月額30日、6ヶ月180日、スタディグループ30日/50名まで、年間365日）はMercado Pago（Pix）・Stripe・Polar.shによる買い切り型プリペイド課金です。決済完了時にplan_ends_atが延長され、自動継続課金はありません。",
+      },
+      {
+        title: "6. 7日間のクーリングオフ返金保証（CDC第49条）",
+        body: "ブラジル消費者保護法（CDC第49条）および政令7.962/2013に基づき、購入・有効化から7暦日以内であれば oi@stude.now への連絡で全額返金を請求できます。",
+      },
+      {
+        title: "7. 未成年者の利用（LGPD第14条）",
+        body: "stude.nowは大学生・受験生向けです。18歳未満は保護者の同意のもとで利用し、13歳未満のアカウント登録は認められません。",
+      },
+      {
+        title: "8. 可用性と準拠法",
+        body: "高い稼働率を目指しますが、外部プロバイダの保守や障害により一時停止する場合があります。本規約は強行的な消費者保護法規を損なわない範囲でブラジル法に準拠します。連絡先：oi@stude.now。",
+      },
+    ],
   },
 };

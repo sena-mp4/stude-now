@@ -92,7 +92,10 @@ export function AppShell({ children }: AppShellProps) {
     }
   }
 
-  const suppressAutoOnboarding = pathname.startsWith("/t/");
+  const suppressAutoOnboarding =
+    pathname.startsWith("/t/") ||
+    pathname.startsWith("/privacidade") ||
+    pathname.startsWith("/termos");
 
   return (
     <div className="flex min-h-dvh w-full text-[var(--ink)]">
@@ -199,9 +202,29 @@ export function AppShell({ children }: AppShellProps) {
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 overflow-x-clip px-3 py-5 pb-24 sm:px-6 lg:px-10 lg:py-8 lg:pb-12">
+        <main className="min-w-0 flex-1 overflow-x-clip px-3 py-5 pb-6 sm:px-6 lg:px-10 lg:py-8 lg:pb-8">
           {children}
         </main>
+
+        <footer className="border-t border-[var(--line)]/80 px-3 pt-3 pb-24 text-xs text-[var(--ink-muted)] sm:px-6 lg:px-10 lg:pb-8">
+          <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <span>{t.common.brandName}</span>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/privacidade"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 font-bold underline-offset-4 hover:text-[var(--ink)] hover:underline"
+              >
+                {t.legal.footerPrivacy}
+              </Link>
+              <Link
+                href="/termos"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 font-bold underline-offset-4 hover:text-[var(--ink)] hover:underline"
+              >
+                {t.legal.footerTerms}
+              </Link>
+            </div>
+          </div>
+        </footer>
 
         {/* Mobile Bottom Tab Bar — Strictly 3 Tabs */}
         <nav

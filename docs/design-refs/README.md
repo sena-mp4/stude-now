@@ -1,12 +1,12 @@
 # Referências Visuais (`docs/design-refs/`)
 
-Esta pasta guarda os esquemas visuais de referência do aplicativo universitário de estudo, separados por camada. Os arquivos originais na raiz foram preservados sem alteração.
+Esta pasta guarda os esquemas visuais de referência do aplicativo universitário de estudo, separados por camada. Os arquivos duplicados na raiz (`Gemini_Generated_Image_*.jpeg`) foram removidos após confirmação de hash SHA-256 idêntico, mantendo apenas as cópias organizadas abaixo.
 
 > Os números de exemplo (como `28 colegas`, intervalos `12h`/`2d`/`4d`/`8d` e a questão/citação de Piaget) são apenas ilustrativos e não representam dados reais de produção. Todo o texto presente nas imagens está legível (sem acentuação gráfica na renderização original).
 
 ## Mapa de arquivos
 
-| Arquivo | Pasta | Origem na raiz | Conteúdo resumido |
+| Arquivo | Pasta | Nome original (removido da raiz) | Conteúdo resumido |
 | --- | --- | --- | --- |
 | `fluxo-dados-arquitetura.jpeg` | `01-arquitetura/` | `Gemini_Generated_Image_2abd12eb90bbb343 (1).jpeg` | Fluxo ponta a ponta em custo zero no Bloco I: captura (`pdf.js`, WebP ~1280 px, notas, áudio) e cache SHA-256 → Next.js + `vinext` na Cloudflare Workers Free com Turnstile e `/t/[share_slug]` → Supabase Postgres com RLS e Cron de 3 dias → `ts-fsrs` (FSRS-7) e Gemini 3.5 Flash-Lite em `2 + 8` com validação por schema estrito → Checkout AbacatePay no Bloco II. |
 | `telas-aluno-pwa.jpeg` | `02-front-ui/` | `Gemini_Generated_Image_2abd12eb90bbb343.jpeg` | Três telas mobile em estética editorial clara: capa sem login ("regra dos 5 segundos") com 4 áreas; tela de questão com anel de prontidão (`P1 em 9 dias`), progresso inicial em `15%`, enunciado em serif, pista, alternativas A–E, caixa tracejada terracota (`Trecho da fonte`) e botões FSRS; tela de turma (`/t/psico-3-periodo`) com sequência, congelamento mensal, botão de WhatsApp, meta diária e exportação Anki CSV. |

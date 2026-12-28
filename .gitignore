@@ -11,6 +11,7 @@
 /.wrangler
 /playwright-report
 /test-results
+/marketing/output
 
 # env
 .env*

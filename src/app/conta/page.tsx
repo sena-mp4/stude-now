@@ -4,13 +4,17 @@ import {
   CheckCircle2,
   CreditCard,
   Download,
+  FileJson,
+  FileText,
   HelpCircle,
+  ShieldCheck,
   Sparkles,
   Trash2,
   Volume2,
   VolumeX,
   Zap,
 } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PLANS, TRIAL_DAYS } from "@/config/plans";
 import { toAnkiCsv } from "@/domain/anki";
@@ -52,6 +56,8 @@ export default function ContaPage() {
   const [trickIndex, setTrickIndex] = useState(0);
   const [pushMessage, setPushMessage] = useState<string | null>(null);
   const [deleteStatus, setDeleteStatus] = useState<string | null>(null);
+  const [exportJsonMessage, setExportJsonMessage] = useState<string | null>(null);
+  const [pushSubscribed, setPushSubscribed] = useState(false);
   const [showDeletePrivacy, setShowDeletePrivacy] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [loadingPlanKey, setLoadingPlanKey] = useState<string | null>(null);
@@ -133,6 +139,13 @@ export default function ContaPage() {
       .catch(() => {});
 
     void hydrateRemoteProfile();
+    if (
+      typeof window !== "undefined" &&
+      "Notification" in window &&
+      Notification.permission === "granted"
+    ) {
+      setPushSubscribed(true);
+    }
   }, [hydrateRemoteProfile, t.account.checkoutCanceledNotice, t.account.checkoutPaidNotice, t.account.tricks.length]);
 
   const activeProfile = remoteProfile ?? state?.remoteProfile ?? null;
@@ -225,9 +238,34 @@ export default function ContaPage() {
     URL.revokeObjectURL(url);
   }
 
+  function handleExportJson() {
+    playSfx("tap", state?.soundEnabled ?? true);
+    const localSnapshot = loadLocalState();
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      app: "stude.now",
+      userEmail,
+      remoteProfile: activeProfile,
+      localState: localSnapshot,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "studenow-dados-lgpd.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    setExportJsonMessage(t.account.exportJsonDone);
+  }
+
   async function handleEnablePush() {
     playSfx("tap", state?.soundEnabled ?? true);
     const res = await subscribeToWebPush();
+    if (res.code === "subscribed") {
+      setPushSubscribed(true);
+    }
     const pushByCode: Record<typeof res.code, string> = {
       vapid_missing: t.account.pushUnavailable,
       unsupported: t.account.pushUnsupported,
@@ -364,25 +402,35 @@ export default function ContaPage() {
 
   async function handleDeleteAccount() {
     setDeleteStatus(null);
+
+    const supabase = getSupabaseBrowser();
+    if (supabase) {
+      let hasUser = false;
+      try {
+        const { data } = await supabase.auth.getUser();
+        hasUser = Boolean(data.user);
+        if (hasUser) {
+          const res = await fetch("/api/account/delete", { method: "POST" });
+          if (!res.ok) {
+            setDeleteStatus(t.account.deleteServerError);
+            setShowDeletePrivacy(false);
+            return;
+          }
+        }
+      } catch {
+        setDeleteStatus(t.account.deleteServerError);
+        setShowDeletePrivacy(false);
+        return;
+      }
+      if (hasUser) {
+        await supabase.auth.signOut().catch(() => {});
+      }
+    }
+
     clearLocalState();
     setState(createDefaultState());
     setRemoteProfile(null);
     setUserEmail(null);
-
-    const supabase = getSupabaseBrowser();
-    if (supabase) {
-      const { data } = await supabase.auth.getUser();
-      if (data.user) {
-        const res = await fetch("/api/account/delete", { method: "POST" });
-        if (!res.ok) {
-          setDeleteStatus(t.account.deleteServerError);
-          setShowDeletePrivacy(false);
-          return;
-        }
-        await supabase.auth.signOut();
-      }
-    }
-
     setShowDeletePrivacy(false);
     setDeleteStatus(t.account.deleteSuccess);
   }
@@ -569,6 +617,12 @@ export default function ContaPage() {
               <p className="text-xs font-medium text-[var(--ink-muted)]">
                 {t.account.softWallSummary}
               </p>
+              <p
+                data-testid="legal-refund-notice"
+                className="text-xs font-semibold text-[var(--emerald-ink)]"
+              >
+                {t.account.plansRefundNotice}
+              </p>
             </div>
 
             {planSummary && (
@@ -732,6 +786,64 @@ export default function ContaPage() {
               );
             })}
           </div>
+        </section>
+
+        {/* Privacy & Terms Card + JSON Portability */}
+        <section
+          data-testid="account-privacy-terms-card"
+          className="space-y-3 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]"
+        >
+          <div className="space-y-1">
+            <h2 className="flex items-center gap-2 text-base font-extrabold text-[var(--ink)]">
+              <ShieldCheck className="h-5 w-5 shrink-0 text-[var(--emerald-ink)]" aria-hidden="true" />
+              <span>{t.account.privacyTermsTitle}</span>
+            </h2>
+            <p className="text-xs leading-relaxed text-[var(--ink-soft)]">
+              {t.account.privacyTermsDesc}
+            </p>
+            <p className="font-mono text-[11px] font-semibold text-[var(--ink-muted)]">
+              {tr(t.account.storageSummaryActive, {
+                materials: state?.materials.length ?? 0,
+                push: pushSubscribed ? t.common.active : t.common.soundOff,
+              })}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href="/privacidade"
+              data-testid="link-privacidade"
+              className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] px-3.5 text-xs font-extrabold text-[var(--ink)]"
+            >
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--cobalt)]" aria-hidden="true" />
+              <span>{t.account.privacyLinkLabel}</span>
+            </Link>
+
+            <Link
+              href="/termos"
+              data-testid="link-termos"
+              className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] px-3.5 text-xs font-extrabold text-[var(--ink)]"
+            >
+              <FileText className="h-4 w-4 shrink-0 text-[var(--cobalt)]" aria-hidden="true" />
+              <span>{t.account.termsLinkLabel}</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={handleExportJson}
+              data-testid="export-json-btn"
+              className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--cobalt)] border-b-[var(--cobalt-dark)] bg-[var(--cobalt-soft)] px-3.5 text-xs font-extrabold text-[var(--cobalt-ink)]"
+            >
+              <FileJson className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{t.account.exportJson}</span>
+            </button>
+          </div>
+
+          {exportJsonMessage && (
+            <p className="text-xs font-bold text-[var(--emerald-ink)]" data-testid="export-json-status">
+              {exportJsonMessage}
+            </p>
+          )}
         </section>
 
         {/* Quiet Delete Account trigger — expands privacy details ONLY when clicked */}

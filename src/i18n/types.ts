@@ -114,6 +114,11 @@ export interface PlanTranslation {
   features: [string, string] | [string, string, string];
 }
 
+export interface LegalSection {
+  title: string;
+  body: string;
+}
+
 export interface TranslationDict {
   common: {
     brandName: string;
@@ -185,6 +190,7 @@ export interface TranslationDict {
     savedMaterialsCount: string;
     mascotGreeting: string;
     mascotReady: string;
+    valueCues: [string, string, string];
   };
   capture: {
     materialTypeAria: string;
@@ -225,6 +231,9 @@ export interface TranslationDict {
     noteLabelPrefix: string;
     audioMaterialLabel: string;
     privacyWarning: string;
+    loaderReading: string;
+    loaderBuilding: string;
+    loaderHint: string;
   };
   study: {
     title: string;
@@ -374,6 +383,14 @@ export interface TranslationDict {
     confirmDelete: string;
     deleteSuccess: string;
     deleteServerError: string;
+    privacyTermsTitle: string;
+    privacyTermsDesc: string;
+    privacyLinkLabel: string;
+    termsLinkLabel: string;
+    storageSummaryActive: string;
+    exportJson: string;
+    exportJsonDone: string;
+    plansRefundNotice: string;
     plans: {
       boost: PlanTranslation;
       mensal: PlanTranslation;
@@ -448,5 +465,23 @@ export interface TranslationDict {
     reviewTitle: string;
     reviewHtml1: string;
     reviewCta: string;
+  };
+  legal: {
+    backHome: string;
+    goAccount: string;
+    readPrivacy: string;
+    readTerms: string;
+    lastUpdatedLabel: string;
+    lastUpdatedDate: string;
+    footerPrivacy: string;
+    footerTerms: string;
+    privacyBadge: string;
+    privacyTitle: string;
+    privacySubtitle: string;
+    privacySections: LegalSection[];
+    termsBadge: string;
+    termsTitle: string;
+    termsSubtitle: string;
+    termsSections: LegalSection[];
   };
 }

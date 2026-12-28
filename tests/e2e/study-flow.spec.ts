@@ -115,11 +115,12 @@ test.describe("Fluxo stude.now MVP, agregador Estudar e planos Pix", () => {
     await page.getByTestId("fsrs-bom").click();
     await expect(page.getByText(/2 de 5 questões/)).toBeVisible();
 
-    await page.reload();
+    await page.reload({ waitUntil: "networkidle" });
     const saved = await page.evaluate(() => localStorage.getItem("caderno:v1"));
     expect(saved).toBeTruthy();
     expect(saved).toContain("demo-psi-1");
 
+    await expect(page.getByTestId("start-quiz-btn")).toBeEnabled();
     await context.setOffline(true);
     await page.getByTestId("start-quiz-btn").click();
     await page.getByTestId("option-0").click();
@@ -618,5 +619,341 @@ test.describe("M4 Overhaul: IP compliance, responsiveness, 10-language i18n, glo
     await page.getByTestId("share-copy-btn").click();
     await expect(complete).toContainText(/Resumo copiado/i);
     await expect(page.getByTestId("share-download-btn")).toBeVisible();
+  });
+});
+
+test.describe("M4 Audit: Legal compliance, security headers, 5s UX, CaptureBox loader & real-browser checks", () => {
+  test("zero console errors, pageerror, or 5xx responses + exact security headers across routes", async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    const serverErrors: string[] = [];
+
+    page.on("console", (msg) => {
+      if (msg.type() === "error") {
+        consoleErrors.push(msg.text());
+      }
+    });
+    page.on("pageerror", (err) => {
+      pageErrors.push(err.message);
+    });
+    page.on("response", (res) => {
+      if (res.status() >= 500) {
+        serverErrors.push(`${res.status()} ${res.url()}`);
+      }
+    });
+
+    const headerRoutes = new Set(["/", "/privacidade", "/termos", "/conta"]);
+    const routes = ["/", "/estudar", "/conta", "/privacidade", "/termos", "/t/minha-turma"];
+
+    for (const route of routes) {
+      const response = await page.goto(route);
+      expect(response, `Expected response for ${route}`).not.toBeNull();
+      expect(response!.status(), `Unexpected status for ${route}`).toBe(200);
+
+      if (headerRoutes.has(route)) {
+        const headers = response!.headers();
+        expect(headers["x-content-type-options"], `${route} nosniff`).toBe("nosniff");
+        expect(headers["x-frame-options"], `${route} DENY`).toBe("DENY");
+        expect(headers["referrer-policy"], `${route} referrer-policy`).toBe(
+          "strict-origin-when-cross-origin",
+        );
+        expect(headers["permissions-policy"], `${route} permissions-policy`).toContain(
+          "microphone=(self)",
+        );
+        expect(headers["permissions-policy"], `${route} permissions-policy`).toContain(
+          "geolocation=()",
+        );
+      }
+
+      await dismissOnboardingIfPresent(page);
+    }
+
+    expect(consoleErrors, "Console errors detected").toEqual([]);
+    expect(pageErrors, "Uncaught page errors detected").toEqual([]);
+    expect(serverErrors, "Unexpected 5xx responses detected").toEqual([]);
+  });
+
+  test("legal routes (/privacidade, /termos) suppress auto-onboarding, switch locales, and link discretely from / footer", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    // Fresh context without studenow:onboarded:v1: legal pages must NOT auto-open onboarding
+    const privacyRes = await page.goto("/privacidade", { waitUntil: "networkidle" });
+    expect(privacyRes?.status()).toBe(200);
+    await expect(page.getByTestId("onboarding-modal")).toHaveCount(0);
+    await expect(page.getByTestId("legal-privacy-page")).toBeVisible();
+    await expect(page.getByTestId("legal-privacy-page")).toContainText(/LGPD/);
+    await expect(page.getByTestId("legal-privacy-page")).toContainText(/Marco Civil/);
+    await expect(page.getByTestId("legal-privacy-page")).toContainText(/Uso Limitado|Limited Use/i);
+    await expect(page.getByTestId("legal-privacy-page")).toContainText("oi@stude.now");
+
+    const sidebarLocale = page.locator("aside").getByTestId("language-selector");
+    await sidebarLocale.selectOption("en");
+    await expect(page.getByRole("heading", { name: "Privacy Policy" })).toBeVisible();
+    await expect(page.getByTestId("legal-privacy-page")).toContainText("oi@stude.now");
+
+    await sidebarLocale.selectOption("ja");
+    await expect(page.getByRole("heading", { name: "プライバシーポリシー" })).toBeVisible();
+
+    await sidebarLocale.selectOption("es");
+    await expect(page.getByRole("heading", { name: "Política de privacidad" })).toBeVisible();
+
+    await sidebarLocale.selectOption("pt-BR");
+
+    const termsRes = await page.goto("/termos", { waitUntil: "networkidle" });
+    expect(termsRes?.status()).toBe(200);
+    await expect(page.getByTestId("onboarding-modal")).toHaveCount(0);
+    await expect(page.getByTestId("legal-terms-page")).toBeVisible();
+    await expect(page.getByTestId("legal-terms-page")).toContainText(/7 dias/);
+    await expect(page.getByTestId("legal-terms-page")).toContainText(/CDC/);
+    await expect(page.getByTestId("legal-terms-page")).toContainText(/renovação automática/i);
+    await expect(page.getByTestId("legal-terms-page")).toContainText("oi@stude.now");
+
+    await page.locator("aside").getByTestId("language-selector").selectOption("en");
+    await expect(page.getByRole("heading", { name: "Terms of Service" })).toBeVisible();
+    await page.locator("aside").getByTestId("language-selector").selectOption("pt-BR");
+
+    // On /, discrete footer links to /privacidade and /termos exist outside <nav> while <nav> keeps strictly 3 tabs
+    await page.goto("/");
+    await dismissOnboardingIfPresent(page);
+    const footer = page.locator("footer");
+    await expect(footer.locator('a[href="/privacidade"]')).toBeVisible();
+    await expect(footer.locator('a[href="/termos"]')).toBeVisible();
+    await expect(
+      page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link"),
+    ).toHaveCount(3);
+  });
+
+  test("/conta privacy, JSON portability, safe deletion, 5 plans & mocked Pix/Global checkout + controls", async ({
+    page,
+  }) => {
+    const serverErrors: string[] = [];
+    page.on("response", (res) => {
+      if (res.status() >= 500) {
+        serverErrors.push(`${res.status()} ${res.url()}`);
+      }
+    });
+
+    await page.route("**/api/checkout/*", async (route) => {
+      await route.fulfill({
+        status: 401,
+        contentType: "application/json",
+        body: JSON.stringify({ error: "Entre com Google para assinar um plano." }),
+      });
+    });
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/conta");
+    await dismissOnboardingIfPresent(page);
+
+    // Legal links, refund notice, and Privacy & Terms card visible
+    await expect(page.getByTestId("link-privacidade")).toHaveAttribute("href", "/privacidade");
+    await expect(page.getByTestId("link-termos")).toHaveAttribute("href", "/termos");
+    await expect(page.getByTestId("legal-refund-notice")).toBeVisible();
+    await expect(page.getByTestId("legal-refund-notice")).toContainText("oi@stude.now");
+
+    // JSON portability download produces valid JSON
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByTestId("export-json-btn").click(),
+    ]);
+    expect(download.suggestedFilename()).toBe("studenow-dados-lgpd.json");
+    const downloadPath = await download.path();
+    expect(downloadPath).toBeTruthy();
+    const fs = await import("node:fs");
+    const exported = JSON.parse(fs.readFileSync(downloadPath!, "utf8")) as {
+      app?: string;
+      exportedAt?: string;
+      localState?: Record<string, unknown>;
+    };
+    expect(exported.app).toBe("stude.now");
+    expect(exported.exportedAt).toBeTruthy();
+    expect(exported.localState).toBeTruthy();
+    await expect(page.getByTestId("export-json-status")).toBeVisible();
+
+    // Exact 5 plans order + Pix/Global checkout triggers clean status
+    const planIds = await page
+      .locator("[data-testid^='plan-card-']")
+      .evaluateAll((els) =>
+        els.map((el) => el.getAttribute("data-testid")?.replace("plan-card-", "")),
+      );
+    expect(planIds).toEqual(["boost", "mensal", "semestral", "turma", "anual"]);
+
+    await page.getByTestId("plan-pix-boost").click();
+    await expect(page.getByTestId("checkout-status")).toContainText(/Entre com Google/i);
+
+    await page.getByTestId("plan-global-mensal").click();
+    await expect(page.getByTestId("checkout-status")).toContainText(/Entre com Google/i);
+
+    // Tactile settings controls: theme, sound, daily goal, reminder button
+    const beforeTheme = await page.evaluate(() =>
+      document.documentElement.getAttribute("data-theme"),
+    );
+    await page.locator("aside").getByRole("button", { name: /Ativar modo/i }).click();
+    const afterTheme = await page.evaluate(() =>
+      document.documentElement.getAttribute("data-theme"),
+    );
+    expect(afterTheme).not.toBe(beforeTheme);
+
+    await page.getByTestId("sound-toggle-btn").click();
+    await expect(page.getByTestId("sound-toggle-btn")).toContainText(/Sons desativados/i);
+    await page.getByTestId("sound-toggle-btn").click();
+
+    await page.getByTestId("daily-goal-10").click();
+    await page.getByRole("button", { name: "Lembretes" }).click();
+
+    // Delete privacy disclosure stays hidden until trigger is clicked, then deletes local state safely
+    await expect(page.getByText("Privacidade e exclusão (LGPD)")).toBeHidden();
+    await page.getByRole("button", { name: "Exclua sua conta" }).click();
+    await expect(page.getByText("Privacidade e exclusão (LGPD)")).toBeVisible();
+    await page.getByRole("button", { name: "Confirmar exclusão" }).click();
+    await expect(page.getByText("Sua conta e seus materiais foram excluídos.")).toBeVisible();
+
+    expect(serverErrors).toEqual([]);
+  });
+
+  test("5-second UX value cues, all 4 CaptureBox tabs, CaptureBox loader during busy, quiz/share & Estudar Anki export", async ({
+    page,
+  }) => {
+    await page.route("**/api/generate", async (route) => {
+      const body = route.request().postDataJSON() as { wave?: number };
+      if (body.wave === 1) {
+        await new Promise((r) => setTimeout(r, 900));
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            mode: "live",
+            questions: [
+              {
+                title_tag: "Memória",
+                stem: "Qual processo consolida esquemas novos segundo Piaget?",
+                hint: "Pense na alteração dos esquemas.",
+                options: ["Assimilação", "Acomodação", "Reflexo", "Extinção", "Habituação"],
+                correct_index: 1,
+                explanation: "A acomodação modifica esquemas existentes diante de novos dados.",
+                source_excerpt: "acomodação modifica esquemas",
+                has_latex: false,
+              },
+            ],
+          }),
+        });
+        return;
+      }
+
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ mode: "live", questions: [] }),
+      });
+    });
+
+    await page.goto("/");
+    await dismissOnboardingIfPresent(page);
+
+    // 5-second value cues visible immediately with CaptureBox and 0 area cards
+    const cues = page.getByTestId("home-value-cues");
+    await expect(cues).toBeVisible();
+    await expect(cues.locator("li")).toHaveCount(3);
+    await expect(page.locator("[data-testid^='area-btn-']")).toHaveCount(0);
+
+    // Click through all 4 capture tabs cleanly
+    for (const tabName of ["PDF", "Foto", "Áudio", "Nota"]) {
+      const tab = page.getByRole("tab", { name: tabName });
+      await tab.click();
+      await expect(tab).toHaveAttribute("aria-selected", "true");
+    }
+
+    // Submit note -> CaptureBox loader appears while busy -> transitions to quiz
+    await page
+      .getByPlaceholder(/Cole seu resumo/i)
+      .fill("Na teoria de Piaget, a acomodação modifica esquemas diante de dados novos.");
+    await page.getByRole("button", { name: "Criar questões" }).click();
+
+    await expect(page.getByTestId("capture-loader")).toBeVisible({ timeout: 2000 });
+    await expect(page.getByTestId("question-stem")).toContainText("Piaget", { timeout: 6000 });
+
+    // Quiz hint, answer, FSRS, and ShareResultCard
+    await page.getByRole("button", { name: "Ver pista" }).click();
+    await expect(page.getByRole("button", { name: "Esconder pista" })).toBeVisible();
+    await page.getByTestId("option-1").click();
+    await page.getByTestId("confirm-answer").click();
+    await expect(page.getByTestId("answer-feedback")).toBeVisible();
+    await expect(page.getByTestId("fsrs-bom")).toBeEnabled({ timeout: 5000 });
+    await page.getByTestId("fsrs-bom").click();
+
+    await expect(page.getByTestId("batch-complete")).toBeVisible();
+    await page.getByTestId("share-copy-btn").click();
+    await expect(page.getByTestId("batch-complete")).toContainText(/Resumo copiado/i);
+
+    // Navigate to /estudar -> verify material deck + Anki CSV export download
+    await page.goto("/estudar");
+    await expect(page.locator("[data-testid^='respond-material-']").first()).toBeVisible();
+
+    const [ankiDownload] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "Exportar Anki (CSV)" }).click(),
+    ]);
+    expect(ankiDownload.suggestedFilename()).toBe("studenow-anki.csv");
+  });
+
+  test("responsive overflow (scrollWidth <= clientWidth) and >= 44px tap targets on /, /estudar, /conta, /privacidade, /termos across 320x568, 390x844, 1280x800", async ({
+    page,
+  }) => {
+    test.setTimeout(60000);
+    await page.addInitScript(() => {
+      localStorage.setItem("studenow:onboarded:v1", "1");
+    });
+
+    const viewports = [
+      { width: 320, height: 568 },
+      { width: 390, height: 844 },
+      { width: 1280, height: 800 },
+    ];
+    const routes = ["/", "/estudar", "/conta", "/privacidade", "/termos"];
+
+    for (const vp of viewports) {
+      await page.setViewportSize(vp);
+
+      for (const route of routes) {
+        await page.goto(route);
+        await page.waitForLoadState("domcontentloaded");
+        await dismissOnboardingIfPresent(page);
+
+        const audit = await page.evaluate(() => {
+          const overflow =
+            document.documentElement.scrollWidth > document.documentElement.clientWidth;
+          const interactive = Array.from(
+            document.querySelectorAll(
+              "button, header a[href], nav a[href], main a[href], footer a[href]",
+            ),
+          );
+          const undersized = interactive
+            .map((el) => {
+              const rect = el.getBoundingClientRect();
+              return {
+                tag: el.tagName,
+                text: (el.textContent || "").trim().slice(0, 32),
+                w: Math.round(rect.width),
+                h: Math.round(rect.height),
+              };
+            })
+            .filter((item) => item.w > 0 && item.h > 0 && (item.h < 44 || item.w < 44));
+          return { overflow, undersized };
+        });
+
+        expect(
+          audit.overflow,
+          `Horizontal overflow at ${vp.width}x${vp.height} on ${route}`,
+        ).toBe(false);
+        expect(
+          audit.undersized,
+          `Interactive target < 44px at ${vp.width}x${vp.height} on ${route}`,
+        ).toEqual([]);
+      }
+    }
   });
 });

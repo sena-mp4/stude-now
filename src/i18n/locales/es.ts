@@ -82,6 +82,11 @@ export const es: TranslationDict = {
     savedMaterialsCount: "{count} material(es) guardado(s) en Estudiar",
     mascotGreeting: "Convirtamos tu clase en preguntas en menos de un minuto.",
     mascotReady: "Pega un fragmento o sube tu archivo y preparo el bloque.",
+    valueCues: [
+      "5 preguntas en segundos",
+      "Nota al instante",
+      "Sin registro",
+    ],
   },
   capture: {
     materialTypeAria: "Tipo de material",
@@ -122,6 +127,9 @@ export const es: TranslationDict = {
     noteLabelPrefix: "Nota: {snippet}",
     audioMaterialLabel: "Audio de la clase",
     privacyWarning: "No subas datos personales reales de pacientes o terceros.",
+    loaderReading: "Leyendo tu material…",
+    loaderBuilding: "Creando preguntas con Brio…",
+    loaderHint: "Preparando 2 al instante + 8 en secuencia",
   },
   study: {
     title: "Estudiar",
@@ -287,7 +295,18 @@ export const es: TranslationDict = {
     confirmDelete: "Confirmar eliminación",
     deleteSuccess: "Tu cuenta y tus materiales han sido eliminados.",
     deleteServerError:
-      "Datos locales borrados. No se pudo eliminar en el servidor.",
+      "No se pudo eliminar tu cuenta en el servidor. Tus datos locales se mantuvieron.",
+    privacyTermsTitle: "Privacidad y Términos",
+    privacyTermsDesc:
+      "Almacenamiento local activo para estudiar sin conexión y cero cookies de anuncios. Exporta todos tus datos en JSON o consulta los textos completos.",
+    privacyLinkLabel: "Política de Privacidad",
+    termsLinkLabel: "Términos de Uso",
+    storageSummaryActive:
+      "Almacenamiento local activo ({materials} material(es) · recordatorios: {push})",
+    exportJson: "Exportar mis datos (JSON)",
+    exportJsonDone: "Archivo JSON exportado.",
+    plansRefundNotice:
+      "Pases prepagos por período fijo, sin renovación automática. Garantía de desistimiento de 7 días vía oi@stude.now.",
     plans: {
       boost: {
         name: "Semana de Examen",
@@ -433,5 +452,91 @@ export const es: TranslationDict = {
     reviewHtml1:
       "Tienes <strong>{countLabel}</strong> esperando repaso según tu ritmo FSRS.",
     reviewCta: "Repasar ahora",
+  },
+  legal: {
+    backHome: "Volver al inicio",
+    goAccount: "Ir a Cuenta",
+    readPrivacy: "Leer Privacidad",
+    readTerms: "Leer Términos",
+    lastUpdatedLabel: "Última actualización",
+    lastUpdatedDate: "28/12/2026",
+    footerPrivacy: "Privacidad",
+    footerTerms: "Términos",
+    privacyBadge: "LGPD · Marco Civil · Google OAuth",
+    privacyTitle: "Política de Privacidad",
+    privacySubtitle:
+      "Cómo stude.now protege tus materiales de estudio, cumple la LGPD (Ley nº 13.709/2018) y respeta la Política de Uso Limitado de Google.",
+    privacySections: [
+      {
+        title: "1. Responsable del tratamiento y contacto",
+        body: "El responsable de los datos tratados en stude.now es José Ribamar — stude.now. Puedes enviar consultas o solicitudes de acceso, rectificación, portabilidad o reembolso a oi@stude.now.",
+      },
+      {
+        title: "2. Datos recopilados y almacenamiento local",
+        body: "stude.now funciona local-first con cero cookies publicitarias o de rastreo. En tu dispositivo solo guardamos claves técnicas esenciales: sesión de Supabase Auth (sb-*-auth-token, solo al iniciar sesión), estado de estudio (caderno:v1), guía inicial (studenow:onboarded:v1), tema visual (caderno:theme) y caché offline del Service Worker (studenow-shell-v3). Al entrar con Google sincronizamos en el servidor las tablas profiles, materials, questions, classes, class_members, push_subscriptions (endpoint, p256dh, auth) y payment_events.",
+      },
+      {
+        title: "3. Bases legales y Marco Civil (Art. 7 LGPD)",
+        body: "Tratamos datos únicamente para: (a) prestar el servicio educativo y de repaso espaciado solicitado; (b) interés legítimo en la seguridad, control antiabuso mediante Cloudflare Turnstile y registros técnicos conforme al Marco Civil de Internet (Ley nº 12.965/2014); y (c) consentimiento expreso para recordatorios Web Push y sincronización con Google OAuth.",
+      },
+      {
+        title: "4. Prohibición de datos clínicos o sensibles (Art. 11 LGPD)",
+        body: "Está prohibido subir datos personales reales o clínicos de pacientes o terceros identificables en notas, PDFs, fotos o audios. Anonimiza nombres e historiales antes de subir cualquier archivo.",
+      },
+      {
+        title: "5. Google OAuth y Política de Uso Limitado",
+        body: "Al elegir Entrar con Google, solicitamos únicamente ámbitos básicos de identidad y correo mediante Supabase Auth. El uso de la información recibida de las APIs de Google cumple estrictamente la Google API Services User Data Policy (requisitos de Limited Use): solo se usa para autenticarte y sincronizar tu progreso, nunca se vende, no se usa para publicidad ni para entrenar modelos generales de IA.",
+      },
+      {
+        title: "6. Subprocesadores y transferencia internacional (Art. 33 LGPD)",
+        body: "Utilizamos infraestructura y APIs de Cloudflare (Workers y Turnstile), Supabase (Postgres y Auth), Google (OAuth y API Gemini para generar preguntas educativas), Mercado Pago, Stripe y Polar.sh (pagos) y Resend (correos transaccionales), con cifrado en tránsito y salvaguardas contractuales.",
+      },
+      {
+        title: "7. Conservación, registros anonimizados y borrado inmediato",
+        body: "Puedes eliminar tu cuenta en cualquier momento desde Cuenta -> Eliminar tu cuenta (/api/account/delete). Esto elimina tu usuario en auth.users y borra en cascada profiles, materials, questions, classes, class_members, generation_leases y push_subscriptions, además de los datos locales. Por obligación legal y fiscal, payment_events conserva el registro contable con user_id en NULL (ON DELETE SET NULL), y question_caches permanece anonimizado por hash de contenido y área sin vínculo personal.",
+      },
+      {
+        title: "8. Tus derechos y portabilidad total (Art. 18 LGPD)",
+        body: "Tienes derecho a confirmar el tratamiento, acceder, corregir, revocar el consentimiento (incluidas notificaciones del navegador), eliminar tu cuenta de inmediato y portar tus datos. En Cuenta puedes descargar tarjetas Anki en CSV y exportar todo tu estado local y resumen de perfil en JSON (studenow-dados-lgpd.json), o escribir a oi@stude.now.",
+      },
+    ],
+    termsBadge: "Protección al Consumidor · Pases Prepagos · IA Educativa",
+    termsTitle: "Términos de Uso",
+    termsSubtitle:
+      "Reglas claras sobre uso educativo, generación con inteligencia artificial, pases prepagos sin renovación automática y garantía de 7 días.",
+    termsSections: [
+      {
+        title: "1. Aceptación y objeto del servicio",
+        body: "Al usar stude.now (operado por José Ribamar — stude.now, contacto oi@stude.now), aceptas estos Términos. La aplicación convierte apuntes, PDFs, fotos y audios en cuestionarios de opción múltiple con repetición espaciada (FSRS).",
+      },
+      {
+        title: "2. Aviso sobre inteligencia artificial",
+        body: "Las preguntas, pistas y explicaciones generadas por IA (Google Gemini) son material de apoyo educativo y pueden contener imprecisiones. Verifica siempre los conceptos clave con tu bibliografía oficial y docentes.",
+      },
+      {
+        title: "3. Contenido del usuario y uso aceptable",
+        body: "Conservas la titularidad de tus materiales y declaras tener derecho a usarlos para tu estudio personal. No está permitido subir datos reales o clínicos de pacientes o terceros, contenido ilícito ni intentar eludir los controles antiabuso.",
+      },
+      {
+        title: "4. Prueba de 17 días y modo gratuito permanente",
+        body: "Los nuevos usuarios disponen de 17 días con acceso completo (hasta 50 materiales por ciclo) sin tarjeta. Tras el día 17, tus materiales, preguntas y grupos siguen guardados y continúas en modo gratuito con 1 material nuevo por semana o puedes adquirir un pase.",
+      },
+      {
+        title: "5. Pases prepagos sin renovación automática",
+        body: "Todos los pases en Cuenta (Semana de Examen 14d, Mensual 30d, Semestral 180d, Grupo 30d hasta 50 alumnos y Anual 365d) son pagos únicos prepagos mediante Mercado Pago (Pix), Stripe o Polar.sh. El pago extiende plan_ends_at por el período elegido sin cobros automáticos recurrentes.",
+      },
+      {
+        title: "6. Derecho de desistimiento en 7 días (Art. 49 CDC)",
+        body: "Conforme al Código de Defensa del Consumidor (Art. 49 CDC) y Decreto nº 7.962/2013, puedes solicitar el reembolso íntegro dentro de los 7 días naturales siguientes a la compra escribiendo a oi@stude.now.",
+      },
+      {
+        title: "7. Menores de edad (Art. 14 LGPD)",
+        body: "stude.now está dirigido a estudiantes universitarios y de exámenes. Los menores de 18 años deben contar con autorización de madre, padre o tutor; no se permite el registro de menores de 13 años.",
+      },
+      {
+        title: "8. Disponibilidad, cambios y ley aplicable",
+        body: "Procuramos alta disponibilidad en el borde de la red, sujeto a mantenimientos o fallos de proveedores externos. Estos términos se rigen por las leyes de Brasil, respetando los derechos obligatorios del consumidor. Contacto: oi@stude.now.",
+      },
+    ],
   },
 };

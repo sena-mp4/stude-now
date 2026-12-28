@@ -82,6 +82,11 @@ export const it: TranslationDict = {
     savedMaterialsCount: "{count} materiale/i salvato/i in Studia",
     mascotGreeting: "Trasformiamo i tuoi appunti in domande in meno di un minuto.",
     mascotReady: "Incolla un brano o carica un file e preparo la serie.",
+    valueCues: [
+      "5 domande in pochi secondi",
+      "Voto immediato",
+      "Senza registrazione",
+    ],
   },
   capture: {
     materialTypeAria: "Tipo di materiale",
@@ -122,6 +127,9 @@ export const it: TranslationDict = {
     noteLabelPrefix: "Nota: {snippet}",
     audioMaterialLabel: "Audio della lezione",
     privacyWarning: "Non caricare dati personali reali di pazienti o terze parti.",
+    loaderReading: "Lettura del materiale…",
+    loaderBuilding: "Creazione delle domande con Brio…",
+    loaderHint: "2 subito pronte + 8 in sequenza",
   },
   study: {
     title: "Studia",
@@ -287,7 +295,18 @@ export const it: TranslationDict = {
     confirmDelete: "Conferma eliminazione",
     deleteSuccess: "Il tuo account e i tuoi materiali sono stati eliminati.",
     deleteServerError:
-      "Dati locali cancellati. Impossibile eliminare i dati sul server.",
+      "Impossibile eliminare i dati sul server. I tuoi dati locali sono stati mantenuti.",
+    privacyTermsTitle: "Privacy e Termini",
+    privacyTermsDesc:
+      "Archiviazione locale attiva per studiare offline, zero cookie pubblicitari. Esporta tutti i dati in JSON o consulta i documenti completi.",
+    privacyLinkLabel: "Informativa sulla Privacy",
+    termsLinkLabel: "Termini di Servizio",
+    storageSummaryActive:
+      "Archiviazione locale attiva ({materials} materiale/i · promemoria: {push})",
+    exportJson: "Esporta i miei dati (JSON)",
+    exportJsonDone: "File JSON esportato.",
+    plansRefundNotice:
+      "Pass prepagati a durata fissa senza rinnovo automatico. Garanzia di recesso di 7 giorni tramite oi@stude.now.",
     plans: {
       boost: {
         name: "Settimana d'Esame",
@@ -433,5 +452,91 @@ export const it: TranslationDict = {
     reviewHtml1:
       "Hai <strong>{countLabel}</strong> pronte per il ripasso secondo il tuo ritmo FSRS.",
     reviewCta: "Ripassa ora",
+  },
+  legal: {
+    backHome: "Torna alla Home",
+    goAccount: "Vai ad Account",
+    readPrivacy: "Leggi Privacy",
+    readTerms: "Leggi Termini",
+    lastUpdatedLabel: "Ultimo aggiornamento",
+    lastUpdatedDate: "28/12/2026",
+    footerPrivacy: "Privacy",
+    footerTerms: "Termini",
+    privacyBadge: "LGPD · Marco Civil · Google OAuth",
+    privacyTitle: "Informativa sulla Privacy",
+    privacySubtitle:
+      "Come stude.now protegge i tuoi materiali di studio, rispetta la legge LGPD (n. 13.709/2018) e segue la Google API Services User Data Policy.",
+    privacySections: [
+      {
+        title: "1. Titolare del trattamento e contatto",
+        body: "Il titolare del trattamento dei dati su stude.now è José Ribamar — stude.now. Richieste di accesso, rettifica, portabilità o rimborso possono essere inviate a oi@stude.now.",
+      },
+      {
+        title: "2. Dati raccolti e archiviazione nel browser",
+        body: "stude.now opera local-first con zero cookie pubblicitari o di tracciamento. Sul dispositivo salviamo solo chiavi tecniche essenziali: sessione Supabase Auth (sb-*-auth-token, solo da loggati), stato di studio (caderno:v1), guida iniziale (studenow:onboarded:v1), tema (caderno:theme) e cache offline Service Worker (studenow-shell-v3). Con Google sincronizziamo profiles, materials, questions, classes, class_members, push_subscriptions (endpoint, p256dh, auth) e payment_events.",
+      },
+      {
+        title: "3. Basi giuridiche e Marco Civil (Art. 7 LGPD)",
+        body: "Trattiamo i dati esclusivamente per: (a) erogare il servizio educativo e di ripetizione spaziata richiesto; (b) legittimo interesse alla sicurezza, protezione anti-abuso via Cloudflare Turnstile e integrità dei log secondo la Legge 12.965/2014 (Marco Civil); e (c) consenso esplicito per promemoria Web Push e Google OAuth.",
+      },
+      {
+        title: "4. Divieto di dati clinici o sensibili (Art. 11 LGPD)",
+        body: "È vietato caricare dati personali reali o clinici di pazienti o terze parti identificabili in appunti, PDF, foto o audio. Anonimizza nomi e referti prima del caricamento.",
+      },
+      {
+        title: "5. Google OAuth e Policy Limited Use",
+        body: "Scegliendo Accedi con Google richiediamo solo i permessi base di identità ed e-mail tramite Supabase Auth. L'uso dei dati ricevuti dalle API Google rispetta integralmente la Google API Services User Data Policy (Limited Use): i dati servono solo per autenticarti e sincronizzare i progressi, non vengono venduti né usati per pubblicità o addestramento di modelli IA generici.",
+      },
+      {
+        title: "6. Sub-responsabili e trasferimenti internazionali (Art. 33 LGPD)",
+        body: "Ci avvaliamo di Cloudflare (Workers e Turnstile), Supabase (Postgres e Auth), Google (OAuth e API Gemini per generare quiz), Mercado Pago, Stripe e Polar.sh (pagamenti) e Resend (e-mail transazionali), con cifratura in transito e garanzie contrattuali.",
+      },
+      {
+        title: "7. Conservazione, record anonimizzati ed eliminazione immediata",
+        body: "Puoi eliminare l'account in qualsiasi momento da Account -> Elimina il tuo account (/api/account/delete). L'operazione rimuove auth.users ed elimina a cascata profiles, materials, questions, classes, class_members, generation_leases, push_subscriptions e dati locali. Per obblighi fiscali, payment_events imposta user_id a NULL (ON DELETE SET NULL), mentre question_caches resta anonimizzato tramite hash e area.",
+      },
+      {
+        title: "8. Diritti dell'interessato e portabilità (Art. 18 LGPD)",
+        body: "Hai diritto a conferma, accesso, rettifica, revoca del consenso (incluse notifiche browser), eliminazione immediata e portabilità. In Account puoi scaricare schede Anki CSV ed esportare tutto in JSON (studenow-dados-lgpd.json), oppure scrivere a oi@stude.now.",
+      },
+    ],
+    termsBadge: "Tutela Consumatori · Pass Prepagati · IA Educativa",
+    termsTitle: "Termini di Servizio",
+    termsSubtitle:
+      "Regole chiare su uso didattico, intelligenza artificiale, pass prepagati senza rinnovo automatico e garanzia di rimborso entro 7 giorni.",
+    termsSections: [
+      {
+        title: "1. Accettazione e oggetto del servizio",
+        body: "Usando stude.now (gestito da José Ribamar — stude.now, oi@stude.now), accetti questi Termini. L'app trasforma appunti, PDF, foto e audio in quiz a risposta multipla con ripetizione spaziata FSRS.",
+      },
+      {
+        title: "2. Avviso sull'intelligenza artificiale",
+        body: "Domande, indizi e spiegazioni generati da IA (Google Gemini) sono ausili allo studio e possono contenere imprecisioni. Verifica sempre gli argomenti critici sui testi ufficiali.",
+      },
+      {
+        title: "3. Contenuti dell'utente e condotta",
+        body: "Resti titolare dei tuoi materiali e dichiari di poterli usare per studio personale. È vietato caricare dati reali di pazienti o terzi, contenuti illeciti o aggirare i limiti tecnici.",
+      },
+      {
+        title: "4. Prova di 17 giorni e modalità gratuita permanente",
+        body: "I nuovi utenti ricevono 17 giorni completi (fino a 50 materiali per ciclo) senza carta di credito. Dopo il 17° giorno, materiali e corsi restano salvati con 1 nuovo materiale a settimana gratuito o la scelta di un pass.",
+      },
+      {
+        title: "5. Pass prepagati senza rinnovo automatico",
+        body: "Tutti i pass in Account (Settimana d'Esame 14g, Mensile 30g, Semestrale 180g, Corso 30g fino a 50 studenti e Annuale 365g) sono pagamenti singoli prepagati tramite Mercado Pago (Pix), Stripe o Polar.sh. Il pagamento estende plan_ends_at senza addebiti ricorrenti automatici.",
+      },
+      {
+        title: "6. Diritto di recesso entro 7 giorni (Art. 49 CDC)",
+        body: "Ai sensi del Codice del Consumo brasiliano (Art. 49 CDC) e Decreto 7.962/2013, puoi richiedere il rimborso completo entro 7 giorni di calendario dall'acquisto scrivendo a oi@stude.now.",
+      },
+      {
+        title: "7. Minori (Art. 14 LGPD)",
+        body: "stude.now è destinato a studenti universitari e di esami. I minori di 18 anni devono usarlo con consenso dei genitori o tutori; non è consentita la registrazione ai minori di 13 anni.",
+      },
+      {
+        title: "8. Disponibilità e legge applicabile",
+        body: "Puntiamo all'alta disponibilità edge, salvi interventi di manutenzione o fornitori terzi. I termini seguono la legge brasiliana nel rispetto delle tutele inderogabili del consumatore. Contatto: oi@stude.now.",
+      },
+    ],
   },
 };
