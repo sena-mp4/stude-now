@@ -1,11 +1,12 @@
 @import "tailwindcss";
+@import "@fontsource-variable/nunito";
 @import "@fontsource-variable/newsreader";
 @import "@fontsource-variable/dm-sans";
 @import "@fontsource-variable/jetbrains-mono";
 @import "katex/dist/katex.min.css";
 
 @theme inline {
-  --font-sans: "DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Nunito Variable", "Nunito", "DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Newsreader Variable", "Newsreader", Georgia, Cambria, serif;
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
 }
@@ -21,10 +22,14 @@
   --ink-soft: #4B463F;
   --ink-muted: #787166;
 
+  /* WCAG >= 4.5:1 guaranteed for white text buttons */
   --emerald: #158A43;
   --emerald-dark: #0F6631;
   --emerald-ink: #116E35;
   --emerald-soft: #E9F9EE;
+  /* Progress bar fills & decorative rings only (never white-text CTA fill) */
+  --emerald-bright: #58CC02;
+  --emerald-glow: #89E219;
 
   --amber: #E59008;
   --amber-dark: #B46200;
@@ -40,6 +45,7 @@
   --cobalt-dark: #184478;
   --cobalt-ink: #1A477A;
   --cobalt-soft: #EBF4FF;
+  --cobalt-accent: #1CB0F6;
 
   --plum: #6D28D9;
   --plum-dark: #5218B0;
@@ -53,6 +59,9 @@
   --terracotta-soft: var(--coral-soft);
   --slate: var(--cobalt);
   --slate-soft: var(--cobalt-soft);
+
+  --ease-snappy: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   --dot-color: rgba(31, 29, 26, 0.055);
   --shadow-paper: 0 2px 0 rgba(31, 29, 26, 0.06);
@@ -75,6 +84,8 @@
     --emerald-dark: #0D5B2A;
     --emerald-ink: #6EE7B7;
     --emerald-soft: #132C22;
+    --emerald-bright: #58CC02;
+    --emerald-glow: #89E219;
 
     --amber: #D97706;
     --amber-dark: #9A4E00;
@@ -90,6 +101,7 @@
     --cobalt-dark: #1D4ED8;
     --cobalt-ink: #93C5FD;
     --cobalt-soft: #152438;
+    --cobalt-accent: #38BDF8;
 
     --plum: #7C3AED;
     --plum-dark: #5B21B6;
@@ -117,6 +129,8 @@
   --emerald-dark: #0D5B2A;
   --emerald-ink: #6EE7B7;
   --emerald-soft: #132C22;
+  --emerald-bright: #58CC02;
+  --emerald-glow: #89E219;
 
   --amber: #D97706;
   --amber-dark: #9A4E00;
@@ -132,6 +146,7 @@
   --cobalt-dark: #1D4ED8;
   --cobalt-ink: #93C5FD;
   --cobalt-soft: #152438;
+  --cobalt-accent: #38BDF8;
 
   --plum: #7C3AED;
   --plum-dark: #5B21B6;
@@ -150,6 +165,7 @@ body {
   background-size: 22px 22px;
   color: var(--ink);
   font-family: var(--font-sans);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -168,19 +184,132 @@ a {
 }
 
 :focus-visible {
-  outline: 2.5px solid var(--emerald);
+  outline: 2.5px solid var(--cobalt-accent);
   outline-offset: 2px;
 }
 
 .tactile-btn {
+  min-height: 44px;
   border-width: 2px;
   border-bottom-width: 4px;
-  transition: transform 90ms ease, border-bottom-width 90ms ease, background-color 150ms ease, border-color 150ms ease;
+  transition:
+    transform 90ms ease,
+    border-bottom-width 90ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
 }
 
 .tactile-btn:active:not(:disabled) {
   transform: translateY(2px);
   border-bottom-width: 2px;
+}
+
+@keyframes drawer-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes xp-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.84);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes card-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-4px);
+  }
+  45% {
+    transform: translateX(4px);
+  }
+  70% {
+    transform: translateX(-3px);
+  }
+  85% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes mascot-celebrate {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-7px) rotate(-4deg);
+  }
+  60% {
+    transform: translateY(-3px) rotate(4deg);
+  }
+}
+
+@keyframes confetti-burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx, 0px), var(--ty, -64px)) scale(1) rotate(var(--rot, 160deg));
+  }
+}
+
+@keyframes heart-pulse {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-drawer-up {
+  animation: drawer-slide-up 240ms var(--ease-snappy) both;
+}
+
+.animate-xp-pop {
+  animation: xp-pop 340ms var(--ease-spring) both;
+}
+
+.animate-card-shake {
+  animation: card-shake 260ms ease-in-out both;
+}
+
+.animate-mascot-celebrate {
+  animation: mascot-celebrate 680ms var(--ease-spring) 1 both;
+}
+
+.animate-confetti-piece {
+  animation: confetti-burst 900ms var(--ease-snappy) forwards;
+}
+
+.animate-heart-pulse {
+  animation: heart-pulse 240ms var(--ease-spring) 1 both;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useI18n } from "@/i18n/context";
+import { loadLocalState } from "@/services/local-store";
+import { playSfx } from "@/services/sfx";
 import { SketchMoonIcon, SketchSunIcon } from "./SketchIcons";
 
 const THEME_STORAGE_KEY = "caderno:theme";
@@ -10,6 +13,7 @@ interface ThemeToggleProps {
 }
 
 export function ThemeToggle({ showLabel = false }: ThemeToggleProps) {
+  const { t } = useI18n();
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
@@ -34,6 +38,7 @@ export function ThemeToggle({ showLabel = false }: ThemeToggleProps) {
     const next = theme === "light" ? "dark" : "light";
     setTheme(next);
     document.documentElement.setAttribute("data-theme", next);
+    playSfx("tap", loadLocalState().soundEnabled);
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
@@ -45,9 +50,9 @@ export function ThemeToggle({ showLabel = false }: ThemeToggleProps) {
     <button
       type="button"
       onClick={toggle}
-      aria-label={theme === "light" ? "Ativar modo escuro" : "Ativar modo claro"}
+      aria-label={theme === "light" ? t.theme.activateDark : t.theme.activateLight}
       className={`tactile-btn flex min-h-[44px] items-center justify-center rounded-xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--ink-soft)] ${
-        showLabel ? "w-full gap-2.5 px-3 text-xs font-semibold" : "min-w-[44px] px-2"
+        showLabel ? "w-full gap-2.5 px-3 text-xs font-bold" : "min-w-[44px] px-2"
       }`}
     >
       {theme === "light" ? (
@@ -55,7 +60,11 @@ export function ThemeToggle({ showLabel = false }: ThemeToggleProps) {
       ) : (
         <SketchSunIcon className="h-5 w-5 shrink-0" />
       )}
-      {showLabel && <span>{theme === "light" ? "Modo escuro" : "Modo claro"}</span>}
+      {showLabel && (
+        <span className="truncate">
+          {theme === "light" ? t.theme.darkMode : t.theme.lightMode}
+        </span>
+      )}
     </button>
   );
 }

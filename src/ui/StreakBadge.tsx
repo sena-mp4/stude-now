@@ -1,6 +1,7 @@
 "use client";
 
 import { Snowflake } from "lucide-react";
+import { useI18n } from "@/i18n/context";
 import { SketchFlameIcon } from "./SketchIcons";
 
 interface StreakBadgeProps {
@@ -10,20 +11,21 @@ interface StreakBadgeProps {
 }
 
 export function StreakBadge({ count, freezeAvailable, compact = false }: StreakBadgeProps) {
-  const dayWord = count === 1 ? "dia" : "dias";
+  const { t, tr } = useI18n();
+  const dayWord = count === 1 ? t.common.streakDaySingular : t.common.streakDayPlural;
   const active = count > 0;
 
   if (compact) {
     return (
       <span
-        className={`inline-flex items-center gap-1.5 rounded-full border-2 px-3 py-1 text-xs font-bold transition-colors ${
+        className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border-2 px-2.5 py-0.5 text-xs font-extrabold transition-colors ${
           active
             ? "border-[var(--amber)] bg-[var(--amber-soft)] text-[var(--amber-ink)]"
             : "border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)]"
         }`}
       >
-        <SketchFlameIcon active={active} className="h-4 w-4" />
-        <span>
+        <SketchFlameIcon active={active} className="h-4 w-4 shrink-0" />
+        <span className="whitespace-nowrap">
           {count} {dayWord}
         </span>
       </span>
@@ -38,17 +40,13 @@ export function StreakBadge({ count, freezeAvailable, compact = false }: StreakB
           : "border-[var(--line)] bg-[var(--surface)]"
       }`}
     >
-      <div className="flex items-center gap-2.5 text-base font-bold text-[var(--ink)]">
-        <SketchFlameIcon active={active} className="h-6 w-6" />
-        <span>
-          {count} {dayWord} seguidos
-        </span>
+      <div className="flex items-center gap-2.5 text-base font-extrabold text-[var(--ink)]">
+        <SketchFlameIcon active={active} className="h-6 w-6 shrink-0" />
+        <span>{tr(t.streak.daysInARow, { count, dayWord })}</span>
       </div>
-      <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[var(--ink-soft)]">
-        <Snowflake className="h-3.5 w-3.5 text-[var(--cobalt)]" aria-hidden="true" />
-        {freezeAvailable
-          ? "1 escudo de sequência pronto"
-          : "Escudo usado neste mês"}
+      <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-soft)]">
+        <Snowflake className="h-3.5 w-3.5 shrink-0 text-[var(--cobalt)]" aria-hidden="true" />
+        <span>{freezeAvailable ? t.streak.freezeReady : t.streak.freezeUsed}</span>
       </p>
     </div>
   );

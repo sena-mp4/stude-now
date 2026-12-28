@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight, BookOpen, Zap } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { TRIAL_DAYS } from "@/config/plans";
+import { recordMaterialAddedGamification } from "@/domain/gamification";
 import type { StoredQuestion } from "@/domain/question";
 import { getEntitlements } from "@/domain/trial";
+import { useI18n } from "@/i18n/context";
 import {
   loadLocalState,
   mergeRemoteStudyData,
@@ -17,6 +19,7 @@ import {
 } from "@/services/local-store";
 import { fetchRemoteStudyData, syncMaterialAndQuestions } from "@/services/sync";
 import { CaptureBox } from "./CaptureBox";
+import { MascotCompanion } from "./MascotCompanion";
 import { QuizSession } from "./QuizSession";
 
 const MS_PER_DAY = 86_400_000;
@@ -41,6 +44,7 @@ function appendUniqueQuestions(
 }
 
 export function HomeClient() {
+  const { t, tr } = useI18n();
   const [state, setState] = useState<LocalAppState | null>(null);
   const [activeMaterialId, setActiveMaterialId] = useState<string | null>(null);
   const [activeQuestionIds, setActiveQuestionIds] = useState<string[]>([]);
@@ -91,16 +95,30 @@ export function HomeClient() {
 
   function handleMaterialReady(material: LocalMaterial, questions: StoredQuestion[]) {
     setPendingNotice(null);
-    updateState((prev) => ({
-      ...prev,
-      materials: upsertLocalMaterial(prev.materials, material),
-      questions: appendUniqueQuestions(prev.questions, questions, true),
-      pendingMaterials: prev.pendingMaterials.filter(
-        (p) =>
-          p.id !== material.id &&
-          !(material.contentHash && p.contentHash === material.contentHash && p.kind === material.kind),
-      ),
-    }));
+    updateState((prev) => {
+      const gamification = recordMaterialAddedGamification({
+        xp: prev.xp,
+        quests: prev.quests,
+        questsDate: prev.questsDate,
+      });
+      return {
+        ...prev,
+        materials: upsertLocalMaterial(prev.materials, material),
+        questions: appendUniqueQuestions(prev.questions, questions, true),
+        pendingMaterials: prev.pendingMaterials.filter(
+          (p) =>
+            p.id !== material.id &&
+            !(
+              material.contentHash &&
+              p.contentHash === material.contentHash &&
+              p.kind === material.kind
+            ),
+        ),
+        xp: gamification.xp,
+        quests: gamification.quests,
+        questsDate: gamification.questsDate,
+      };
+    });
     setActiveMaterialId(material.id);
     setActiveQuestionIds(questions.map((q) => q.id));
     void syncMaterialAndQuestions(material, questions);
@@ -123,11 +141,21 @@ export function HomeClient() {
   }
 
   function handlePendingSaved(material: LocalMaterial, pendingLegacy: PendingMaterial) {
-    updateState((prev) => ({
-      ...prev,
-      materials: upsertLocalMaterial(prev.materials, material),
-      pendingMaterials: [pendingLegacy, ...prev.pendingMaterials],
-    }));
+    updateState((prev) => {
+      const gamification = recordMaterialAddedGamification({
+        xp: prev.xp,
+        quests: prev.quests,
+        questsDate: prev.questsDate,
+      });
+      return {
+        ...prev,
+        materials: upsertLocalMaterial(prev.materials, material),
+        pendingMaterials: [pendingLegacy, ...prev.pendingMaterials],
+        xp: gamification.xp,
+        quests: gamification.quests,
+        questsDate: gamification.questsDate,
+      };
+    });
     setPendingNotice(material);
     void syncMaterialAndQuestions(material, []);
   }
@@ -143,6 +171,9 @@ export function HomeClient() {
   }, [activeMaterialId, activeQuestionIds, state]);
 
   const savedMaterialsCount = state?.materials.length ?? 0;
+  const doneToday = state?.answeredToday.count ?? 0;
+  const dailyGoal = state?.dailyGoal ?? 5;
+  const dailyRatio = Math.min(1, Math.max(0, doneToday / Math.max(1, dailyGoal)));
 
   if (state && activeMaterialId && activeQueue.length > 0) {
     return (
@@ -154,15 +185,15 @@ export function HomeClient() {
               setActiveMaterialId(null);
               setActiveQuestionIds([]);
             }}
-            className="tactile-btn inline-flex min-h-[44px] items-center rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-4 text-xs font-bold text-[var(--ink)]"
+            className="tactile-btn inline-flex min-h-[44px] items-center rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-4 text-xs font-extrabold text-[var(--ink)]"
           >
-            Enviar outro material
+            {t.home.sendAnotherMaterial}
           </button>
           <Link
             href="/estudar"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl px-3 text-xs font-bold text-[var(--emerald-ink)] hover:underline"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl px-3 text-xs font-extrabold text-[var(--emerald-ink)] hover:underline"
           >
-            <span>Ver tudo em Estudar</span>
+            <span>{t.home.seeAllInStudy}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
@@ -177,13 +208,13 @@ export function HomeClient() {
             setActiveMaterialId(null);
             setActiveQuestionIds([]);
           }}
-          exitLabel="Enviar outro material"
+          exitLabel={t.home.sendAnotherMaterial}
           extraCompleteAction={
             <Link
               href="/estudar"
-              className="tactile-btn flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-4 py-2 text-sm font-bold text-[var(--ink)]"
+              className="tactile-btn flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-4 py-2 text-sm font-extrabold text-[var(--ink)]"
             >
-              <span>Abrir Estudar</span>
+              <span>{t.home.openStudy}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           }
@@ -195,13 +226,17 @@ export function HomeClient() {
   return (
     <div className="mx-auto w-full max-w-2xl space-y-5">
       <header className="space-y-1.5">
-        <h1 className="font-serif text-2xl font-semibold text-[var(--ink)] sm:text-3xl">
-          Envie seu material
+        <h1 className="text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
+          {t.home.title}
         </h1>
-        <p className="text-sm text-[var(--ink-soft)]">
-          Cole uma anotação, suba um PDF, tire foto do caderno ou grave um áudio para gerar questões na hora.
-        </p>
+        <p className="text-sm font-medium text-[var(--ink-soft)]">{t.home.subtitle}</p>
       </header>
+
+      <MascotCompanion
+        mood={savedMaterialsCount > 0 ? "cheering" : "idle"}
+        speech={savedMaterialsCount > 0 ? t.home.mascotReady : t.home.mascotGreeting}
+        size="sm"
+      />
 
       <CaptureBox
         audioLocked={entitlements ? !entitlements.audio : false}
@@ -212,49 +247,71 @@ export function HomeClient() {
 
       {pendingNotice && (
         <section
-          className="space-y-3 rounded-3xl border-2 border-[var(--amber)] bg-[var(--amber-soft)]/70 p-4 sm:p-5"
+          className="animate-drawer-up space-y-3 rounded-3xl border-2 border-[var(--amber)] bg-[var(--amber-soft)]/70 p-4 sm:p-5"
           data-testid="home-pending-card"
         >
-          <p className="text-sm font-bold text-[var(--ink)]">
-            Material salvo: {pendingNotice.label}
+          <p className="text-sm font-extrabold text-[var(--ink)]">
+            {tr(t.home.materialSavedTitle, { label: pendingNotice.label })}
           </p>
-          <p className="text-xs text-[var(--ink-soft)]">
-            Você pode revisar seus materiais salvos ou testar questões de exemplo agora em Estudar.
+          <p className="text-xs font-medium text-[var(--ink-soft)]">
+            {t.home.materialSavedDesc}
           </p>
           <div className="flex flex-wrap gap-2">
             <Link
               href="/estudar"
               data-testid="home-go-estudar"
-              className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 text-xs font-bold text-white"
+              className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 text-xs font-extrabold text-white"
             >
-              <span>Ir para Estudar</span>
+              <span>{t.home.goToStudy}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               href="/estudar?praticar=1"
-              className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-4 text-xs font-bold text-[var(--ink)]"
+              className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-4 text-xs font-extrabold text-[var(--ink)]"
             >
-              <span>Praticar questões de exemplo</span>
+              <span>{t.home.practiceExamples}</span>
             </Link>
           </div>
         </section>
       )}
 
-      {savedMaterialsCount > 0 && !pendingNotice && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border-2 border-[var(--line)] bg-[var(--surface)] px-4 py-3">
-          <span className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-soft)]">
-            <BookOpen className="h-4 w-4 text-[var(--emerald-ink)]" aria-hidden="true" />
-            {savedMaterialsCount} material(is) salvo(s) em Estudar
+      {/* Compact Daily Goal & Saved Materials strip */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[var(--line)] bg-[var(--surface)] px-4 py-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--amber-soft)] text-[var(--amber-ink)]">
+            <Zap className="h-4 w-4" aria-hidden="true" />
           </span>
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex items-center justify-between gap-2 text-xs font-extrabold text-[var(--ink)]">
+              <span className="truncate">{t.account.dailyGoalLabel}</span>
+              <span className="font-mono text-[11px] text-[var(--emerald-ink)]">
+                {doneToday}/{dailyGoal}
+              </span>
+            </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--line)]">
+              <div
+                className="h-full rounded-full transition-[width] duration-300"
+                style={{
+                  width: `${Math.max(doneToday > 0 ? 10 : 0, Math.round(dailyRatio * 100))}%`,
+                  backgroundColor: "var(--emerald-bright)",
+                }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {savedMaterialsCount > 0 && !pendingNotice && (
           <Link
             href="/estudar"
-            className="inline-flex min-h-[44px] items-center gap-1 text-xs font-bold text-[var(--emerald-ink)] hover:underline"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-xs font-extrabold text-[var(--emerald-ink)] hover:underline"
           >
-            <span>Abrir</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="whitespace-nowrap">
+              {tr(t.home.savedMaterialsCount, { count: savedMaterialsCount })}
+            </span>
           </Link>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

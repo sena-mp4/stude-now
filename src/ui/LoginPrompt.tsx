@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useI18n } from "@/i18n/context";
 import { getSupabaseBrowser } from "@/services/supabase-browser";
 
 interface LoginPromptProps {
@@ -8,6 +9,7 @@ interface LoginPromptProps {
 }
 
 export function LoginPrompt({ onDismiss }: LoginPromptProps) {
+  const { t } = useI18n();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const hasSupabase = Boolean(
@@ -27,10 +29,10 @@ export function LoginPrompt({ onDismiss }: LoginPromptProps) {
         options: { redirectTo },
       });
       if (oauthError) {
-        setError("Não foi possível iniciar o login com Google.");
+        setError(t.common.googleLoginError);
       }
     } catch {
-      setError("Erro ao conectar ao serviço de login.");
+      setError(t.common.googleConnectError);
     } finally {
       setLoading(false);
     }
@@ -38,12 +40,10 @@ export function LoginPrompt({ onDismiss }: LoginPromptProps) {
 
   return (
     <div
-      className="rounded-2xl border border-[var(--sage)] bg-[var(--sage-soft)] p-4"
+      className="animate-drawer-up rounded-2xl border-2 border-[var(--emerald)] bg-[var(--emerald-soft)] p-4"
       data-testid="login-prompt"
     >
-      <p className="text-sm font-medium text-[var(--ink)]">
-        Primeiro acerto salvo! Quer guardar sua sequência entre dispositivos?
-      </p>
+      <p className="text-sm font-bold text-[var(--ink)]">{t.quiz.loginPromptTitle}</p>
 
       {hasSupabase ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -51,34 +51,34 @@ export function LoginPrompt({ onDismiss }: LoginPromptProps) {
             type="button"
             disabled={loading}
             onClick={handleGoogleLogin}
-            className="min-h-[44px] rounded-xl bg-[var(--ink)] px-4 py-2 text-sm font-medium text-[var(--paper)] transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="tactile-btn min-h-[44px] rounded-xl border-[var(--ink)] bg-[var(--ink)] px-4 py-2 text-sm font-bold text-[var(--paper)] transition-opacity hover:opacity-90 disabled:opacity-50"
           >
-            {loading ? "Conectando…" : "Entrar com Google"}
+            {loading ? t.common.googleConnecting : t.common.googleLogin}
           </button>
           <button
             type="button"
             onClick={onDismiss}
-            className="min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-sm text-[var(--ink-muted)] hover:text-[var(--ink)]"
+            className="tactile-btn min-h-[44px] rounded-xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-4 py-2 text-sm font-bold text-[var(--ink-muted)] hover:text-[var(--ink)]"
           >
-            Continuar agora
+            {t.quiz.continueNow}
           </button>
         </div>
       ) : (
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-[var(--ink-muted)]">
-            Login indisponível no modo demonstração · continuar local
+          <p className="text-xs font-medium text-[var(--ink-muted)]">
+            {t.quiz.loginDemoUnavailable}
           </p>
           <button
             type="button"
             onClick={onDismiss}
-            className="min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--ink)]"
+            className="tactile-btn min-h-[44px] rounded-xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-4 py-2 text-xs font-bold text-[var(--ink)]"
           >
-            Continuar local
+            {t.quiz.continueLocal}
           </button>
         </div>
       )}
 
-      {error && <p className="mt-2 text-xs text-[var(--terracotta)]">{error}</p>}
+      {error && <p className="mt-2 text-xs font-semibold text-[var(--coral-ink)]">{error}</p>}
     </div>
   );
 }

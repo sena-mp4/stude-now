@@ -4,11 +4,13 @@ import { Camera, FileText, Mic, Square, Type } from "lucide-react";
 import { useRef, useState } from "react";
 import type { AreaId } from "@/config/areas";
 import type { StoredQuestion } from "@/domain/question";
-import { sha256Hex } from "@/services/hash";
-import { extractPdfText, MIN_PDF_TEXT_CHARS } from "@/services/pdf";
-import { compressImageToWebP } from "@/services/image";
+import { useI18n } from "@/i18n/context";
 import { startAudioRecorder } from "@/services/audio";
-import type { LocalMaterial, PendingMaterial } from "@/services/local-store";
+import { sha256Hex } from "@/services/hash";
+import { compressImageToWebP } from "@/services/image";
+import { loadLocalState, type LocalMaterial, type PendingMaterial } from "@/services/local-store";
+import { extractPdfText, MIN_PDF_TEXT_CHARS } from "@/services/pdf";
+import { playSfx } from "@/services/sfx";
 
 type CaptureMode = "nota" | "pdf" | "foto" | "audio";
 
@@ -29,6 +31,7 @@ export function CaptureBox({
   onWave2Appended,
   onPendingSaved,
 }: CaptureBoxProps) {
+  const { locale, t, tr } = useI18n();
   const [mode, setMode] = useState<CaptureMode>("nota");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -47,7 +50,7 @@ export function CaptureBox({
     inline?: { mime: string; base64: string };
   }) {
     setBusy(true);
-    setStatus("Preparando suas questões…");
+    setStatus(t.capture.preparingStatus);
 
     const materialId = crypto.randomUUID();
     const generationId = crypto.randomUUID();
@@ -57,6 +60,7 @@ export function CaptureBox({
       generationId,
       contentHash: payload.contentHash,
       area,
+      locale,
       classId,
       text: payload.text,
       inline: payload.inline,
@@ -78,10 +82,10 @@ export function CaptureBox({
       if (data1.mode === "demo" || res1.status === 402 || !res1.ok) {
         const reason =
           data1.mode === "demo"
-            ? "Modo demonstração local"
+            ? t.capture.demoModeReason
             : res1.status === 402
-              ? "Limite do período atingido"
-              : data1.error || "Falha temporária na geração";
+              ? t.capture.limitReachedReason
+              : data1.error || t.capture.tempFailReason;
         const pendingMaterial: LocalMaterial = {
           id: materialId,
           classId,
@@ -106,7 +110,7 @@ export function CaptureBox({
           createdAt,
         };
         onPendingSaved(pendingMaterial, pendingLegacy);
-        setStatus(`Material salvo localmente (${reason}).`);
+        setStatus(tr(t.capture.savedLocallyStatus, { reason }));
         return;
       }
 
@@ -121,7 +125,7 @@ export function CaptureBox({
       }));
 
       if (firstBatch.length === 0) {
-        setStatus("Nenhuma questão gerada para este trecho.");
+        setStatus(t.capture.noQuestionsGenerated);
         return;
       }
 
@@ -138,7 +142,7 @@ export function CaptureBox({
       };
 
       onMaterialReady(wave1Material, firstBatch);
-      setStatus(`${firstBatch.length} questões prontas! Gerando o restante…`);
+      setStatus(tr(t.capture.wave1ReadyStatus, { count: firstBatch.length }));
 
       const res2 = await fetch("/api/generate", {
         method: "POST",
@@ -164,9 +168,15 @@ export function CaptureBox({
           status: "ready",
         };
         onWave2Appended?.(readyMaterial, secondBatch);
-        setStatus(`${firstBatch.length + secondBatch.length} questões adicionadas.`);
+        setStatus(
+          tr(t.capture.wave2AddedStatus, {
+            count: firstBatch.length + secondBatch.length,
+          }),
+        );
       } else {
-        setStatus(`${firstBatch.length} questões prontas (onda 2 indisponível).`);
+        setStatus(
+          tr(t.capture.wave2UnavailableStatus, { count: firstBatch.length }),
+        );
       }
     } catch {
       const pendingMaterial: LocalMaterial = {
@@ -178,7 +188,7 @@ export function CaptureBox({
         excerpt,
         questionIds: [],
         status: "pending",
-        pendingReason: "Sem conexão no momento",
+        pendingReason: t.capture.offlineReason,
         createdAt,
       };
       const pendingLegacy: PendingMaterial = {
@@ -189,11 +199,11 @@ export function CaptureBox({
         label: payload.label,
         contentHash: payload.contentHash,
         text: payload.text?.slice(0, 4000),
-        reason: "Sem conexão no momento",
+        reason: t.capture.offlineReason,
         createdAt,
       };
       onPendingSaved(pendingMaterial, pendingLegacy);
-      setStatus("Sem internet: salvo neste aparelho.");
+      setStatus(t.capture.offlineSavedStatus);
     } finally {
       setBusy(false);
     }
@@ -202,10 +212,11 @@ export function CaptureBox({
   async function handleNoteSubmit() {
     const trimmed = note.trim();
     if (!trimmed) return;
+    playSfx("tap", loadLocalState().soundEnabled);
     const hash = await sha256Hex(trimmed);
     await dispatchWaves({
       contentHash: hash,
-      label: `Nota: ${trimmed.slice(0, 28)}`,
+      label: tr(t.capture.noteLabelPrefix, { snippet: trimmed.slice(0, 28) }),
       kind: "nota",
       text: trimmed,
     });
@@ -215,11 +226,11 @@ export function CaptureBox({
   async function handlePdfFile(file: File | undefined) {
     if (!file) return;
     setBusy(true);
-    setStatus("Lendo PDF…");
+    setStatus(t.capture.readingPdfStatus);
     try {
       const text = await extractPdfText(file);
       if (!text || text.length < MIN_PDF_TEXT_CHARS) {
-        setStatus("PDF escaneado ou sem texto. Envie uma foto da página.");
+        setStatus(t.capture.scannedPdfError);
         setBusy(false);
         return;
       }
@@ -231,7 +242,7 @@ export function CaptureBox({
         text,
       });
     } catch {
-      setStatus("Não foi possível ler este PDF.");
+      setStatus(t.capture.pdfReadError);
       setBusy(false);
     }
   }
@@ -239,7 +250,7 @@ export function CaptureBox({
   async function handleImageFile(file: File | undefined) {
     if (!file) return;
     setBusy(true);
-    setStatus("Preparando foto…");
+    setStatus(t.capture.preparingPhotoStatus);
     try {
       const compressed = await compressImageToWebP(file, 1280, 0.8);
       const buf = await compressed.blob.arrayBuffer();
@@ -251,13 +262,14 @@ export function CaptureBox({
         inline: { mime: compressed.mime, base64: compressed.base64 },
       });
     } catch {
-      setStatus("Não foi possível preparar a foto.");
+      setStatus(t.capture.photoReadError);
       setBusy(false);
     }
   }
 
   async function handleAudioToggle() {
     if (audioLocked) return;
+    playSfx("tap", loadLocalState().soundEnabled);
     if (recording && recorderRef.current) {
       setRecording(false);
       const result = await recorderRef.current.stop();
@@ -266,7 +278,7 @@ export function CaptureBox({
       const hash = await sha256Hex(buf);
       await dispatchWaves({
         contentHash: hash,
-        label: "Áudio da aula",
+        label: t.capture.audioMaterialLabel,
         kind: "audio",
         inline: { mime: result.mime, base64: result.base64 },
       });
@@ -281,32 +293,32 @@ export function CaptureBox({
         const hash = await sha256Hex(buf);
         await dispatchWaves({
           contentHash: hash,
-          label: "Áudio da aula",
+          label: t.capture.audioMaterialLabel,
           kind: "audio",
           inline: { mime: result.mime, base64: result.base64 },
         });
       });
       recorderRef.current = handle;
       setRecording(true);
-      setStatus("Gravando (até 90s)…");
+      setStatus(t.capture.recordingStatus);
     } catch {
-      setStatus("Sem acesso ao microfone.");
+      setStatus(t.capture.noMicError);
     }
   }
 
   return (
-    <section className="space-y-4 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+    <section className="space-y-4 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-6">
       <div
         className="grid grid-cols-4 gap-2"
         role="tablist"
-        aria-label="Tipo de material"
+        aria-label={t.capture.materialTypeAria}
       >
         {(
           [
-            { id: "nota", label: "Nota", Icon: Type },
-            { id: "pdf", label: "PDF", Icon: FileText },
-            { id: "foto", label: "Foto", Icon: Camera },
-            { id: "audio", label: "Áudio", Icon: Mic },
+            { id: "nota", label: t.capture.tabs.nota, Icon: Type },
+            { id: "pdf", label: t.capture.tabs.pdf, Icon: FileText },
+            { id: "foto", label: t.capture.tabs.foto, Icon: Camera },
+            { id: "audio", label: t.capture.tabs.audio, Icon: Mic },
           ] as const
         ).map(({ id, label, Icon }) => {
           const active = mode === id;
@@ -316,15 +328,18 @@ export function CaptureBox({
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setMode(id)}
-              className={`tactile-btn flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-xs font-bold ${
+              onClick={() => {
+                playSfx("tap", loadLocalState().soundEnabled);
+                setMode(id);
+              }}
+              className={`tactile-btn flex min-h-[58px] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-1.5 py-2 text-xs font-extrabold ${
                 active
-                  ? "border-[var(--emerald)] border-b-[var(--emerald-dark)] bg-[var(--emerald-soft)] text-[var(--emerald-ink)]"
+                  ? "border-[var(--cobalt-accent)] border-b-[var(--cobalt-dark)] bg-[var(--cobalt-soft)] text-[var(--cobalt-ink)]"
                   : "border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] text-[var(--ink-soft)] hover:text-[var(--ink)]"
               }`}
             >
-              <Icon className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
-              <span>{label}</span>
+              <Icon className="h-5 w-5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+              <span className="max-w-full truncate">{label}</span>
             </button>
           );
         })}
@@ -336,29 +351,31 @@ export function CaptureBox({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             rows={5}
-            placeholder="Cole seu resumo, trecho de texto ou anotação da aula…"
-            className="w-full rounded-2xl border-2 border-[var(--line)] bg-[var(--paper)] p-4 text-[15px] leading-relaxed text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--emerald)] focus:outline-none"
+            placeholder={t.capture.notePlaceholder}
+            className="w-full rounded-2xl border-2 border-[var(--line)] bg-[var(--paper)] p-4 text-[15px] leading-relaxed text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--cobalt-accent)] focus:outline-none"
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-medium text-[var(--ink-muted)]">
-              {note.trim().length > 0 ? `${note.trim().length} caracteres` : "Mín. 20 caracteres"}
+            <span className="text-xs font-bold text-[var(--ink-muted)]">
+              {note.trim().length > 0
+                ? tr(t.capture.charCount, { count: note.trim().length })
+                : t.capture.minChars}
             </span>
             <button
               type="button"
               disabled={busy || note.trim().length < 20}
               onClick={handleNoteSubmit}
-              className="tactile-btn flex min-h-[48px] w-full items-center justify-center rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-6 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:border-[var(--line)] disabled:bg-[var(--paper-elevated)] disabled:text-[var(--ink-muted)] sm:w-auto"
+              className="tactile-btn flex min-h-[48px] w-full items-center justify-center rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-6 py-2 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:border-[var(--line)] disabled:bg-[var(--paper-elevated)] disabled:text-[var(--ink-muted)] sm:w-auto"
             >
-              {busy ? "Gerando…" : "Criar questões"}
+              {busy ? t.capture.generating : t.capture.createQuestions}
             </button>
           </div>
         </div>
       )}
 
       {mode === "pdf" && (
-        <label className="flex min-h-[120px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[var(--line-strong)] bg-[var(--paper)] px-4 py-6 text-center transition-colors hover:border-[var(--emerald)]">
+        <label className="flex min-h-[124px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[var(--line-strong)] bg-[var(--paper)] px-4 py-6 text-center transition-colors hover:border-[var(--cobalt-accent)]">
           <FileText className="h-8 w-8 text-[var(--emerald-ink)]" aria-hidden="true" />
-          <span className="text-sm font-bold text-[var(--ink)]">Escolher PDF</span>
+          <span className="text-sm font-extrabold text-[var(--ink)]">{t.capture.choosePdf}</span>
           <input
             type="file"
             accept="application/pdf"
@@ -370,9 +387,9 @@ export function CaptureBox({
       )}
 
       {mode === "foto" && (
-        <label className="flex min-h-[120px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[var(--line-strong)] bg-[var(--paper)] px-4 py-6 text-center transition-colors hover:border-[var(--emerald)]">
+        <label className="flex min-h-[124px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[var(--line-strong)] bg-[var(--paper)] px-4 py-6 text-center transition-colors hover:border-[var(--cobalt-accent)]">
           <Camera className="h-8 w-8 text-[var(--cobalt-ink)]" aria-hidden="true" />
-          <span className="text-sm font-bold text-[var(--ink)]">Foto do caderno ou lousa</span>
+          <span className="text-sm font-extrabold text-[var(--ink)]">{t.capture.photoPrompt}</span>
           <input
             type="file"
             accept="image/*"
@@ -387,15 +404,15 @@ export function CaptureBox({
       {mode === "audio" && (
         <div className="space-y-2">
           {audioLocked ? (
-            <p className="rounded-2xl border-2 border-dashed border-[var(--line)] bg-[var(--paper)] px-4 py-4 text-center text-xs text-[var(--ink-muted)]">
-              Disponível nos planos pagos.
+            <p className="rounded-2xl border-2 border-dashed border-[var(--line)] bg-[var(--paper)] px-4 py-4 text-center text-xs font-semibold text-[var(--ink-muted)]">
+              {t.capture.audioLocked}
             </p>
           ) : (
             <button
               type="button"
               disabled={busy}
               onClick={handleAudioToggle}
-              className={`tactile-btn flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-bold ${
+              className={`tactile-btn flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-extrabold ${
                 recording
                   ? "border-[var(--coral)] border-b-[var(--coral-dark)] bg-[var(--coral-soft)] text-[var(--coral-ink)]"
                   : "border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] text-[var(--ink)]"
@@ -404,12 +421,12 @@ export function CaptureBox({
               {recording ? (
                 <>
                   <Square className="h-5 w-5" aria-hidden="true" />
-                  Parar gravação
+                  <span>{t.capture.stopRecording}</span>
                 </>
               ) : (
                 <>
                   <Mic className="h-5 w-5 text-[var(--coral)]" aria-hidden="true" />
-                  Gravar áudio (até 90s)
+                  <span>{t.capture.recordAudio}</span>
                 </>
               )}
             </button>
@@ -419,15 +436,15 @@ export function CaptureBox({
 
       {status && (
         <p
-          className="rounded-xl bg-[var(--paper-elevated)] px-3.5 py-2.5 text-xs font-medium text-[var(--ink-soft)]"
+          className="rounded-xl bg-[var(--paper-elevated)] px-3.5 py-2.5 text-xs font-semibold text-[var(--ink-soft)]"
           data-testid="capture-status"
         >
           {status}
         </p>
       )}
 
-      <p className="text-center text-[11px] text-[var(--ink-muted)]">
-        Não envie dados pessoais reais de pacientes ou terceiros.
+      <p className="text-center text-[11px] font-medium text-[var(--ink-muted)]">
+        {t.capture.privacyWarning}
       </p>
     </section>
   );

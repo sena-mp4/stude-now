@@ -2,6 +2,7 @@ import type { AreaId } from "@/config/areas";
 import { readEnv } from "@/config/env";
 import { buildGenerationPrompt } from "@/config/prompts";
 import { validateGenerated, type GeneratedQuestion } from "@/domain/question";
+import type { Locale } from "@/i18n";
 
 export interface InlineMaterial {
   mime: string;
@@ -15,6 +16,7 @@ export interface GeminiGenerateInput {
   inline?: InlineMaterial;
   avoidTitles?: string[];
   avoidStems?: string[];
+  locale?: Locale;
   fetchImpl?: typeof fetch;
   apiKey?: string;
   model?: string;
@@ -67,6 +69,7 @@ export async function generateQuestions(
     text: input.text,
     avoidTitles: input.avoidTitles,
     avoidStems: input.avoidStems,
+    locale: input.locale,
   });
 
   const parts: Array<Record<string, unknown>> = [{ text: promptText }];

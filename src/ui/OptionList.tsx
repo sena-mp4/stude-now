@@ -1,6 +1,9 @@
 "use client";
 
 import { Check, X } from "lucide-react";
+import { useI18n } from "@/i18n/context";
+import { loadLocalState } from "@/services/local-store";
+import { playSfx } from "@/services/sfx";
 import { MathText } from "./MathText";
 
 const LETTERS = ["A", "B", "C", "D", "E"] as const;
@@ -22,8 +25,10 @@ export function OptionList({
   hasLatex = false,
   onSelect,
 }: OptionListProps) {
+  const { t } = useI18n();
+
   return (
-    <div className="space-y-3" role="radiogroup" aria-label="Alternativas de A a E">
+    <div className="space-y-3" role="radiogroup" aria-label={t.quiz.optionsAria}>
       {options.map((opt, idx) => {
         const isSelected = selectedIndex === idx;
         const isCorrect = idx === correctIndex;
@@ -36,7 +41,7 @@ export function OptionList({
 
         if (!revealed && isSelected) {
           cardClass =
-            "border-[var(--cobalt)] border-b-[var(--cobalt-dark)] bg-[var(--cobalt-soft)] text-[var(--ink)]";
+            "border-[var(--cobalt-accent)] border-b-[var(--cobalt-dark)] bg-[var(--cobalt-soft)] text-[var(--ink)]";
           badgeClass = "border-[var(--cobalt-dark)] bg-[var(--cobalt)] text-white";
         } else if (revealed && isCorrect) {
           cardClass =
@@ -44,7 +49,7 @@ export function OptionList({
           badgeClass = "border-[var(--emerald-dark)] bg-[var(--emerald)] text-white";
         } else if (isWrongSelected) {
           cardClass =
-            "border-[var(--coral)] border-b-[var(--coral-dark)] bg-[var(--coral-soft)] text-[var(--ink)]";
+            "animate-card-shake border-[var(--coral)] border-b-[var(--coral-dark)] bg-[var(--coral-soft)] text-[var(--ink)]";
           badgeClass = "border-[var(--coral-dark)] bg-[var(--coral)] text-white";
         }
 
@@ -53,24 +58,41 @@ export function OptionList({
             key={idx}
             type="button"
             disabled={revealed}
-            onClick={() => onSelect(idx)}
+            onClick={() => {
+              playSfx("tap", loadLocalState().soundEnabled);
+              onSelect(idx);
+            }}
             data-testid={`option-${idx}`}
             aria-pressed={isSelected}
-            className={`tactile-btn flex min-h-[60px] w-full items-center gap-4 rounded-2xl px-4 py-3.5 text-left text-[15px] leading-snug sm:px-5 sm:py-4 sm:text-base disabled:cursor-default ${cardClass}`}
+            className={`tactile-btn flex min-h-[60px] w-full items-center gap-3.5 rounded-2xl px-4 py-3.5 text-left text-[15px] font-semibold leading-snug sm:gap-4 sm:px-5 sm:py-4 sm:text-base disabled:cursor-default ${cardClass}`}
           >
             <span
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 font-mono text-xs font-bold transition-colors ${badgeClass}`}
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 font-mono text-xs font-extrabold transition-transform ${
+                !revealed && isSelected ? "scale-105" : ""
+              } ${badgeClass}`}
             >
               {LETTERS[idx]}
             </span>
-            <span className="min-w-0 flex-1">
+            <span className="min-w-0 flex-1 break-words">
               <MathText text={opt} enableLatex={hasLatex} />
             </span>
+            <span
+              className="hidden shrink-0 rounded-lg border border-[var(--line)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[var(--ink-muted)] sm:inline-flex"
+              aria-hidden="true"
+            >
+              {idx + 1}
+            </span>
             {revealed && isCorrect && (
-              <Check className="h-5 w-5 shrink-0 text-[var(--emerald-ink)]" aria-label="Resposta correta" />
+              <Check
+                className="h-5 w-5 shrink-0 text-[var(--emerald-ink)]"
+                aria-label={t.quiz.correctAria}
+              />
             )}
             {isWrongSelected && (
-              <X className="h-5 w-5 shrink-0 text-[var(--coral-ink)]" aria-label="Resposta incorreta" />
+              <X
+                className="h-5 w-5 shrink-0 text-[var(--coral-ink)]"
+                aria-label={t.quiz.incorrectAria}
+              />
             )}
           </button>
         );

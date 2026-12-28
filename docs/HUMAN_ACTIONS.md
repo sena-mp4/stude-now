@@ -93,3 +93,37 @@ Nenhuma mensagem externa, e-mail de marketing ou postagem social foi disparada a
 1. **Revisão de rascunhos:** revise os roteiros, carrosséis, respostas de comentário-chave (`PROVA`, `ESTUDO`, `TURMA`), abordagem de permuta para micro-influenciadores e proposta de 50% recorrente para representantes em `docs/marketing/scripts-and-distribution.md` e `marketing/automations/`.
 2. **Contas de distribuição (FitFolio + Ziggur):** crie/autorize manualmente as contas de persona no TikTok e Instagram, execute o aquecimento manual de **20 min/dia** antes de postar e mantenha **zero interação cruzada** entre contas.
 3. **Aprovação opcional de Precificação Fase B:** os preços atuais (`R$ 14,90` → `R$ 119,90`) permanecem ativos em `src/config/plans.ts`. Se desejar testar a ancoragem estilo Ziggur + FitFolio (`R$ 34,90` Mensal · `R$ 89,90` Semestral · `R$ 149,90` Anual), aprove explicitamente a aplicação do diff documentado na Seção 2.2 de `docs/marketing/scripts-and-distribution.md`.
+
+---
+
+## 7. Checkout Global R$0 (Opcional — Polar.sh Starter MoR e/ou Stripe Checkout)
+
+> **Importante:** O schema remoto do Supabase (`0002_materials_payments.sql`) **não precisa de nenhuma alteração** (`payment_events.provider` já é `text` e `activate_plan_from_payment` já aceita pagamentos globais via `external_id`). Mantenha `.env.local` sempre fora do Git.
+
+### Opção A — Polar.sh Starter (Recomendada para Founder no Brasil — $0/mês, MoR cuida de VAT/impostos globais)
+1. Crie conta gratuita em `https://polar.sh/` (plano Starter, **$0/mês**).
+2. Crie os 5 produtos equivalentes aos planos do `stude.now` (`boost` `$3.90`, `mensal` `$6.90`, `semestral` `$19.90`, `turma` `$29.90`, `anual` `$34.90`) e copie seus `product_id`.
+3. Gere um Organization Access Token (`POLAR_ACCESS_TOKEN`) e configure um Webhook apontando para:
+   - `https://estudo-sistema.estudo-sistema.workers.dev/api/webhooks/polar`
+   - Eventos: `order.paid`, `checkout.updated`
+   - Copie o segredo (`POLAR_WEBHOOK_SECRET`).
+4. Injete no Worker principal (sem imprimir valores nem commitar em `.env.local` no Git):
+```powershell
+npx wrangler secret put POLAR_ACCESS_TOKEN
+npx wrangler secret put POLAR_WEBHOOK_SECRET
+npx wrangler secret put POLAR_PRODUCT_MAP_JSON
+# Exemplo de valor JSON para POLAR_PRODUCT_MAP_JSON:
+# {"boost":"prod_...","mensal":"prod_...","semestral":"prod_...","turma":"prod_...","anual":"prod_..."}
+```
+
+### Opção B — Stripe Checkout ($0/mês de setup, cartões globais + Apple/Google Pay)
+1. Caso já possua conta Stripe habilitada, obtenha sua `STRIPE_SECRET_KEY` (`sk_live_...` / `sk_test_...`).
+2. Configure o Webhook apontando para:
+   - `https://estudo-sistema.estudo-sistema.workers.dev/api/webhooks/stripe`
+   - Evento: `checkout.session.completed`
+   - Copie o Signing Secret (`STRIPE_WEBHOOK_SECRET`).
+3. Injete no Worker principal:
+```powershell
+npx wrangler secret put STRIPE_SECRET_KEY
+npx wrangler secret put STRIPE_WEBHOOK_SECRET
+```

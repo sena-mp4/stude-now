@@ -1,3 +1,5 @@
+import { getDictionary, type Locale } from "@/i18n";
+
 export interface PushStep {
   day: number;
   tone: string;
@@ -5,47 +7,38 @@ export interface PushStep {
   body: string;
 }
 
+const PUSH_METADATA: readonly Pick<PushStep, "day" | "tone">[] = [
+  { day: 1, tone: "amigavel" },
+  { day: 3, tone: "controle-de-prova" },
+  { day: 5, tone: "ironico" },
+  { day: 15, tone: "fim-de-teste" },
+  { day: 18, tone: "soft-wall" },
+];
+
+export function getPushLadder(locale: Locale = "pt-BR"): readonly PushStep[] {
+  const dict = getDictionary(locale);
+  return PUSH_METADATA.map((meta, idx) => ({
+    ...meta,
+    title: dict.notifications.steps[idx].title,
+    body: dict.notifications.steps[idx].body,
+  }));
+}
+
 /**
  * Escada de notificações Web Push do stude.now.
  */
-export const PUSH_LADDER: readonly PushStep[] = [
-  {
-    day: 1,
-    tone: "amigavel",
-    title: "Salve sua sequência em 90s",
-    body: "Só 5 questões rápidas para manter o ritmo hoje antes de dormir.",
-  },
-  {
-    day: 3,
-    tone: "controle-de-prova",
-    title: "Conceitos da P1 começando a cair",
-    body: "A curva de memória pede uma revisão curta agora para segurar o conteúdo até a prova.",
-  },
-  {
-    day: 5,
-    tone: "ironico",
-    title: "O caderno de papel não avisou",
-    body: "As anotações ficaram paradas na mochila. Que tal resgatar 5 questões em 2 minutos?",
-  },
-  {
-    day: 15,
-    tone: "fim-de-teste",
-    title: "Seu teste gratuito está chegando ao fim",
-    body: "Você já acumulou revisões e dias de sequência. Continue revisando sem perder o histórico.",
-  },
-  {
-    day: 18,
-    tone: "soft-wall",
-    title: "Seus materiais estão preservados",
-    body: "Seus 17 dias grátis terminaram, mas suas leituras e turmas seguem livres. Confira os planos quando quiser.",
-  },
-] as const;
+export const PUSH_LADDER: readonly PushStep[] = getPushLadder("pt-BR");
 
-export function pickPushStep(daysSinceLastStudy: number, daysSinceTrialStart: number): PushStep | null {
-  if (daysSinceTrialStart >= 18) return PUSH_LADDER[4];
-  if (daysSinceTrialStart >= 15) return PUSH_LADDER[3];
-  if (daysSinceLastStudy >= 5) return PUSH_LADDER[2];
-  if (daysSinceLastStudy >= 3) return PUSH_LADDER[1];
-  if (daysSinceLastStudy >= 1) return PUSH_LADDER[0];
+export function pickPushStep(
+  daysSinceLastStudy: number,
+  daysSinceTrialStart: number,
+  locale: Locale = "pt-BR",
+): PushStep | null {
+  const ladder = locale === "pt-BR" ? PUSH_LADDER : getPushLadder(locale);
+  if (daysSinceTrialStart >= 18) return ladder[4];
+  if (daysSinceTrialStart >= 15) return ladder[3];
+  if (daysSinceLastStudy >= 5) return ladder[2];
+  if (daysSinceLastStudy >= 3) return ladder[1];
+  if (daysSinceLastStudy >= 1) return ladder[0];
   return null;
 }

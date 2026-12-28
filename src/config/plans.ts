@@ -8,8 +8,10 @@ export interface PlanConfig {
   id: "boost" | "mensal" | "semestral" | "turma" | "anual";
   name: string;
   priceCents: number;
+  usdPriceCents: number;
   durationDays: number;
   priceLabel: string;
+  usdPriceLabel: string;
   cadenceLabel: string;
   monthlyEquivalent?: string;
   highlight?: boolean;
@@ -26,8 +28,10 @@ export const PLANS: readonly PlanConfig[] = [
     id: "boost",
     name: "Semana de Prova",
     priceCents: 1490,
+    usdPriceCents: 390,
     durationDays: 14,
     priceLabel: "R$ 14,90",
+    usdPriceLabel: "$3.90",
     cadenceLabel: "por 14 dias · pagamento único",
     features: [
       "Sem renovação automática",
@@ -39,8 +43,10 @@ export const PLANS: readonly PlanConfig[] = [
     id: "mensal",
     name: "Mensal",
     priceCents: 2490,
+    usdPriceCents: 690,
     durationDays: 30,
     priceLabel: "R$ 24,90",
+    usdPriceLabel: "$6.90",
     cadenceLabel: "por mês",
     features: [
       "50 novos materiais por mês",
@@ -52,8 +58,10 @@ export const PLANS: readonly PlanConfig[] = [
     id: "semestral",
     name: "Semestral",
     priceCents: 6990,
+    usdPriceCents: 1990,
     durationDays: 180,
     priceLabel: "R$ 69,90",
+    usdPriceLabel: "$19.90",
     cadenceLabel: "por 6 meses",
     monthlyEquivalent: "R$ 11,65/mês",
     features: [
@@ -67,8 +75,10 @@ export const PLANS: readonly PlanConfig[] = [
     id: "turma",
     name: "Turma",
     priceCents: 9900,
+    usdPriceCents: 2990,
     durationDays: 30,
     priceLabel: "R$ 99,00",
+    usdPriceLabel: "$29.90",
     cadenceLabel: "por mês · até 50 alunos",
     features: [
       "Materiais compartilhados com a sala",
@@ -80,8 +90,10 @@ export const PLANS: readonly PlanConfig[] = [
     id: "anual",
     name: "Anual",
     priceCents: 11990,
+    usdPriceCents: 3490,
     durationDays: 365,
     priceLabel: "R$ 119,90",
+    usdPriceLabel: "$34.90",
     cadenceLabel: "por 12 meses",
     monthlyEquivalent: "R$ 9,99/mês",
     badge: "Menor valor mensal",

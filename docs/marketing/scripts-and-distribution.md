@@ -208,3 +208,41 @@ Para viabilizar a operação estilo FitFolio + Ziggur sem esforço manual repeti
 > Em vez de guardar mais um resumo que você não vai reler antes da prova, pega o arquivo da sua aula de hoje e joga no stude.now. Em menos de um minuto você responde 5 questões daquele trecho e o app agenda a próxima revisão só do que você errar.
 >
 > Abrir agora: https://estudo-sistema.estudo-sistema.workers.dev
+
+---
+
+## 6. Expansão Global (Mercados Fora do Brasil & 10 Idiomas)
+
+Ver estratégia completa de precificação em USD (`$3.90` → `$34.90`) e checkout R$0 (Polar.sh Starter MoR / Stripe Checkout) em [`docs/marketing/global-strategy-and-checkout.md`](./global-strategy-and-checkout.md).
+
+### 6.1 Ganchos & Micro-Roteiros Localizados (Rascunhos — Zero Disparo Automático)
+
+- **English (`en` — US/UK/CA/AU Finals, MCAT, LSAT):**
+  - *Hook (0–3s):* `"Stop rereading 80 lecture slides the night before midterms."`
+  - *Body:* `"Drop your PDF, photo of the whiteboard, or rough notes straight into stude.now. No signup wall. Five real multiple-choice questions in 20 seconds, and FSRS schedules what you missed before exam day."`
+  - *Carousel Slide 1:* `"5 study habits that saved my GPA during finals week (number 3 takes 2 minutes)"`
+
+- **Español (`es` — LatAm / España Parciales & Selectividad):**
+  - *Hook (0–3s):* `"Deja de leer 40 páginas de apuntes sin recordar nada en el parcial."`
+  - *Body:* `"Pega tu nota, sube el PDF o saca foto del pizarrón en stude.now. Respondes 5 preguntas al instante y el repaso espaciado agenda justo lo que fallaste."`
+  - *Carousel Slide 1:* `"5 cosas que cambié antes de mis finales (la 4ta me ahorró horas de resumen)"`
+
+- **Français (`fr` — Partiels / PASS / Prépas):**
+  - *Hook (0–3s):* `"Arrête de relire tes fiches en boucle avant les partiels."`
+  - *Body:* `"Importe ton PDF ou une photo du tableau sur stude.now. Cinq questions ciblées en quelques secondes, sans créer de compte pour tester."`
+
+- **Deutsch (`de` — Klausurenphase / Staatsexamen):**
+  - *Hook (0–3s):* `"Hör auf, vor der Klausur 100 Folien passiv zu markieren."`
+  - *Body:* `"Lade dein Skript oder ein Tafelfoto bei stude.now hoch: 5 kurze Prüfungsfragen sofort, plus automatische Wiederholung für deine Fehler."`
+
+- **Italiano (`it`), 日本語 (`ja`), 한국어 (`ko`), 简体中文 (`zh-CN`), हिन्दी (`hi`):**
+  - Todos seguem a mesma estrutura anti-slop (`Hook de dor de exame` → `Screenshot real do app no idioma local` → `Lote de 5 questões em 2 min` → `Sem paywall na entrada`).
+  - Usar sempre a versão real do `stude.now` com o seletor de idioma ativo para gravar telas nativas no Slide 4 dos carrosséis e nos Reels `9:16`.
+
+### 6.2 Rascunho de Abordagem Global para Micro-Creators Universitários (Permuta — Rascunho)
+**Subject:** Free Annual Study Pass + creator test for [University / Exam] students  
+> Hey [Name], been following your finals/exam prep content and love how practical your study breakdowns are.
+>
+> We built **stude.now** to solve one specific problem: turning messy lecture slides, PDFs, or whiteboard photos into 5 active-recall questions in seconds with FSRS spaced repetition — no forced signup before trying it. It now runs natively in 10 languages.
+>
+> I'd love to unlock a free Annual pass (or a 50-student Class link for your study group) for you to test with your real notes, no strings attached. If it actually helps your prep, would you be open to sharing a quick 20s study-with-me clip?

@@ -1,3 +1,5 @@
+import { getDictionary, interpolate, type Locale } from "@/i18n";
+
 const MS_PER_DAY = 86_400_000;
 
 export interface ReadinessInput {
@@ -6,6 +8,7 @@ export interface ReadinessInput {
   pendingCount: number;
   doneToday: number;
   today?: Date;
+  locale?: Locale;
 }
 
 export interface ReadinessResult {
@@ -36,6 +39,8 @@ function roundUpToFive(value: number): number {
 
 export function computeReadiness(input: ReadinessInput): ReadinessResult {
   const today = input.today ?? new Date();
+  const locale = input.locale ?? "pt-BR";
+  const dict = getDictionary(locale);
   const examLabel = input.examLabel?.trim() || "P1";
   const pending = Math.max(0, Math.floor(input.pendingCount));
   const doneToday = Math.max(0, Math.floor(input.doneToday));
@@ -45,7 +50,11 @@ export function computeReadiness(input: ReadinessInput): ReadinessResult {
     const target = roundUpToFive(pending > 0 ? Math.min(pending, 5) : 5);
     const remainingToday = Math.max(0, target - doneToday);
     const percent = Math.min(1, doneToday / target);
-    const label = `Defina a data da prova · ${remainingToday > 0 ? `${remainingToday} questões agora` : "meta diária concluída"}`;
+    const action =
+      remainingToday > 0
+        ? interpolate(dict.readiness.questionsNow, { count: remainingToday })
+        : dict.readiness.dailyGoalDone;
+    const label = `${dict.readiness.defineExamDate} · ${action}`;
     return { daysLeft: null, target, remainingToday, percent, label };
   }
 
@@ -55,14 +64,22 @@ export function computeReadiness(input: ReadinessInput): ReadinessResult {
   const target = roundUpToFive(Math.max(5, dailyNeeded));
   const remainingToday = Math.max(0, target - doneToday);
   const percent = Math.min(1, doneToday / target);
-  const dayWord = daysLeft === 1 ? "dia" : "dias";
-  const action = remainingToday > 0 ? `${remainingToday} questões agora` : "meta de hoje concluída";
+  const dayWord = daysLeft === 1 ? dict.common.streakDaySingular : dict.common.streakDayPlural;
+  const action =
+    remainingToday > 0
+      ? interpolate(dict.readiness.questionsNow, { count: remainingToday })
+      : dict.readiness.todayGoalDone;
 
   return {
     daysLeft,
     target,
     remainingToday,
     percent,
-    label: `${examLabel} em ${daysLeft} ${dayWord} · ${action}`,
+    label: interpolate(dict.readiness.examCountdown, {
+      exam: examLabel,
+      days: daysLeft,
+      dayWord,
+      action,
+    }),
   };
 }

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { I18nProvider } from "@/i18n/context";
 import { ServiceWorkerRegister } from "@/ui/ServiceWorkerRegister";
 import "./globals.css";
 
@@ -25,7 +26,7 @@ export default function RootLayout({
     <html lang="pt-BR">
       <body className="min-h-dvh bg-[var(--paper)] text-[var(--ink)]">
         <ServiceWorkerRegister />
-        {children}
+        <I18nProvider>{children}</I18nProvider>
       </body>
     </html>
   );

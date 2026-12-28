@@ -8,9 +8,12 @@ const MINIMAL_PDF_BUFFER = Buffer.from(
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function dismissOnboardingIfPresent(page: import("@playwright/test").Page) {
+  const alreadyOnboarded = await page
+    .evaluate(() => localStorage.getItem("studenow:onboarded:v1") === "1")
+    .catch(() => false);
   const modal = page.getByTestId("onboarding-modal");
   const appeared = await modal
-    .waitFor({ state: "visible", timeout: 4000 })
+    .waitFor({ state: "visible", timeout: alreadyOnboarded ? 300 : 4000 })
     .then(() => true)
     .catch(() => false);
   if (appeared) {
@@ -383,5 +386,237 @@ test.describe("Fluxo stude.now MVP, agregador Estudar e planos Pix", () => {
         }),
       )
       .toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+test.describe("M4 Overhaul: IP compliance, responsiveness, 10-language i18n, global checkout & Duolingo gamification", () => {
+  test("zero Duolingo IP/trademarks, original SVG mascot, and ascending BRL + USD plans with Pix & Global buttons", async ({
+    page,
+  }) => {
+    for (const route of ["/", "/estudar", "/conta"]) {
+      await page.goto(route);
+      await dismissOnboardingIfPresent(page);
+
+      const audit = await page.evaluate(() => {
+        const bodyText = document.body.innerText || "";
+        const htmlText = document.documentElement.innerHTML || "";
+        const cssTexts: string[] = [];
+        for (const sheet of Array.from(document.styleSheets)) {
+          try {
+            for (const rule of Array.from(sheet.cssRules)) {
+              cssTexts.push(rule.cssText);
+            }
+          } catch {
+            // cross-origin stylesheet if any
+          }
+        }
+        const combinedStyles = cssTexts.join("\n");
+        const svgs = Array.from(document.querySelectorAll("svg"));
+        const svgMarkup = svgs.map((s) => s.outerHTML).join("\n");
+
+        return {
+          bodyText,
+          htmlText,
+          combinedStyles,
+          svgCount: svgs.length,
+          svgMarkup,
+          computedBodyFont: getComputedStyle(document.body).fontFamily,
+        };
+      });
+
+      const forbiddenPattern = /\b(Duolingo|Lingots|Super Duolingo|Duolingo Max|Feather Bold)\b|rascunho|Trial Reverso|Bloco II/i;
+      expect(audit.bodyText).not.toMatch(forbiddenPattern);
+      expect(audit.combinedStyles).not.toMatch(/Feather\s*Bold|Duolingo/i);
+      expect(audit.computedBodyFont).not.toMatch(/Feather/i);
+      expect(audit.svgCount).toBeGreaterThan(0);
+      expect(audit.svgMarkup).not.toMatch(/\b(owl|duo|beak|feathers?|bird)\b/i);
+    }
+
+    // Verify /conta plan order & both Pix + Global buttons in pt-BR and en
+    await page.goto("/conta");
+    await dismissOnboardingIfPresent(page);
+
+    const expectedPlanIds = ["boost", "mensal", "semestral", "turma", "anual"];
+    const cardIds = await page
+      .locator("[data-testid^='plan-card-']")
+      .evaluateAll((els) =>
+        els.map((el) => el.getAttribute("data-testid")?.replace("plan-card-", "")),
+      );
+    expect(cardIds).toEqual(expectedPlanIds);
+
+    const brlPrices = await page
+      .locator("[data-testid^='plan-card-'] p.font-serif")
+      .allTextContents();
+    expect(brlPrices).toEqual(["R$ 14,90", "R$ 24,90", "R$ 69,90", "R$ 99,00", "R$ 119,90"]);
+
+    await expect(page.locator("[data-testid^='plan-pix-']")).toHaveCount(5);
+    await expect(page.locator("[data-testid^='plan-global-']")).toHaveCount(5);
+
+    // Click global checkout cleanly without crashing when env keys are absent
+    await page.getByTestId("plan-global-boost").click();
+    await expect(page.getByTestId("checkout-status")).toBeVisible({ timeout: 5000 });
+
+    // Switch to English -> USD ascending prices
+    await page.locator("main").getByTestId("language-selector").selectOption("en");
+    const usdPrices = await page
+      .locator("[data-testid^='plan-card-'] p.font-serif")
+      .allTextContents();
+    expect(usdPrices).toEqual(["$3.90", "$6.90", "$19.90", "$29.90", "$34.90"]);
+
+    await page.getByTestId("plan-pix-mensal").click();
+    await expect(page.getByTestId("checkout-status")).toBeVisible({ timeout: 5000 });
+  });
+
+  test("full responsiveness across 320x568, 390x844, and 1280x800 on /, /estudar, /conta, and active quiz", async ({
+    page,
+  }) => {
+    test.setTimeout(60000);
+    await page.addInitScript(() => {
+      localStorage.setItem("studenow:onboarded:v1", "1");
+    });
+
+    const viewports = [
+      { width: 320, height: 568 },
+      { width: 390, height: 844 },
+      { width: 1280, height: 800 },
+    ];
+
+    for (const vp of viewports) {
+      await page.setViewportSize(vp);
+
+      for (const route of ["/", "/estudar", "/estudar?praticar=1", "/conta"]) {
+        await page.goto(route);
+        await page.waitForLoadState("domcontentloaded");
+        await dismissOnboardingIfPresent(page);
+
+        const navCount =
+          vp.width >= 1024
+            ? await page
+                .getByRole("navigation", { name: "Navegação principal" })
+                .getByRole("link")
+                .count()
+            : await page
+                .getByRole("navigation", { name: "Navegação inferior" })
+                .getByRole("link")
+                .count();
+        expect(navCount).toBe(3);
+
+        const check = await page.evaluate(() => {
+          const overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
+          const interactive = Array.from(
+            document.querySelectorAll("button, header a[href], nav a[href], main a[href]"),
+          );
+          const undersized = interactive
+            .map((el) => {
+              const rect = el.getBoundingClientRect();
+              return {
+                tag: el.tagName,
+                text: (el.textContent || "").trim().slice(0, 30),
+                w: Math.round(rect.width),
+                h: Math.round(rect.height),
+              };
+            })
+            .filter((item) => item.w > 0 && item.h > 0 && item.h < 44);
+          return { overflow, undersized };
+        });
+
+        expect(
+          check.overflow,
+          `Horizontal overflow at ${vp.width}x${vp.height} on ${route}`,
+        ).toBe(false);
+        expect(
+          check.undersized,
+          `Tap targets < 44px at ${vp.width}x${vp.height} on ${route}`,
+        ).toEqual([]);
+      }
+    }
+  });
+
+  test("switches languages (pt-BR -> en -> ja -> de), persists reload, and runs localized demo quiz", async ({
+    page,
+  }) => {
+    await page.goto("/conta");
+    await dismissOnboardingIfPresent(page);
+
+    const selector = page.locator("main").getByTestId("language-selector");
+
+    // pt-BR -> en
+    await selector.selectOption("en");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("heading", { name: "Plans" })).toBeVisible();
+
+    // Reload preserves en
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("heading", { name: "Plans" })).toBeVisible();
+
+    // en -> de
+    await page.locator("main").getByTestId("language-selector").selectOption("de");
+    await expect(page.locator("html")).toHaveAttribute("lang", "de");
+    await expect(page.getByRole("heading", { name: "Pläne" })).toBeVisible();
+
+    // de -> ja and complete localized demo quiz
+    await page.locator("main").getByTestId("language-selector").selectOption("ja");
+    await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+    await expect(page.getByRole("heading", { name: "プラン", exact: true })).toBeVisible();
+
+    await page.goto("/estudar?praticar=1");
+    await expect(page.getByTestId("question-stem")).toBeVisible({ timeout: 5000 });
+    const jaStem = await page.getByTestId("question-stem").innerText();
+    expect(jaStem).not.toMatch(/Piaget|acomodação|esquemas/i);
+    expect(jaStem).toMatch(/[\u3040-\u30ff\u4e00-\u9faf]/);
+
+    // Complete 5-question Japanese batch -> celebration + ShareResultCard
+    for (let i = 0; i < 5; i++) {
+      await page.getByTestId("option-0").click();
+      await page.getByTestId("confirm-answer").click();
+      await expect(page.getByTestId("answer-feedback")).toBeVisible();
+      await expect(page.getByTestId("fsrs-bom")).toBeEnabled({ timeout: 5000 });
+      await page.getByTestId("fsrs-bom").click();
+    }
+
+    await expect(page.getByTestId("batch-complete")).toBeVisible();
+    await expect(page.getByTestId("batch-grade")).toHaveText(/^\d+\.\d$/);
+    await expect(page.getByTestId("share-copy-btn")).toBeVisible();
+    await expect(page.getByTestId("share-download-btn")).toBeVisible();
+
+    // Switch cleanly back to pt-BR
+    await page.goto("/conta");
+    await page.locator("main").getByTestId("language-selector").selectOption("pt-BR");
+    await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+  });
+
+  test("Duolingo gamification: feedback drawer, XP pop, FSRS buttons, focus hearts, celebration & share card", async ({
+    page,
+  }) => {
+    await page.goto("/estudar?praticar=1");
+    await dismissOnboardingIfPresent(page);
+
+    await expect(page.getByTestId("focus-hearts")).toContainText("5");
+
+    for (let i = 0; i < 5; i++) {
+      await page.getByTestId("option-1").click();
+      await page.getByTestId("confirm-answer").click();
+
+      const drawer = page.getByTestId("answer-feedback");
+      await expect(drawer).toBeVisible();
+      await expect(drawer).toContainText(/\+(10|5|15|25|30) XP/);
+      await expect(page.getByTestId("source-excerpt")).toBeVisible();
+
+      const fsrs = page.getByTestId("fsrs-buttons");
+      await expect(fsrs.getByRole("button")).toHaveCount(4);
+      await expect(page.getByTestId("fsrs-bom")).toBeEnabled({ timeout: 5000 });
+      await page.getByTestId("fsrs-bom").click();
+    }
+
+    const complete = page.getByTestId("batch-complete");
+    await expect(complete).toBeVisible();
+    await expect(page.getByTestId("batch-grade")).toHaveText(/^\d+,\d$/);
+    await expect(complete).toContainText(/\+\d+/);
+    await expect(complete).toContainText("XP");
+
+    await page.getByTestId("share-copy-btn").click();
+    await expect(complete).toContainText(/Resumo copiado/i);
+    await expect(page.getByTestId("share-download-btn")).toBeVisible();
   });
 });

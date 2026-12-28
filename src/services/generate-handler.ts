@@ -2,6 +2,7 @@ import { z } from "zod";
 import { AREA_IDS, type AreaId } from "@/config/areas";
 import type { GeneratedQuestion } from "@/domain/question";
 import { normalizeForMatch, sanitizeText } from "@/domain/sanitize";
+import { SUPPORTED_LOCALES, type Locale } from "@/i18n";
 import type { InlineMaterial } from "./gemini";
 
 const GenerateBodySchema = z
@@ -9,6 +10,7 @@ const GenerateBodySchema = z
     generationId: z.string().uuid("generationId inválido (UUID esperado)"),
     contentHash: z.string().regex(/^[a-fA-F0-9]{64}$/, "contentHash inválido (SHA-256 hex)"),
     area: z.enum(AREA_IDS).optional().default("psicologia"),
+    locale: z.enum(SUPPORTED_LOCALES).optional().default("pt-BR"),
     wave: z.union([z.literal(1), z.literal(2)]),
     text: z.string().max(40000).optional(),
     inline: z
@@ -58,6 +60,7 @@ export interface GenerateHandlerDeps {
     inline?: InlineMaterial;
     avoidTitles?: string[];
     avoidStems?: string[];
+    locale?: Locale;
   }) => Promise<GeneratedQuestion[]>;
   saveWaveCache: (input: {
     contentHash: string;
@@ -119,7 +122,8 @@ export async function handleGenerateRequest(
 
   const sanitizedText = parsed.data.text ? sanitizeText(parsed.data.text) : undefined;
   const contentHash = parsed.data.contentHash.toLowerCase();
-  const { generationId, area, wave, inline } = parsed.data;
+  const { generationId, area, locale, wave, inline } = parsed.data;
+  const cacheHash = locale === "pt-BR" ? contentHash : `${contentHash}:${locale}`;
 
   const turnstile = await deps.verifyTurnstile(parsed.data.turnstileToken, remoteIp);
   if (!turnstile.ok) {
@@ -198,7 +202,7 @@ export async function handleGenerateRequest(
     };
   }
 
-  const cached = await deps.getCached(contentHash, area);
+  const cached = await deps.getCached(cacheHash, area);
   if (cached?.isComplete && cached.questions.length > 0) {
     const slice = wave === 1 ? cached.questions.slice(0, 2) : cached.questions.slice(2, 10);
     if (slice.length > 0) {
@@ -250,6 +254,7 @@ export async function handleGenerateRequest(
       inline,
       avoidTitles,
       avoidStems,
+      locale,
     });
 
     const existingWave1 = cached?.wave1 ?? [];
@@ -275,7 +280,7 @@ export async function handleGenerateRequest(
       wave === 2 && (merged.length >= 10 || (nextWave1.length > 0 && nextWave2.length > 0));
 
     await deps.saveWaveCache({
-      contentHash,
+      contentHash: cacheHash,
       area,
       wave,
       items: generated,

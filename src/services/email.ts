@@ -1,5 +1,13 @@
 import { z } from "zod";
 import { readEnv } from "@/config/env";
+import {
+  formatLocaleDate,
+  getDictionary,
+  interpolate,
+  LOCALE_META,
+  SUPPORTED_LOCALES,
+  type Locale,
+} from "@/i18n";
 
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 const DEFAULT_FROM_EMAIL = "stude.now <oi@stude.now>";
@@ -29,6 +37,7 @@ export const PaymentConfirmedPayloadSchema = z.object({
   amountLabel: z.string().min(1),
   planEndsAtIso: z.string().min(1),
   appUrl: HttpUrlSchema,
+  locale: z.enum(SUPPORTED_LOCALES).optional(),
 });
 
 export const TrialNoticePayloadSchema = z.object({
@@ -37,6 +46,7 @@ export const TrialNoticePayloadSchema = z.object({
   daysLeft: z.number().int().min(0),
   streakCount: z.number().int().min(0),
   appUrl: HttpUrlSchema,
+  locale: z.enum(SUPPORTED_LOCALES).optional(),
 });
 
 export const StudyReviewPayloadSchema = z.object({
@@ -44,6 +54,7 @@ export const StudyReviewPayloadSchema = z.object({
   dueCount: z.number().int().min(1),
   examTitle: z.string().optional(),
   appUrl: HttpUrlSchema,
+  locale: z.enum(SUPPORTED_LOCALES).optional(),
 });
 
 export type PaymentConfirmedPayload = z.infer<typeof PaymentConfirmedPayloadSchema>;
@@ -59,38 +70,39 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-function formatDatePtBr(iso: string): string {
-  const parsed = new Date(iso);
-  if (Number.isNaN(parsed.getTime())) return iso;
-  try {
-    return new Intl.DateTimeFormat("pt-BR", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      timeZone: "America/Sao_Paulo",
-    }).format(parsed);
-  } catch {
-    return iso.slice(0, 10);
-  }
+function formatDateForLocale(iso: string, locale: Locale): string {
+  return formatLocaleDate(
+    iso,
+    locale,
+    locale === "pt-BR" ? "America/Sao_Paulo" : undefined,
+  );
 }
 
 function stripTrailingSlash(url: string): string {
   return url.replace(/\/+$/, "");
 }
 
-function renderHtml(title: string, paragraphs: string[], ctaLabel: string, ctaUrl: string): string {
+function renderHtml(
+  title: string,
+  paragraphs: string[],
+  ctaLabel: string,
+  ctaUrl: string,
+  locale: Locale = "pt-BR",
+): string {
+  const dict = getDictionary(locale);
+  const htmlLang = LOCALE_META[locale]?.htmlLang ?? "pt-BR";
   const bodyHtml = paragraphs
     .map((p) => `<p style="margin:0 0 14px;color:#1F1E1A;font-size:15px;line-height:1.55;">${p}</p>`)
     .join("");
 
   return [
-    `<!doctype html><html lang="pt-BR"><body style="margin:0;padding:24px;background:#FBF8F1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">`,
+    `<!doctype html><html lang="${escapeHtml(htmlLang)}"><body style="margin:0;padding:24px;background:#FBF8F1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">`,
     `<div style="max-width:520px;margin:0 auto;background:#FFFFFF;border:1px solid #E6E0D3;border-radius:12px;padding:24px;">`,
     `<div style="font-size:13px;font-weight:700;color:#225DA0;margin-bottom:14px;">stude.now</div>`,
     `<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;color:#1F1E1A;">${escapeHtml(title)}</h1>`,
     bodyHtml,
     `<p style="margin:20px 0 0;"><a href="${escapeHtml(ctaUrl)}" style="display:inline-block;padding:11px 18px;background:#158A43;color:#FFFFFF;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px;">${escapeHtml(ctaLabel)}</a></p>`,
-    `<p style="margin:20px 0 0;font-size:12px;color:#6E6A60;">Aviso transacional da sua conta no stude.now.</p>`,
+    `<p style="margin:20px 0 0;font-size:12px;color:#6E6A60;">${escapeHtml(dict.email.footerNotice)}</p>`,
     `</div></body></html>`,
   ].join("");
 }
@@ -153,24 +165,32 @@ export async function sendPaymentConfirmedEmail(
   }
 
   const { to, planName, amountLabel, planEndsAtIso, appUrl } = parsed.data;
+  const locale: Locale = parsed.data.locale ?? "pt-BR";
+  const dict = getDictionary(locale);
   const studyUrl = `${stripTrailingSlash(appUrl)}/estudar`;
-  const endDateLabel = formatDatePtBr(planEndsAtIso);
-  const subject = `Pagamento confirmado: ${planName} no stude.now`;
+  const endDateLabel = formatDateForLocale(planEndsAtIso, locale);
+  const subject = interpolate(dict.email.paymentSubject, { planName });
 
   const text = [
-    `Seu pagamento de ${amountLabel} foi confirmado e o plano ${planName} já está ativo no stude.now.`,
-    `Acesso válido até ${endDateLabel}, com seus créditos renovados.`,
-    `Continuar estudando: ${studyUrl}`,
+    interpolate(dict.email.paymentText1, { amountLabel, planName }),
+    interpolate(dict.email.paymentText2, { endDateLabel }),
+    interpolate(dict.email.paymentText3, { studyUrl }),
   ].join("\n\n");
 
   const html = renderHtml(
-    "Pagamento confirmado",
+    dict.email.paymentTitle,
     [
-      `Seu pagamento de <strong>${escapeHtml(amountLabel)}</strong> foi confirmado e o plano <strong>${escapeHtml(planName)}</strong> já está ativo.`,
-      `Seu acesso segue válido até <strong>${escapeHtml(endDateLabel)}</strong>, com 50 novos materiais por ciclo e revisão espaçada liberada.`,
+      interpolate(dict.email.paymentHtml1, {
+        amountLabel: escapeHtml(amountLabel),
+        planName: escapeHtml(planName),
+      }),
+      interpolate(dict.email.paymentHtml2, {
+        endDateLabel: escapeHtml(endDateLabel),
+      }),
     ],
-    "Abrir meus materiais",
+    dict.email.paymentCta,
     studyUrl,
+    locale,
   );
 
   return dispatchResendEmail({ to, subject, text, html }, deps);
@@ -190,51 +210,59 @@ export async function sendTrialNoticeEmail(
   }
 
   const { to, kind, daysLeft, streakCount, appUrl } = parsed.data;
+  const locale: Locale = parsed.data.locale ?? "pt-BR";
+  const dict = getDictionary(locale);
   const base = stripTrailingSlash(appUrl);
   const accountUrl = `${base}/conta`;
 
   if (kind === "ending_soon") {
-    const daysText = daysLeft <= 1 ? "menos de 1 dia" : `${daysLeft} dias`;
+    const daysText =
+      daysLeft <= 1
+        ? dict.email.endingSoonLessOneDay
+        : interpolate(dict.email.endingSoonDays, { days: daysLeft });
+    const dayWord =
+      streakCount === 1
+        ? dict.common.streakDaySingular
+        : dict.common.streakDayPlural;
     const streakLine =
       streakCount > 0
-        ? `Você está com ${streakCount} ${streakCount === 1 ? "dia" : "dias"} de sequência.`
-        : "Seus materiais e cartões de revisão já estão salvos na sua conta.";
+        ? interpolate(dict.email.endingSoonStreak, { count: streakCount, dayWord })
+        : dict.email.endingSoonNoStreak;
 
-    const subject = `Seu período gratuito no stude.now termina em ${daysText}`;
+    const subject = interpolate(dict.email.endingSoonSubject, { daysText });
     const text = [
-      `Falta ${daysText} para o fim dos 17 dias liberados no stude.now.`,
-      `${streakLine} Mesmo depois desse prazo, o que você já gerou continua acessível.`,
-      `Ver planos a partir de R$ 14,90: ${accountUrl}`,
+      interpolate(dict.email.endingSoonText1, { daysText }),
+      `${streakLine} ${locale === "pt-BR" ? "Mesmo depois desse prazo, o que você já gerou continua acessível." : ""}`.trim(),
+      interpolate(dict.email.endingSoonText3, { accountUrl }),
     ].join("\n\n");
 
     const html = renderHtml(
-      "Seu teste está perto do fim",
+      dict.email.endingSoonTitle,
       [
-        `Falta <strong>${escapeHtml(daysText)}</strong> para terminar o período inicial de 17 dias no stude.now.`,
-        `${escapeHtml(streakLine)} Quando o teste acaba, seus materiais e revisões continuam salvos.`,
+        interpolate(dict.email.endingSoonHtml1, { daysText: escapeHtml(daysText) }),
+        interpolate(dict.email.endingSoonHtml2, { streakLine: escapeHtml(streakLine) }),
       ],
-      "Ver opções de plano",
+      dict.email.endingSoonCta,
       accountUrl,
+      locale,
     );
 
     return dispatchResendEmail({ to, subject, text, html }, deps);
   }
 
-  const subject = "Seus materiais continuam salvos no stude.now";
+  const subject = dict.email.softWallSubject;
   const text = [
-    "Os 17 dias iniciais terminaram, mas seus materiais enviados, questões e revisões continuam disponíveis.",
-    "No modo gratuito você pode enviar 1 novo material por semana ou assinar um plano via Pix quando precisar de mais volume.",
-    `Acessar planos: ${accountUrl}`,
+    dict.email.softWallText1,
+    dict.email.softWallText2,
+    interpolate(dict.email.softWallText3, { accountUrl }),
   ].join("\n\n");
 
   const html = renderHtml(
-    "Seus materiais seguem salvos",
-    [
-      "Os 17 dias com tudo liberado terminaram, mas seus materiais, questões e turmas continuam disponíveis na sua conta.",
-      "Você segue com 1 novo material por semana no modo gratuito e pode ativar um plano via Pix a qualquer momento.",
-    ],
-    "Escolher plano",
+    dict.email.softWallTitle,
+    [dict.email.softWallHtml1, dict.email.softWallHtml2],
+    dict.email.softWallCta,
     accountUrl,
+    locale,
   );
 
   return dispatchResendEmail({ to, subject, text, html }, deps);
@@ -254,28 +282,33 @@ export async function sendStudyReviewEmail(
   }
 
   const { to, dueCount, examTitle, appUrl } = parsed.data;
+  const locale: Locale = parsed.data.locale ?? "pt-BR";
+  const dict = getDictionary(locale);
   const studyUrl = `${stripTrailingSlash(appUrl)}/estudar`;
   const countLabel =
-    dueCount === 1 ? "1 questão pronta" : `${dueCount} questões prontas`;
-  const subject = `${countLabel} para revisar no stude.now`;
+    dueCount === 1
+      ? dict.email.reviewSingular
+      : interpolate(dict.email.reviewPlural, { count: dueCount });
+  const subject = interpolate(dict.email.reviewSubject, { countLabel });
   const examLine = examTitle
-    ? `Tema em destaque: ${examTitle}.`
-    : "Uma bateria curta de 2 minutos ajuda a segurar o conteúdo antes da prova.";
+    ? interpolate(dict.email.reviewTopicLine, { examTitle })
+    : dict.email.reviewFallbackLine;
 
   const text = [
-    `Você tem ${countLabel} na fila de revisão espaçada do stude.now.`,
+    interpolate(dict.email.reviewText1, { countLabel }),
     examLine,
-    `Revisar agora: ${studyUrl}`,
+    interpolate(dict.email.reviewText3, { studyUrl }),
   ].join("\n\n");
 
   const html = renderHtml(
-    "Hora de revisar antes que esfrie",
+    dict.email.reviewTitle,
     [
-      `Você tem <strong>${escapeHtml(countLabel)}</strong> aguardando revisão no seu ritmo FSRS.`,
+      interpolate(dict.email.reviewHtml1, { countLabel: escapeHtml(countLabel) }),
       escapeHtml(examLine),
     ],
-    "Revisar agora",
+    dict.email.reviewCta,
     studyUrl,
+    locale,
   );
 
   return dispatchResendEmail({ to, subject, text, html }, deps);

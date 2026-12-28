@@ -1,8 +1,14 @@
 import type { AreaId } from "@/config/areas";
+import {
+  createDefaultQuests,
+  syncQuestsForDay,
+  type DailyQuest,
+} from "@/domain/gamification";
 import type { StoredQuestion } from "@/domain/question";
 import type { SerializedCard } from "@/domain/fsrs";
 import { emptyStreakState, toDayKey, type StreakState } from "@/domain/streak";
 import { slugify } from "@/domain/sanitize";
+import { DEFAULT_LOCALE, isValidLocale, type Locale } from "@/i18n";
 
 export const LOCAL_STORE_KEY = "caderno:v1";
 
@@ -66,6 +72,12 @@ export interface LocalAppState {
   pendingMaterials: PendingMaterial[];
   remoteProfile?: RemoteProfileCache | null;
   theme: "system" | "light" | "dark";
+  locale: Locale;
+  xp: number;
+  dailyGoal: number;
+  soundEnabled: boolean;
+  questsDate: string;
+  quests: DailyQuest[];
 }
 
 export interface StorageLike {
@@ -103,6 +115,12 @@ export function createDefaultState(now: Date = new Date()): LocalAppState {
     pendingMaterials: [],
     remoteProfile: null,
     theme: "system",
+    locale: DEFAULT_LOCALE,
+    xp: 0,
+    dailyGoal: 5,
+    soundEnabled: true,
+    questsDate: toDayKey(now),
+    quests: createDefaultQuests(now),
   };
 }
 
@@ -134,6 +152,21 @@ export function loadLocalState(
         ? parsed.answeredToday
         : { day: todayKey, count: 0 };
 
+    const syncedQuests = syncQuestsForDay(parsed.quests, parsed.questsDate, todayKey);
+    const locale = isValidLocale(parsed.locale) ? parsed.locale : fallback.locale;
+    const xp =
+      typeof parsed.xp === "number" && Number.isFinite(parsed.xp) && parsed.xp >= 0
+        ? Math.floor(parsed.xp)
+        : fallback.xp;
+    const dailyGoal =
+      typeof parsed.dailyGoal === "number" &&
+      Number.isFinite(parsed.dailyGoal) &&
+      parsed.dailyGoal >= 5
+        ? Math.floor(parsed.dailyGoal)
+        : fallback.dailyGoal;
+    const soundEnabled =
+      typeof parsed.soundEnabled === "boolean" ? parsed.soundEnabled : fallback.soundEnabled;
+
     return {
       ...fallback,
       ...parsed,
@@ -146,6 +179,12 @@ export function loadLocalState(
       pendingMaterials: Array.isArray(parsed.pendingMaterials) ? parsed.pendingMaterials : [],
       remoteProfile: parsed.remoteProfile ?? null,
       answeredToday,
+      locale,
+      xp,
+      dailyGoal,
+      soundEnabled,
+      questsDate: syncedQuests.questsDate,
+      quests: syncedQuests.quests,
     };
   } catch {
     return fallback;

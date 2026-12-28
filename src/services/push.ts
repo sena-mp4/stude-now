@@ -9,14 +9,23 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return out;
 }
 
+export type PushSubscribeCode =
+  | "vapid_missing"
+  | "unsupported"
+  | "permission_denied"
+  | "subscribed"
+  | "error";
+
 export async function subscribeToWebPush(): Promise<{
   ok: boolean;
+  code: PushSubscribeCode;
   message: string;
 }> {
   const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   if (!vapidPublicKey) {
     return {
       ok: false,
+      code: "vapid_missing",
       message: "Web Push indisponível no modo demonstração (chave VAPID ausente).",
     };
   }
@@ -24,6 +33,7 @@ export async function subscribeToWebPush(): Promise<{
   if (typeof window === "undefined" || !("serviceWorker" in navigator) || !("PushManager" in window)) {
     return {
       ok: false,
+      code: "unsupported",
       message: "Este navegador não suporta notificações Web Push.",
     };
   }
@@ -32,6 +42,7 @@ export async function subscribeToWebPush(): Promise<{
   if (permission !== "granted") {
     return {
       ok: false,
+      code: "permission_denied",
       message: "Permissão de notificação negada no navegador.",
     };
   }
@@ -56,12 +67,14 @@ export async function subscribeToWebPush(): Promise<{
   if (!res.ok) {
     return {
       ok: false,
+      code: "error",
       message: "Não foi possível salvar a inscrição de lembretes.",
     };
   }
 
   return {
     ok: true,
+    code: "subscribed",
     message: "Lembretes ativados.",
   };
 }

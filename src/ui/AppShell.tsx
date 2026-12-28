@@ -1,9 +1,14 @@
 "use client";
 
+import { Volume2, VolumeX, Zap } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { loadLocalState } from "@/services/local-store";
+import { useI18n } from "@/i18n/context";
+import { loadLocalState, saveLocalState } from "@/services/local-store";
+import { playSfx } from "@/services/sfx";
+import { LanguageSelector } from "./LanguageSelector";
+import { MascotCompanion } from "./MascotCompanion";
 import { OnboardingModal } from "./OnboardingModal";
 import {
   SketchBrandIcon,
@@ -16,7 +21,6 @@ import { ThemeToggle } from "./ThemeToggle";
 
 interface NavItem {
   href: string;
-  label: string;
   key: "home" | "study" | "account";
   match: (pathname: string) => boolean;
 }
@@ -24,19 +28,16 @@ interface NavItem {
 const NAV_ITEMS: readonly NavItem[] = [
   {
     href: "/",
-    label: "Início",
     key: "home",
     match: (p) => p === "/",
   },
   {
     href: "/estudar",
-    label: "Estudar",
     key: "study",
     match: (p) => p.startsWith("/estudar") || p.startsWith("/painel") || p.startsWith("/t/"),
   },
   {
     href: "/conta",
-    label: "Conta",
     key: "account",
     match: (p) => p.startsWith("/conta"),
   },
@@ -54,25 +55,42 @@ interface AppShellProps {
 
 export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname() || "/";
-  const [streak, setStreak] = useState({ count: 0, freezeAvailable: true });
+  const { t } = useI18n();
+  const [hud, setHud] = useState({
+    count: 0,
+    freezeAvailable: true,
+    xp: 0,
+    soundEnabled: true,
+  });
 
   useEffect(() => {
-    const syncStreak = () => {
+    const syncHud = () => {
       const state = loadLocalState();
-      setStreak({
+      setHud({
         count: state.streak.count,
         freezeAvailable: state.streak.freezeAvailable,
+        xp: state.xp,
+        soundEnabled: state.soundEnabled,
       });
     };
 
-    syncStreak();
-    window.addEventListener("storage", syncStreak);
-    window.addEventListener("studenow:state", syncStreak);
+    syncHud();
+    window.addEventListener("storage", syncHud);
+    window.addEventListener("studenow:state", syncHud);
     return () => {
-      window.removeEventListener("storage", syncStreak);
-      window.removeEventListener("studenow:state", syncStreak);
+      window.removeEventListener("storage", syncHud);
+      window.removeEventListener("studenow:state", syncHud);
     };
   }, [pathname]);
+
+  function toggleSound() {
+    const current = loadLocalState();
+    const nextSound = !current.soundEnabled;
+    saveLocalState({ ...current, soundEnabled: nextSound });
+    if (nextSound) {
+      playSfx("tap", true);
+    }
+  }
 
   const suppressAutoOnboarding = pathname.startsWith("/t/");
 
@@ -80,102 +98,139 @@ export function AppShell({ children }: AppShellProps) {
     <div className="flex min-h-dvh w-full text-[var(--ink)]">
       {!suppressAutoOnboarding && <OnboardingModal />}
 
-      {/* Desktop Sidebar */}
-      <aside className="hidden w-[224px] shrink-0 border-r-2 border-[var(--line)] bg-[var(--surface)]/90 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-between lg:px-4 lg:py-6">
-        <div className="space-y-7">
+      {/* Desktop Sidebar (left navigation rail with strictly 3 nav tabs) */}
+      <aside className="hidden w-[244px] shrink-0 border-r-2 border-[var(--line)] bg-[var(--surface)]/95 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-between lg:px-4 lg:py-5">
+        <div className="space-y-6">
           <Link
             href="/"
-            className="flex min-h-[44px] items-center gap-2.5 px-2 font-serif text-2xl font-semibold tracking-tight text-[var(--ink)]"
+            className="flex min-h-[44px] items-center justify-between gap-2 px-2 font-serif text-2xl font-bold tracking-tight text-[var(--ink)]"
           >
-            <SketchBrandIcon className="h-8 w-8 shrink-0" />
-            <span>stude.now</span>
+            <span className="flex items-center gap-2.5">
+              <SketchBrandIcon className="h-8 w-8 shrink-0" />
+              <span>{t.common.brandName}</span>
+            </span>
+            <MascotCompanion mood="idle" size="sm" />
           </Link>
 
-          <nav className="space-y-2" aria-label="Navegação principal">
-            {NAV_ITEMS.map(({ href, label, key, match }) => {
+          <nav className="space-y-2" aria-label={t.nav.primaryAria}>
+            {NAV_ITEMS.map(({ href, key, match }) => {
               const active = match(pathname);
+              const label = t.nav[key];
               return (
                 <Link
                   key={href}
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-[48px] items-center gap-3 rounded-2xl border-2 px-3.5 text-sm font-bold transition-colors ${
+                  onClick={() => playSfx("tap", hud.soundEnabled)}
+                  className={`flex min-h-[48px] items-center gap-3 rounded-2xl border-2 px-3.5 text-sm font-extrabold transition-colors ${
                     active
-                      ? "border-[var(--emerald)] bg-[var(--emerald-soft)] text-[var(--emerald-ink)]"
+                      ? "border-[var(--cobalt-accent)] bg-[var(--cobalt-soft)] text-[var(--cobalt-ink)]"
                       : "border-transparent text-[var(--ink-soft)] hover:border-[var(--line)] hover:bg-[var(--paper)] hover:text-[var(--ink)]"
                   }`}
                 >
                   <NavIcon itemKey={key} active={active} />
-                  <span>{label}</span>
+                  <span className="truncate">{label}</span>
                 </Link>
               );
             })}
           </nav>
         </div>
 
-        <div className="space-y-3 border-t-2 border-[var(--line)] pt-4">
-          <div className="flex items-center justify-between px-1">
+        <div className="space-y-2.5 border-t-2 border-[var(--line)] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 px-1">
             <StreakBadge
               compact
-              count={streak.count}
-              freezeAvailable={streak.freezeAvailable}
+              count={hud.count}
+              freezeAvailable={hud.freezeAvailable}
             />
+            <span className="inline-flex min-h-[34px] items-center gap-1 rounded-full border-2 border-[var(--amber)] bg-[var(--amber-soft)] px-2.5 py-0.5 font-mono text-xs font-extrabold text-[var(--amber-ink)]">
+              <Zap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>
+                {hud.xp} {t.common.xpUnit}
+              </span>
+            </span>
           </div>
+
+          <LanguageSelector compact />
+
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-label={t.common.soundToggleAria}
+            className="tactile-btn flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-3 text-xs font-bold text-[var(--ink)]"
+          >
+            {hud.soundEnabled ? (
+              <Volume2 className="h-4 w-4 shrink-0 text-[var(--emerald-ink)]" aria-hidden="true" />
+            ) : (
+              <VolumeX className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
+            )}
+            <span className="truncate">
+              {hud.soundEnabled ? t.common.soundOn : t.common.soundOff}
+            </span>
+          </button>
+
           <ThemeToggle showLabel />
         </div>
       </aside>
 
       {/* Main Column */}
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
-        {/* Mobile Slim Top Bar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b-2 border-[var(--line)] bg-[var(--surface)]/95 px-4 py-2.5 backdrop-blur-sm lg:hidden">
+        {/* Mobile Slim Sticky Top Bar (Strictly compact for 320px/390px viewports) */}
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b-2 border-[var(--line)] bg-[var(--surface)]/95 px-3 py-2 backdrop-blur-sm sm:px-4 lg:hidden">
           <Link
             href="/"
-            className="flex min-h-[44px] items-center gap-2 truncate font-serif text-xl font-semibold tracking-tight text-[var(--ink)]"
+            className="flex min-h-[44px] min-w-0 items-center gap-2 font-serif text-lg font-bold tracking-tight text-[var(--ink)] sm:text-xl"
           >
-            <SketchBrandIcon className="h-7 w-7 shrink-0" />
-            <span>stude.now</span>
+            <SketchBrandIcon className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
+            <span className="truncate">{t.common.brandName}</span>
           </Link>
-          <div className="flex shrink-0 items-center gap-2">
+
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <StreakBadge
               compact
-              count={streak.count}
-              freezeAvailable={streak.freezeAvailable}
+              count={hud.count}
+              freezeAvailable={hud.freezeAvailable}
             />
+            <span className="hidden items-center gap-1 rounded-full border-2 border-[var(--amber)] bg-[var(--amber-soft)] px-2.5 py-0.5 font-mono text-xs font-extrabold text-[var(--amber-ink)] min-[360px]:inline-flex">
+              <Zap className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span>{hud.xp}</span>
+            </span>
             <ThemeToggle />
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 overflow-x-hidden px-4 py-5 pb-24 sm:px-6 lg:px-10 lg:py-8 lg:pb-12">
+        <main className="min-w-0 flex-1 overflow-x-clip px-3 py-5 pb-24 sm:px-6 lg:px-10 lg:py-8 lg:pb-12">
           {children}
         </main>
 
         {/* Mobile Bottom Tab Bar — Strictly 3 Tabs */}
         <nav
-          aria-label="Navegação inferior"
-          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t-2 border-[var(--line)] bg-[var(--surface)]/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:hidden"
+          aria-label={t.nav.bottomAria}
+          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t-2 border-[var(--line)] bg-[var(--surface)]/95 px-1.5 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:hidden"
         >
-          {NAV_ITEMS.map(({ href, label, key, match }) => {
+          {NAV_ITEMS.map(({ href, key, match }) => {
             const active = match(pathname);
+            const label = t.nav[key];
             return (
               <Link
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-2xl px-2 py-1.5 text-xs font-bold transition-colors ${
+                onClick={() => playSfx("tap", hud.soundEnabled)}
+                className={`relative flex min-h-[60px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-xs font-extrabold transition-colors ${
                   active
-                    ? "text-[var(--emerald-ink)]"
+                    ? "text-[var(--cobalt-ink)]"
                     : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
                 }`}
               >
                 <span
-                  className={`flex items-center justify-center rounded-xl px-4 py-1 transition-colors ${
-                    active ? "bg-[var(--emerald-soft)]" : ""
+                  className={`flex items-center justify-center rounded-xl px-3.5 py-1 transition-colors ${
+                    active ? "bg-[var(--cobalt-soft)]" : ""
                   }`}
                 >
                   <NavIcon itemKey={key} active={active} />
                 </span>
-                <span>{label}</span>
+                <span className="max-w-full truncate leading-snug">{label}</span>
               </Link>
             );
           })}

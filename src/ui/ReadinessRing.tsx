@@ -15,7 +15,7 @@ export function ReadinessRing({ percent, label, size = 72 }: ReadinessRingProps)
   const displayPercent = Math.round(clamped * 100);
 
   return (
-    <div className="flex items-center gap-3.5">
+    <div className="flex min-w-0 items-center gap-3">
       <div className="relative shrink-0" style={{ width: size, height: size }}>
         <svg
           width={size}
@@ -24,7 +24,6 @@ export function ReadinessRing({ percent, label, size = 72 }: ReadinessRingProps)
           className="-rotate-90"
           aria-hidden="true"
         >
-          {/* Subtle hand-drawn outer guide */}
           <circle
             cx={size / 2}
             cy={size / 2}
@@ -38,25 +37,27 @@ export function ReadinessRing({ percent, label, size = 72 }: ReadinessRingProps)
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="var(--emerald)"
+            stroke="var(--emerald-bright)"
             strokeWidth={stroke}
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={offset}
-            className="transition-all duration-300"
+            className="transition-[stroke-dashoffset] duration-300"
           />
         </svg>
         <span
           className={`pointer-events-none absolute inset-0 flex items-center justify-center font-mono font-bold text-[var(--ink)] ${
-            size >= 64 ? "text-base" : "text-xs"
+            size >= 64 ? "text-sm" : "text-xs"
           }`}
         >
           {displayPercent}%
         </span>
       </div>
 
-      <div className="min-w-0">
-        <p className="text-sm font-bold leading-snug text-[var(--ink)]">{label}</p>
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-extrabold leading-snug text-[var(--ink)] sm:text-sm">
+          {label}
+        </p>
       </div>
     </div>
   );

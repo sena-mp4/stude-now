@@ -1,3 +1,4 @@
+import { LOCALE_META, type Locale } from "@/i18n";
 import type { AreaId } from "./areas";
 
 const BASE_RULES = `
@@ -14,6 +15,14 @@ Regras obrigatórias para cada questão:
 - Sempre que o material envolver fórmulas, equações ou cálculos, use notação LaTeX entre $...$, marque has_latex como true e confira o cálculo passo a passo antes de definir correct_index.
 Retorne exclusivamente um array JSON válido seguindo o schema solicitado.
 `.trim();
+
+function buildLocaleInstruction(locale: Locale): string {
+  if (locale === "pt-BR") {
+    return "Idioma de saída: escreva title_tag, stem, hint, options e explanation em português brasileiro natural.";
+  }
+  const meta = LOCALE_META[locale];
+  return `Output language requirement: Write title_tag, stem, hint, options, and explanation strictly in ${meta.englishName} (${meta.nativeName}). Keep source_excerpt as an exact verbatim excerpt copied directly from the user's source material without translating or paraphrasing it.`;
+}
 
 const AREA_CALIBRATION: Record<AreaId, string> = {
   psicologia:
@@ -32,9 +41,12 @@ export function buildGenerationPrompt(input: {
   text?: string;
   avoidTitles?: string[];
   avoidStems?: string[];
+  locale?: Locale;
 }): string {
+  const locale = input.locale ?? "pt-BR";
   const parts = [
     BASE_RULES,
+    buildLocaleInstruction(locale),
     AREA_CALIBRATION[input.area],
     `Gere exatamente ${input.count} questão(ões).`,
   ];

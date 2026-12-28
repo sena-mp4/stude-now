@@ -17,6 +17,11 @@ export function getEnvFlags() {
   const resendKey = readEnv("RESEND_API_KEY");
   const mpToken = readEnv("MERCADOPAGO_ACCESS_TOKEN");
   const mpWebhookSecret = readEnv("MERCADOPAGO_WEBHOOK_SECRET");
+  const stripeSecret = readEnv("STRIPE_SECRET_KEY");
+  const stripeWebhookSecret = readEnv("STRIPE_WEBHOOK_SECRET");
+  const polarToken = readEnv("POLAR_ACCESS_TOKEN");
+  const polarWebhookSecret = readEnv("POLAR_WEBHOOK_SECRET");
+  const polarProductMap = readEnv("POLAR_PRODUCT_MAP_JSON");
 
   return {
     hasSupabase: Boolean(supabaseUrl && supabaseAnon),
@@ -28,6 +33,10 @@ export function getEnvFlags() {
     resendFromEmail: readEnv("RESEND_FROM_EMAIL") || "stude.now <oi@stude.now>",
     hasMercadoPago: Boolean(mpToken),
     hasMercadoPagoWebhookSecret: Boolean(mpWebhookSecret),
+    hasStripe: Boolean(stripeSecret),
+    hasStripeWebhookSecret: Boolean(stripeWebhookSecret),
+    hasPolar: Boolean(polarToken && polarProductMap),
+    hasPolarWebhookSecret: Boolean(polarWebhookSecret),
     geminiModel: readEnv("GEMINI_MODEL") || "gemini-3.5-flash-lite",
     appUrl: readEnv("NEXT_PUBLIC_APP_URL") || "http://localhost:5173",
   };

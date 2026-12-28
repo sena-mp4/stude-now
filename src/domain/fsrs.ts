@@ -1,4 +1,5 @@
 import { DefaultScheduler, Rating } from "ts-fsrs";
+import { getDictionary, interpolate, type Locale } from "@/i18n";
 
 export type FsrsRatingKey = "errei" | "dificil" | "bom" | "facil";
 
@@ -149,15 +150,20 @@ export function deserializeCard(raw: SerializedCard): FsrsCard {
   };
 }
 
-export function formatDueDelta(due: Date, now: Date = new Date()): string {
+export function formatDueDelta(
+  due: Date,
+  now: Date = new Date(),
+  locale: Locale = "pt-BR",
+): string {
+  const { quiz } = getDictionary(locale);
   const diffMs = Math.max(0, due.getTime() - now.getTime());
   const minutes = Math.round(diffMs / 60_000);
-  if (minutes < 1) return "agora";
-  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 1) return quiz.dueNow;
+  if (minutes < 60) return interpolate(quiz.dueMin, { n: minutes });
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} h`;
+  if (hours < 24) return interpolate(quiz.dueHours, { n: hours });
   const days = Math.round(hours / 24);
-  if (days < 30) return `${days} d`;
+  if (days < 30) return interpolate(quiz.dueDays, { n: days });
   const months = Math.round(days / 30);
-  return `${months} m`;
+  return interpolate(quiz.dueMonths, { n: months });
 }
