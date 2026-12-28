@@ -231,8 +231,9 @@ export function CaptureBox({
         if (!turnstileWidgetIdRef.current) {
           turnstileWidgetIdRef.current = api.render(host, {
             sitekey: TURNSTILE_SITE_KEY,
+            action: "generate",
             execution: "execute",
-            appearance: "execute",
+            appearance: "interaction-only",
             callback: (token: string) => {
               turnstileCallbacksRef.current?.resolve(token || undefined);
             },
@@ -442,6 +443,17 @@ export function CaptureBox({
       onPendingSaved(pendingMaterial, pendingLegacy);
       setStatus(t.capture.offlineSavedStatus);
     } finally {
+      if (
+        turnstileWidgetIdRef.current &&
+        typeof window !== "undefined" &&
+        window.turnstile
+      ) {
+        try {
+          window.turnstile.reset(turnstileWidgetIdRef.current);
+        } catch {
+          // ignore reset error
+        }
+      }
       setBusy(false);
     }
   }
@@ -726,7 +738,7 @@ export function CaptureBox({
       )}
 
       {TURNSTILE_SITE_KEY && (
-        <div ref={turnstileHostRef} className="h-0 overflow-hidden" aria-hidden="true" />
+        <div ref={turnstileHostRef} className="flex justify-center empty:hidden" />
       )}
 
       {status && (

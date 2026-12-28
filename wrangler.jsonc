@@ -21,6 +21,7 @@
     "NEXT_PUBLIC_SUPABASE_URL": "https://mmjyhdtdzzmpewzwublh.supabase.co",
     "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_hufGg2aJYakZOdI7wllXHg__0cdj2qz",
     "NEXT_PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAHDWudwVlVA7GFZL",
+    "TURNSTILE_HOSTNAMES": "stude-now.estudo-sistema.workers.dev",
     "NEXT_PUBLIC_VAPID_PUBLIC_KEY": "BMOV0_SWwvpPzyOONvFTtAqoMwG5MBMw8aU_5a4kDHesOovTXAlu1kOWxEHrDi_AwulE2ks7Nj_saUWIx4jFeBc",
     "NEXT_PUBLIC_APP_URL": "https://stude-now.estudo-sistema.workers.dev",
     "GEMINI_MODEL": "gemini-3.5-flash-lite",
