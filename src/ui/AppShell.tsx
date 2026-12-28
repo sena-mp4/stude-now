@@ -7,18 +7,17 @@ import { useI18n } from "@/i18n/context";
 import { loadLocalState, saveLocalState } from "@/services/local-store";
 import { playSfx } from "@/services/sfx";
 import { LanguageSelector } from "./LanguageSelector";
-import { MascotCompanion } from "./MascotCompanion";
 import { OnboardingModal } from "./OnboardingModal";
 import {
   PixelAccountIcon,
   PixelBoltIcon,
   PixelBrandIcon,
+  PixelFlameIcon,
   PixelHomeIcon,
   PixelStudyIcon,
   PixelVolumeOffIcon,
   PixelVolumeOnIcon,
 } from "./PixelIcons";
-import { StreakBadge } from "./StreakBadge";
 import { ThemeToggle } from "./ThemeToggle";
 
 interface NavItem {
@@ -104,20 +103,17 @@ export function AppShell({ children }: AppShellProps) {
       {!suppressAutoOnboarding && <OnboardingModal />}
 
       {/* Desktop Sidebar (left navigation rail with strictly 3 nav tabs) */}
-      <aside className="hidden w-[244px] shrink-0 border-r-2 border-[var(--line)] bg-[var(--surface)]/95 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-between lg:px-4 lg:py-5">
+      <aside className="hidden w-[236px] shrink-0 border-r border-[var(--line)] bg-[var(--surface)] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-between lg:px-4 lg:py-5">
         <div className="space-y-6">
           <Link
             href="/"
-            className="flex min-h-[44px] items-center justify-between gap-2 px-2 font-serif text-2xl font-bold tracking-tight text-[var(--ink)]"
+            className="flex min-h-[44px] items-center gap-2.5 px-2 font-serif text-xl font-semibold tracking-tight text-[var(--ink)]"
           >
-            <span className="flex items-center gap-2.5">
-              <PixelBrandIcon className="h-8 w-8 shrink-0" />
-              <span>{t.common.brandName}</span>
-            </span>
-            <MascotCompanion mood="idle" size="sm" />
+            <PixelBrandIcon className="h-7 w-7 shrink-0" />
+            <span>{t.common.brandName}</span>
           </Link>
 
-          <nav className="space-y-2" aria-label={t.nav.primaryAria}>
+          <nav className="space-y-1" aria-label={t.nav.primaryAria}>
             {NAV_ITEMS.map(({ href, key, match }) => {
               const active = match(pathname);
               const label = t.nav[key];
@@ -127,10 +123,10 @@ export function AppShell({ children }: AppShellProps) {
                   href={href}
                   aria-current={active ? "page" : undefined}
                   onClick={() => playSfx("tap", hud.soundEnabled)}
-                  className={`flex min-h-[48px] items-center gap-3 rounded-2xl border-2 px-3.5 text-sm font-extrabold transition-colors ${
+                  className={`flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm transition-colors ${
                     active
-                      ? "border-[var(--cobalt-accent)] bg-[var(--cobalt-soft)] text-[var(--cobalt-ink)]"
-                      : "border-transparent text-[var(--ink-soft)] hover:border-[var(--line)] hover:bg-[var(--paper)] hover:text-[var(--ink)]"
+                      ? "bg-[var(--cobalt-soft)] font-semibold text-[var(--cobalt-ink)]"
+                      : "font-medium text-[var(--ink-soft)] hover:bg-[var(--paper)] hover:text-[var(--ink)]"
                   }`}
                 >
                   <NavIcon itemKey={key} active={active} />
@@ -141,15 +137,14 @@ export function AppShell({ children }: AppShellProps) {
           </nav>
         </div>
 
-        <div className="space-y-2.5 border-t-2 border-[var(--line)] pt-4">
-          <div className="flex flex-wrap items-center justify-between gap-1.5 px-1">
-            <StreakBadge
-              compact
-              count={hud.count}
-              freezeAvailable={hud.freezeAvailable}
-            />
-            <span className="inline-flex min-h-[34px] items-center gap-1 rounded-full border-2 border-[var(--amber)] bg-[var(--amber-soft)] px-2.5 py-0.5 font-mono text-xs font-extrabold text-[var(--amber-ink)]">
-              <PixelBoltIcon className="h-3.5 w-3.5 shrink-0" />
+        <div className="space-y-2 border-t border-[var(--line)] pt-4">
+          <div className="flex items-center justify-between px-2 font-mono text-xs tabular-nums text-[var(--ink-soft)]">
+            <span className="inline-flex items-center gap-1.5">
+              <PixelFlameIcon active={hud.count > 0} className="h-4 w-4 shrink-0" />
+              <span>{hud.count}d</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <PixelBoltIcon className="h-4 w-4 shrink-0 text-[var(--amber-ink)]" />
               <span>
                 {hud.xp} {t.common.xpUnit}
               </span>
@@ -162,7 +157,7 @@ export function AppShell({ children }: AppShellProps) {
             type="button"
             onClick={toggleSound}
             aria-label={t.common.soundToggleAria}
-            className="tactile-btn flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-3 text-xs font-bold text-[var(--ink)]"
+            className="tactile-btn flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] hover:bg-[var(--paper)]"
           >
             {hud.soundEnabled ? (
               <PixelVolumeOnIcon className="h-4 w-4 shrink-0 text-[var(--emerald-ink)]" />
@@ -180,47 +175,52 @@ export function AppShell({ children }: AppShellProps) {
 
       {/* Main Column */}
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
-        {/* Mobile Slim Sticky Top Bar (Strictly compact for 320px/390px viewports) */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b-2 border-[var(--line)] bg-[var(--surface)]/95 px-3 py-2 backdrop-blur-sm sm:px-4 lg:hidden">
+        {/* Mobile Slim Sticky Top Bar */}
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:px-4 lg:hidden">
           <Link
             href="/"
-            className="flex min-h-[44px] min-w-0 items-center gap-2 font-serif text-lg font-bold tracking-tight text-[var(--ink)] sm:text-xl"
+            className="flex min-h-[44px] min-w-0 items-center gap-2 font-serif text-lg font-semibold tracking-tight text-[var(--ink)]"
           >
-            <PixelBrandIcon className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
+            <PixelBrandIcon className="h-6 w-6 shrink-0" />
             <span className="truncate">{t.common.brandName}</span>
           </Link>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <StreakBadge
-              compact
-              count={hud.count}
-              freezeAvailable={hud.freezeAvailable}
-            />
-            <span className="hidden items-center gap-1 rounded-full border-2 border-[var(--amber)] bg-[var(--amber-soft)] px-2.5 py-0.5 font-mono text-xs font-extrabold text-[var(--amber-ink)] min-[360px]:inline-flex">
-              <PixelBoltIcon className="h-3.5 w-3.5 shrink-0" />
+          <div className="flex shrink-0 items-center gap-3 font-mono text-xs tabular-nums text-[var(--ink-soft)]">
+            <span
+              className="inline-flex items-center gap-1"
+              aria-label={`${hud.count} ${hud.count === 1 ? t.common.streakDaySingular : t.common.streakDayPlural}`}
+            >
+              <PixelFlameIcon active={hud.count > 0} className="h-4 w-4 shrink-0" />
+              <span>{hud.count}</span>
+            </span>
+            <span
+              className="hidden items-center gap-1 min-[360px]:inline-flex"
+              aria-label={`${hud.xp} ${t.common.xpUnit}`}
+            >
+              <PixelBoltIcon className="h-4 w-4 shrink-0 text-[var(--amber-ink)]" />
               <span>{hud.xp}</span>
             </span>
             <ThemeToggle />
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 overflow-x-clip px-3 py-5 pb-6 sm:px-6 lg:px-10 lg:py-8 lg:pb-8">
+        <main className="min-w-0 flex-1 overflow-x-clip px-4 py-6 pb-8 sm:px-6 lg:px-10 lg:py-8">
           {children}
         </main>
 
-        <footer className="border-t border-[var(--line)]/80 px-3 pt-3 pb-24 text-xs text-[var(--ink-muted)] sm:px-6 lg:px-10 lg:pb-8">
+        <footer className="border-t border-[var(--line)] px-4 pt-3 pb-24 text-xs text-[var(--ink-muted)] sm:px-6 lg:px-10 lg:pb-8">
           <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <span>{t.common.brandName}</span>
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/privacidade"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 font-bold underline-offset-4 hover:text-[var(--ink)] hover:underline"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 font-medium underline-offset-4 hover:text-[var(--ink)] hover:underline"
               >
                 {t.legal.footerPrivacy}
               </Link>
               <Link
                 href="/termos"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 font-bold underline-offset-4 hover:text-[var(--ink)] hover:underline"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 font-medium underline-offset-4 hover:text-[var(--ink)] hover:underline"
               >
                 {t.legal.footerTerms}
               </Link>
@@ -231,7 +231,7 @@ export function AppShell({ children }: AppShellProps) {
         {/* Mobile Bottom Tab Bar — Strictly 3 Tabs */}
         <nav
           aria-label={t.nav.bottomAria}
-          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t-2 border-[var(--line)] bg-[var(--surface)]/95 px-1.5 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-[var(--line)] bg-[var(--surface)] px-2 pb-[env(safe-area-inset-bottom)] lg:hidden"
         >
           {NAV_ITEMS.map(({ href, key, match }) => {
             const active = match(pathname);
@@ -242,20 +242,20 @@ export function AppShell({ children }: AppShellProps) {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 onClick={() => playSfx("tap", hud.soundEnabled)}
-                className={`relative flex min-h-[60px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-xs font-extrabold transition-colors ${
+                className={`relative flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-1 py-2 text-xs transition-colors ${
                   active
-                    ? "text-[var(--cobalt-ink)]"
-                    : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                    ? "font-semibold text-[var(--cobalt-ink)]"
+                    : "font-medium text-[var(--ink-muted)] hover:text-[var(--ink)]"
                 }`}
               >
-                <span
-                  className={`flex items-center justify-center rounded-xl px-3.5 py-1 transition-colors ${
-                    active ? "bg-[var(--cobalt-soft)]" : ""
-                  }`}
-                >
-                  <NavIcon itemKey={key} active={active} />
-                </span>
-                <span className="max-w-full truncate leading-snug">{label}</span>
+                {active && (
+                  <span
+                    className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-[var(--cobalt-ink)]"
+                    aria-hidden="true"
+                  />
+                )}
+                <NavIcon itemKey={key} active={active} />
+                <span className="max-w-full truncate leading-none">{label}</span>
               </Link>
             );
           })}

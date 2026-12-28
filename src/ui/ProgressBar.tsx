@@ -8,7 +8,7 @@ interface ProgressBarProps {
 }
 
 /**
- * Glossy 3D pill progress bar.
+ * Flat progress bar.
  * Starts visibly filled (18%) on step 1 for instant momentum.
  */
 export function ProgressBar({ answered, total }: ProgressBarProps) {
@@ -23,31 +23,27 @@ export function ProgressBar({ answered, total }: ProgressBarProps) {
       className="space-y-1.5"
       aria-label={tr(t.quiz.progressAria, { percent })}
     >
-      <div className="flex items-center justify-between gap-2 text-xs font-extrabold text-[var(--ink-soft)]">
-        <span>{tr(t.quiz.progressStep, { current: currentStep, total: safeTotal })}</span>
-        <span className="font-mono text-[var(--emerald-ink)]">{percent}%</span>
+      <div className="flex items-center justify-between gap-2 text-xs text-[var(--ink-soft)]">
+        <span className="font-medium">
+          {tr(t.quiz.progressStep, { current: currentStep, total: safeTotal })}
+        </span>
+        <span className="font-mono tabular-nums text-[var(--emerald-ink)]">{percent}%</span>
       </div>
 
       <div
-        className="relative h-4 w-full overflow-hidden rounded-full border-2 border-[var(--line-strong)] bg-[var(--paper-elevated)] p-0.5 select-none"
+        className="relative h-2 w-full overflow-hidden rounded-full bg-[var(--paper-elevated)] select-none"
         role="progressbar"
         aria-valuenow={percent}
         aria-valuemin={0}
         aria-valuemax={100}
       >
         <div
-          className="relative h-full rounded-full transition-[width] duration-300 ease-out"
+          className="h-full rounded-full transition-[width] duration-300 ease-out"
           style={{
             width: `${percent}%`,
-            backgroundColor: "var(--emerald-bright)",
+            backgroundColor: "var(--emerald)",
           }}
-        >
-          {/* Specular gloss strip */}
-          <span
-            className="pointer-events-none absolute inset-x-2 top-0.5 h-1 rounded-full bg-white/40"
-            aria-hidden="true"
-          />
-        </div>
+        />
       </div>
     </div>
   );

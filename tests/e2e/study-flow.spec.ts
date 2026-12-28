@@ -854,10 +854,8 @@ test.describe("M4 Audit: Legal compliance, security headers, 5s UX, CaptureBox l
     await page.goto("/");
     await dismissOnboardingIfPresent(page);
 
-    // 5-second value cues visible immediately with CaptureBox and 0 area cards
-    const cues = page.getByTestId("home-value-cues");
-    await expect(cues).toBeVisible();
-    await expect(cues.locator("li")).toHaveCount(3);
+    // 5-second material-first CaptureBox with 0 area cards
+    await expect(page.getByRole("tablist")).toBeVisible();
     await expect(page.locator("[data-testid^='area-btn-']")).toHaveCount(0);
 
     // Click through all 4 capture tabs cleanly

@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import {
   deserializeCard,
-  formatDueDelta,
   newCard,
   previewDue,
   serializeCard,
@@ -13,6 +12,7 @@ import type { StoredQuestion } from "@/domain/question";
 import { useI18n } from "@/i18n/context";
 import { loadLocalState, saveLocalState } from "@/services/local-store";
 import { playSfx } from "@/services/sfx";
+import { FsrsButtons } from "./FsrsButtons";
 import { MathText } from "./MathText";
 import { PixelArrowLeftIcon, PixelArrowRightIcon, PixelFlipIcon } from "./PixelIcons";
 import { SourceExcerpt } from "./SourceExcerpt";
@@ -26,7 +26,7 @@ interface FlashcardDeckProps {
 const RATINGS: readonly FsrsRatingKey[] = ["errei", "dificil", "bom", "facil"];
 
 export function FlashcardDeck({ questions, onExit, exitLabel }: FlashcardDeckProps) {
-  const { locale, t } = useI18n();
+  const { t } = useI18n();
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [done, setDone] = useState(false);
@@ -135,15 +135,15 @@ export function FlashcardDeck({ questions, onExit, exitLabel }: FlashcardDeckPro
 
   if (questions.length === 0) {
     return (
-      <div className="space-y-3 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-6 text-center shadow-[var(--shadow-paper)]">
-        <p className="text-sm font-extrabold text-[var(--ink-soft)]">
+      <div className="space-y-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-center">
+        <p className="text-sm font-medium text-[var(--ink-soft)]">
           {t.capture.noQuestionsGenerated}
         </p>
         {onExit && (
           <button
             type="button"
             onClick={onExit}
-            className="tactile-btn inline-flex min-h-[44px] items-center justify-center rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] px-5 py-2 text-xs font-extrabold text-[var(--ink)]"
+            className="tactile-btn inline-flex min-h-[44px] items-center justify-center rounded-xl border-[var(--line)] bg-[var(--paper)] px-5 py-2 text-xs font-medium text-[var(--ink)]"
           >
             {exitLabel ?? t.common.back}
           </button>
@@ -154,8 +154,8 @@ export function FlashcardDeck({ questions, onExit, exitLabel }: FlashcardDeckPro
 
   if (done) {
     return (
-      <div className="mx-auto max-w-2xl space-y-4 rounded-3xl border-2 border-[var(--emerald-bright)] bg-[var(--surface)] p-6 text-center shadow-[var(--shadow-card)]">
-        <h2 className="text-xl font-extrabold text-[var(--ink)]">{t.gamification.quests.doneBadge}</h2>
+      <div className="mx-auto max-w-2xl space-y-4 rounded-2xl border border-[var(--emerald)]/40 bg-[var(--surface)] p-6 text-center">
+        <h2 className="text-xl font-semibold text-[var(--ink)]">{t.gamification.quests.doneBadge}</h2>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
@@ -164,7 +164,7 @@ export function FlashcardDeck({ questions, onExit, exitLabel }: FlashcardDeckPro
               setFlipped(false);
               setDone(false);
             }}
-            className="tactile-btn inline-flex min-h-[48px] items-center justify-center rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-6 py-2 text-sm font-extrabold text-white"
+            className="tactile-btn inline-flex min-h-[44px] items-center justify-center rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-5 py-2 text-sm font-semibold text-white"
           >
             {t.quiz.doAnotherBatch}
           </button>
@@ -172,7 +172,7 @@ export function FlashcardDeck({ questions, onExit, exitLabel }: FlashcardDeckPro
             <button
               type="button"
               onClick={onExit}
-              className="tactile-btn inline-flex min-h-[48px] items-center justify-center rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] px-6 py-2 text-sm font-extrabold text-[var(--ink)]"
+              className="tactile-btn inline-flex min-h-[44px] items-center justify-center rounded-xl border-[var(--line)] bg-[var(--paper)] px-5 py-2 text-sm font-medium text-[var(--ink)]"
             >
               {exitLabel ?? t.common.back}
             </button>
@@ -184,30 +184,31 @@ export function FlashcardDeck({ questions, onExit, exitLabel }: FlashcardDeckPro
 
   if (!current) return null;
   const answerText = current.options[current.correct_index] ?? "";
-  const now = new Date();
 
   return (
     <div className="mx-auto max-w-2xl space-y-4" data-testid="flashcard-deck">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 shadow-[var(--shadow-paper)]">
-        {onExit && (
+      <div className="flex items-center justify-between gap-2">
+        {onExit ? (
           <button
             type="button"
             onClick={() => {
               playSfx("tap", soundEnabled);
               onExit();
             }}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2.5 text-xs font-extrabold text-[var(--ink-soft)] hover:bg-[var(--paper)] hover:text-[var(--ink)]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-xs font-medium text-[var(--ink-soft)] hover:text-[var(--ink)]"
           >
             <PixelArrowLeftIcon className="h-4 w-4 shrink-0" />
             <span>{exitLabel ?? t.common.back}</span>
           </button>
+        ) : (
+          <span />
         )}
-        <span className="font-mono text-xs font-extrabold text-[var(--ink-soft)]">
+        <span className="font-mono text-xs tabular-nums text-[var(--ink-muted)]">
           {index + 1} / {questions.length}
         </span>
       </div>
 
-      {/* Quizlet-style tactile flip card */}
+      {/* Flip card */}
       <div
         role="button"
         tabIndex={0}
@@ -224,35 +225,26 @@ export function FlashcardDeck({ questions, onExit, exitLabel }: FlashcardDeckPro
         }}
         data-testid="flashcard-surface"
         aria-pressed={flipped}
-        className="tactile-btn flex min-h-[260px] w-full cursor-pointer flex-col justify-between rounded-3xl border-2 border-[var(--line)] border-b-4 border-b-[var(--line-strong)] bg-[var(--surface)] p-5 text-left shadow-[var(--shadow-card)] sm:min-h-[300px] sm:p-7"
+        className="flex min-h-[260px] w-full cursor-pointer flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-left transition-colors hover:border-[var(--line-strong)] sm:min-h-[300px]"
       >
         <div className="flex w-full items-center justify-between gap-2">
-          <span
-            className={`max-w-[75%] break-words rounded-xl px-2.5 py-1 text-[11px] font-extrabold ${
-              flipped
-                ? "bg-[var(--emerald-soft)] text-[var(--emerald-ink)]"
-                : "bg-[var(--cobalt-soft)] text-[var(--cobalt-ink)]"
-            }`}
-          >
+          <span className="max-w-[75%] truncate font-mono text-xs text-[var(--ink-muted)]">
             {flipped ? t.quiz.correctFeedback : current.title_tag}
           </span>
-          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[var(--ink-muted)]">
-            <PixelFlipIcon className="h-4 w-4" />
-            <span className="hidden sm:inline">Space</span>
-          </span>
+          <PixelFlipIcon className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" />
         </div>
 
         <div className="my-4 w-full overflow-x-auto">
           {!flipped ? (
-            <p className="font-serif text-lg font-medium leading-relaxed text-[var(--ink)] sm:text-xl">
+            <p className="font-serif text-xl font-medium leading-relaxed text-[var(--ink)]">
               <MathText text={current.stem} enableLatex={current.has_latex} />
             </p>
           ) : (
             <div className="space-y-3">
-              <p className="text-base font-extrabold leading-snug text-[var(--emerald-ink)] sm:text-lg">
+              <p className="text-base font-semibold leading-snug text-[var(--emerald-ink)] sm:text-lg">
                 <MathText text={answerText} enableLatex={current.has_latex} />
               </p>
-              <p className="text-xs leading-relaxed text-[var(--ink-soft)] sm:text-sm">
+              <p className="text-sm leading-relaxed text-[var(--ink-soft)]">
                 <MathText text={current.explanation} enableLatex={current.has_latex} />
               </p>
               {current.source_excerpt && (
@@ -266,39 +258,12 @@ export function FlashcardDeck({ questions, onExit, exitLabel }: FlashcardDeckPro
           )}
         </div>
 
-        <div className="flex w-full items-center justify-center border-t border-dashed border-[var(--line)] pt-2.5 text-xs font-bold text-[var(--ink-muted)]">
-          {flipped ? "← / → · 1–4" : "↻"}
-        </div>
+        <div className="h-2" aria-hidden="true" />
       </div>
 
-      {/* FSRS quick rating when flipped */}
+      {/* Reuse FsrsButtons when flipped */}
       {flipped && previewDates && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {RATINGS.map((rating, idx) => {
-            const delta = formatDueDelta(previewDates[rating], now, locale);
-            const style =
-              rating === "errei"
-                ? "border-[var(--coral)] border-b-[var(--coral-dark)] bg-[var(--coral-soft)] text-[var(--coral-ink)]"
-                : rating === "dificil"
-                  ? "border-[var(--amber)] border-b-[var(--amber-dark)] bg-[var(--amber-soft)] text-[var(--amber-ink)]"
-                  : rating === "bom"
-                    ? "border-[var(--emerald)] border-b-[var(--emerald-dark)] bg-[var(--emerald-soft)] text-[var(--emerald-ink)]"
-                    : "border-[var(--cobalt)] border-b-[var(--cobalt-dark)] bg-[var(--cobalt-soft)] text-[var(--cobalt-ink)]";
-            return (
-              <button
-                key={rating}
-                type="button"
-                onClick={() => handleRate(rating)}
-                className={`tactile-btn flex min-h-[56px] flex-col items-center justify-center rounded-2xl px-2 py-2 text-xs font-extrabold ${style}`}
-              >
-                <span>
-                  {idx + 1}. {t.quiz.fsrs[rating]}
-                </span>
-                <span className="font-mono text-[10px] opacity-85">{delta}</span>
-              </button>
-            );
-          })}
-        </div>
+        <FsrsButtons previewDates={previewDates} onRate={handleRate} />
       )}
 
       {/* Prev / Next navigation */}
@@ -307,7 +272,7 @@ export function FlashcardDeck({ questions, onExit, exitLabel }: FlashcardDeckPro
           type="button"
           onClick={goPrev}
           disabled={index === 0}
-          className="tactile-btn inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-4 py-2 text-sm font-extrabold text-[var(--ink)] disabled:opacity-40"
+          className="tactile-btn inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--ink)] disabled:opacity-40"
         >
           <PixelArrowLeftIcon className="h-4 w-4" />
           <span>{t.common.back}</span>
@@ -315,7 +280,7 @@ export function FlashcardDeck({ questions, onExit, exitLabel }: FlashcardDeckPro
         <button
           type="button"
           onClick={goNext}
-          className="tactile-btn inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 py-2 text-sm font-extrabold text-white"
+          className="tactile-btn inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 py-2 text-sm font-semibold text-white"
         >
           <span>{index + 1 >= questions.length ? t.gamification.quests.doneBadge : "→"}</span>
           <PixelArrowRightIcon className="h-4 w-4" />

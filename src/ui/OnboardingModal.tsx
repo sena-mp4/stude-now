@@ -15,9 +15,9 @@ interface OnboardingModalProps {
 }
 
 const STEP_STYLES = [
-  { accent: "var(--emerald-soft)", icon: "mascot" as const },
-  { accent: "var(--cobalt-soft)", icon: "check" as const },
-  { accent: "var(--amber-soft)", icon: "flame" as const },
+  { icon: "mascot" as const },
+  { icon: "check" as const },
+  { icon: "flame" as const },
 ] as const;
 
 export function OnboardingModal({ forceOpen = false, onCloseExternal }: OnboardingModalProps) {
@@ -83,22 +83,20 @@ export function OnboardingModal({ forceOpen = false, onCloseExternal }: Onboardi
           finish();
         }
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/50 p-3 backdrop-blur-xs sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="onboarding-title"
       data-testid="onboarding-modal"
     >
-      <div className="animate-drawer-up max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl border-2 border-[var(--line-strong)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-7">
+      <div className="animate-drawer-up max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)]">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5" aria-hidden="true">
             {t.onboarding.steps.map((_, i) => (
               <span
                 key={i}
-                className={`h-2.5 rounded-full transition-all ${
-                  i === step
-                    ? "w-7 bg-[var(--emerald-bright)]"
-                    : "w-2.5 bg-[var(--line-strong)]"
+                className={`h-2 w-2 rounded-full transition-colors ${
+                  i === step ? "bg-[var(--emerald)]" : "bg-[var(--line-strong)]"
                 }`}
               />
             ))}
@@ -106,33 +104,30 @@ export function OnboardingModal({ forceOpen = false, onCloseExternal }: Onboardi
           <button
             type="button"
             onClick={finish}
-            className="tactile-btn min-h-[44px] rounded-xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] px-3.5 text-xs font-extrabold text-[var(--ink-soft)] hover:text-[var(--ink)]"
+            className="tactile-btn min-h-[44px] rounded-xl border-[var(--line)] bg-[var(--paper)] px-3.5 text-xs font-medium text-[var(--ink-soft)] hover:text-[var(--ink)]"
           >
             {t.onboarding.skip}
           </button>
         </div>
 
-        <div
-          className="mx-auto mt-4 flex h-20 w-20 items-center justify-center rounded-3xl border-2 border-[var(--line)] sm:mt-5 sm:h-24 sm:w-24"
-          style={{ backgroundColor: currentStyle.accent }}
-        >
+        <div className="mx-auto mt-6 flex h-16 w-16 items-center justify-center">
           {currentStyle.icon === "mascot" && <MascotCompanion mood="cheering" size="lg" />}
           {currentStyle.icon === "check" && (
-            <PixelCheckIcon className="h-10 w-10 text-[var(--cobalt-ink)] sm:h-11 sm:w-11" />
+            <PixelCheckIcon className="h-10 w-10 text-[var(--cobalt-ink)]" />
           )}
-          {currentStyle.icon === "flame" && <PixelFlameIcon active className="h-11 w-11 sm:h-12 sm:w-12" />}
+          {currentStyle.icon === "flame" && <PixelFlameIcon active className="h-10 w-10" />}
         </div>
 
-        <div className="mt-4 space-y-2 text-center sm:mt-5">
-          <h2 id="onboarding-title" className="text-xl font-extrabold text-[var(--ink)] sm:text-2xl">
+        <div className="mt-4 space-y-2 text-center">
+          <h2 id="onboarding-title" className="text-xl font-semibold text-[var(--ink)]">
             {currentStep.title}
           </h2>
-          <p className="text-sm font-medium leading-relaxed text-[var(--ink-soft)]">
+          <p className="text-sm leading-relaxed text-[var(--ink-soft)]">
             {currentStep.body}
           </p>
         </div>
 
-        <div className="mt-5 flex gap-2.5 sm:mt-6">
+        <div className="mt-6 flex gap-2.5">
           {step > 0 && (
             <button
               type="button"
@@ -140,7 +135,7 @@ export function OnboardingModal({ forceOpen = false, onCloseExternal }: Onboardi
                 playSfx("tap", loadLocalState().soundEnabled);
                 setStep((s) => s - 1);
               }}
-              className="tactile-btn min-h-[48px] flex-1 rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] px-4 text-sm font-extrabold text-[var(--ink)]"
+              className="tactile-btn min-h-[44px] flex-1 rounded-xl border-[var(--line)] bg-[var(--paper)] px-4 text-sm font-medium text-[var(--ink)]"
             >
               {t.onboarding.back}
             </button>
@@ -157,7 +152,7 @@ export function OnboardingModal({ forceOpen = false, onCloseExternal }: Onboardi
               }
             }}
             data-testid="onboarding-next"
-            className="tactile-btn min-h-[48px] flex-1 rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 text-sm font-extrabold text-white"
+            className="tactile-btn min-h-[44px] flex-1 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 text-sm font-semibold text-white"
           >
             {isLast ? t.onboarding.start : t.onboarding.next}
           </button>

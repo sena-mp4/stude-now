@@ -17,22 +17,22 @@ const ITEMS: ReadonlyArray<{
   {
     key: "errei",
     classes:
-      "border-[var(--coral)] border-b-[var(--coral-dark)] bg-[var(--coral-soft)] text-[var(--coral-ink)]",
+      "border-[var(--coral)]/40 bg-[var(--coral-soft)] text-[var(--coral-ink)] hover:border-[var(--coral)]",
   },
   {
     key: "dificil",
     classes:
-      "border-[var(--amber)] border-b-[var(--amber-dark)] bg-[var(--amber-soft)] text-[var(--amber-ink)]",
+      "border-[var(--amber)]/40 bg-[var(--amber-soft)] text-[var(--amber-ink)] hover:border-[var(--amber)]",
   },
   {
     key: "bom",
     classes:
-      "border-[var(--emerald)] border-b-[var(--emerald-dark)] bg-[var(--emerald-soft)] text-[var(--emerald-ink)]",
+      "border-[var(--emerald)]/40 bg-[var(--emerald-soft)] text-[var(--emerald-ink)] hover:border-[var(--emerald)]",
   },
   {
     key: "facil",
     classes:
-      "border-[var(--cobalt)] border-b-[var(--cobalt-dark)] bg-[var(--cobalt-soft)] text-[var(--cobalt-ink)]",
+      "border-[var(--cobalt)]/40 bg-[var(--cobalt-soft)] text-[var(--cobalt-ink)] hover:border-[var(--cobalt)]",
   },
 ];
 
@@ -41,8 +41,8 @@ export function FsrsButtons({ previewDates, now, onRate, disabled = false }: Fsr
   const refNow = now ?? new Date();
 
   return (
-    <div className="space-y-2.5" data-testid="fsrs-buttons">
-      <p className="text-center text-xs font-extrabold text-[var(--ink-muted)]">
+    <div className="space-y-2" data-testid="fsrs-buttons">
+      <p className="text-center text-xs font-medium text-[var(--ink-muted)]">
         {t.quiz.howWasRecall}
       </p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -56,12 +56,12 @@ export function FsrsButtons({ previewDates, now, onRate, disabled = false }: Fsr
               disabled={disabled || !previewDates}
               onClick={() => onRate(item.key)}
               data-testid={`fsrs-${item.key}`}
-              className={`tactile-btn flex min-h-[60px] min-w-0 flex-col items-center justify-center rounded-2xl px-2 py-2.5 text-center disabled:opacity-50 ${item.classes}`}
+              className={`tactile-btn flex min-h-[56px] min-w-0 flex-col items-center justify-center rounded-xl px-2 py-2 text-center disabled:opacity-50 ${item.classes}`}
             >
-              <span className="max-w-full truncate text-sm font-extrabold">
+              <span className="max-w-full truncate text-sm font-semibold">
                 {t.quiz.fsrs[item.key]}
               </span>
-              <span className="font-mono text-[11px] font-bold opacity-85">{delta}</span>
+              <span className="font-mono text-xs tabular-nums opacity-80">{delta}</span>
             </button>
           );
         })}

@@ -33,7 +33,6 @@ import {
 import { playSfx } from "@/services/sfx";
 import { fetchRemoteStudyData } from "@/services/sync";
 import { AppShell } from "@/ui/AppShell";
-import { DailyQuestsCard } from "@/ui/DailyQuestsCard";
 import { FlashcardDeck } from "@/ui/FlashcardDeck";
 import { PixelCardsIcon } from "@/ui/PixelIcons";
 import { QuizSession } from "@/ui/QuizSession";
@@ -389,15 +388,15 @@ export function StudyClient({
       <div className="mx-auto w-full max-w-4xl space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-1">
-            <h1 className="text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
+            <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
               {t.study.title}
             </h1>
-            <p className="text-sm font-medium text-[var(--ink-soft)]">{t.study.subtitle}</p>
+            <p className="text-sm text-[var(--ink-soft)]">{t.study.subtitle}</p>
           </div>
 
           <Link
             href="/"
-            className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 text-xs font-extrabold text-white sm:text-sm"
+            className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 text-sm font-semibold text-white"
           >
             <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{t.study.newMaterial}</span>
@@ -406,17 +405,17 @@ export function StudyClient({
 
         <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
           {/* Materials + Questions Aggregate */}
-          <section className="space-y-4 lg:col-span-7" data-testid="materials-aggregate">
+          <section className="space-y-3 lg:col-span-7" data-testid="materials-aggregate">
             {materialEntries.length === 0 ? (
               <div
-                className="space-y-4 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-6"
+                className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6"
                 data-testid="estudar-empty"
               >
-                <div className="space-y-1.5">
-                  <h2 className="text-xl font-extrabold text-[var(--ink)]">
+                <div className="space-y-1">
+                  <h2 className="text-lg font-semibold text-[var(--ink)]">
                     {t.study.emptyTitle}
                   </h2>
-                  <p className="text-sm font-medium text-[var(--ink-soft)]">
+                  <p className="text-sm text-[var(--ink-soft)]">
                     {t.study.emptyDesc}
                   </p>
                 </div>
@@ -424,7 +423,7 @@ export function StudyClient({
                 <div className="flex flex-wrap gap-2.5">
                   <Link
                     href="/"
-                    className="tactile-btn inline-flex min-h-[46px] items-center justify-center rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-5 text-sm font-extrabold text-white"
+                    className="tactile-btn inline-flex min-h-[44px] items-center justify-center rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-5 text-sm font-semibold text-white"
                   >
                     {t.study.sendFirstMaterial}
                   </Link>
@@ -432,7 +431,7 @@ export function StudyClient({
                     type="button"
                     onClick={startDemoPractice}
                     data-testid="start-demo-quiz-btn"
-                    className="tactile-btn inline-flex min-h-[46px] items-center gap-2 rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] px-4 text-sm font-extrabold text-[var(--ink)]"
+                    className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--line)] bg-[var(--paper)] px-4 text-sm font-medium text-[var(--ink)] hover:bg-[var(--paper-elevated)]"
                   >
                     <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{t.study.practiceExamples}</span>
@@ -444,33 +443,35 @@ export function StudyClient({
                 <article
                   key={material.id}
                   data-testid={`material-card-${material.id}`}
-                  className="space-y-3 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]"
+                  className="space-y-2.5 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--paper-elevated)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--ink-soft)]">
-                          <FileText className="h-3 w-3 shrink-0" aria-hidden="true" />
-                          {t.study.kinds[material.kind]}
-                        </span>
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
-                            material.status === "pending"
-                              ? "bg-[var(--amber-soft)] text-[var(--amber-ink)]"
-                              : "bg-[var(--emerald-soft)] text-[var(--emerald-ink)]"
-                          }`}
-                        >
-                          {t.study.statuses[material.status]}
-                        </span>
-                        {dueCount > 0 && (
-                          <span className="rounded-full bg-[var(--cobalt-soft)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--cobalt-ink)]">
-                            {tr(t.study.dueCountBadge, { count: dueCount })}
-                          </span>
-                        )}
-                      </div>
-                      <h2 className="truncate text-lg font-extrabold text-[var(--ink)]">
+                      <h2 className="truncate text-base font-semibold text-[var(--ink)]">
                         {material.label}
                       </h2>
+                      <p className="flex flex-wrap items-center gap-1.5 font-mono text-xs tabular-nums text-[var(--ink-muted)]">
+                        <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>{t.study.kinds[material.kind]}</span>
+                        <span>·</span>
+                        <span>{tr(t.study.questionsCountBadge, { count: questions.length })}</span>
+                        {dueCount > 0 && (
+                          <>
+                            <span>·</span>
+                            <span className="text-[var(--cobalt-ink)]">
+                              {tr(t.study.dueCountBadge, { count: dueCount })}
+                            </span>
+                          </>
+                        )}
+                        {material.status === "pending" && (
+                          <>
+                            <span>·</span>
+                            <span className="text-[var(--amber-ink)]">
+                              {t.study.statuses[material.status]}
+                            </span>
+                          </>
+                        )}
+                      </p>
                     </div>
 
                     {questions.length > 0 && (
@@ -478,7 +479,7 @@ export function StudyClient({
                         type="button"
                         onClick={() => startBatch(questions, `mat-${material.id}`)}
                         data-testid={`respond-material-${material.id}`}
-                        className="tactile-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 text-xs font-extrabold text-white"
+                        className="tactile-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 text-xs font-semibold text-white"
                       >
                         <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
                         <span>{tr(t.study.respondBatch, { count: questions.length })}</span>
@@ -486,66 +487,32 @@ export function StudyClient({
                     )}
                   </div>
 
-                  {material.excerpt && (
-                    <p className="line-clamp-2 text-xs leading-relaxed text-[var(--ink-muted)]">
-                      {material.excerpt}
-                    </p>
-                  )}
-
                   {material.status === "pending" && material.pendingReason && (
-                    <p className="rounded-xl bg-[var(--amber-soft)]/60 px-3 py-2 text-xs font-semibold text-[var(--amber-ink)]">
+                    <p className="rounded-xl bg-[var(--amber-soft)]/50 px-3 py-2 text-xs text-[var(--amber-ink)]">
                       {material.pendingReason}
                     </p>
-                  )}
-
-                  {questions.length > 0 && (
-                    <ul className="space-y-1.5 border-t border-[var(--line)] pt-3">
-                      {questions.slice(0, 4).map((q) => (
-                        <li
-                          key={q.id}
-                          className="flex items-start justify-between gap-2 text-xs text-[var(--ink-soft)]"
-                        >
-                          <span className="min-w-0 flex-1 truncate">
-                            <strong className="font-bold text-[var(--ink)]">
-                              {q.title_tag}:
-                            </strong>{" "}
-                            {q.stem}
-                          </span>
-                        </li>
-                      ))}
-                      {questions.length > 4 && (
-                        <li className="text-[11px] font-bold text-[var(--ink-muted)]">
-                          {tr(t.study.moreQuestionsInMaterial, {
-                            count: questions.length - 4,
-                          })}
-                        </li>
-                      )}
-                    </ul>
                   )}
                 </article>
               ))
             )}
           </section>
 
-          {/* Right column: Readiness + Global Review + Daily Quests + Tools */}
+          {/* Right column: Readiness + Global Review + Tools */}
           <aside className="order-first space-y-4 lg:order-last lg:col-span-5">
-            <div className="space-y-4 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
-              <div className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2 text-lg font-extrabold text-[var(--ink)]">
-                  <Layers className="h-4 w-4 text-[var(--emerald-ink)]" aria-hidden="true" />
-                  <span>{t.study.yourReviewTitle}</span>
-                </span>
-                {totalQuestions > 0 && (
-                  <span className="rounded-full bg-[var(--emerald-soft)] px-2.5 py-0.5 text-xs font-extrabold text-[var(--emerald-ink)]">
-                    {tr(t.study.questionsCountBadge, { count: totalQuestions })}
-                  </span>
-                )}
+            <div className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+              <div className="flex items-center gap-2 text-base font-semibold text-[var(--ink)]">
+                <Layers className="h-4 w-4 text-[var(--emerald-ink)]" aria-hidden="true" />
+                <span>{t.study.yourReviewTitle}</span>
               </div>
 
-              <ReadinessRing percent={readiness.percent} label={readiness.label} size={74} />
+              <ReadinessRing percent={readiness.percent} label={readiness.label} size={68} />
 
               <div className="space-y-2.5 pt-1">
-                <div className="grid grid-cols-2 gap-2" role="group" aria-label={t.study.yourReviewTitle}>
+                <div
+                  className="grid grid-cols-2 gap-1 rounded-xl bg-[var(--paper-elevated)] p-1"
+                  role="group"
+                  aria-label={t.study.yourReviewTitle}
+                >
                   <button
                     type="button"
                     aria-pressed={studyMode === "quiz"}
@@ -553,10 +520,10 @@ export function StudyClient({
                       playSfx("tap", loadLocalState().soundEnabled);
                       setStudyMode("quiz");
                     }}
-                    className={`tactile-btn flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl px-3 text-xs font-extrabold ${
+                    className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-3 text-xs transition-colors ${
                       studyMode === "quiz"
-                        ? "border-[var(--emerald-bright)] border-b-[var(--emerald-dark)] bg-[var(--emerald-soft)] text-[var(--emerald-ink)]"
-                        : "border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] text-[var(--ink-soft)]"
+                        ? "bg-[var(--surface)] font-semibold text-[var(--ink)] shadow-[var(--shadow-paper)]"
+                        : "font-medium text-[var(--ink-soft)] hover:text-[var(--ink)]"
                     }`}
                   >
                     <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
@@ -570,10 +537,10 @@ export function StudyClient({
                       playSfx("tap", loadLocalState().soundEnabled);
                       setStudyMode("flashcards");
                     }}
-                    className={`tactile-btn flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl px-3 text-xs font-extrabold ${
+                    className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-3 text-xs transition-colors ${
                       studyMode === "flashcards"
-                        ? "border-[var(--cobalt-accent)] border-b-[var(--cobalt-dark)] bg-[var(--cobalt-soft)] text-[var(--cobalt-ink)]"
-                        : "border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] text-[var(--ink-soft)]"
+                        ? "bg-[var(--surface)] font-semibold text-[var(--ink)] shadow-[var(--shadow-paper)]"
+                        : "font-medium text-[var(--ink-soft)] hover:text-[var(--ink)]"
                     }`}
                   >
                     <PixelCardsIcon className="h-3.5 w-3.5 shrink-0" />
@@ -586,7 +553,7 @@ export function StudyClient({
                     type="button"
                     onClick={() => startBatch(dueQueue.slice(0, 10), "review-all")}
                     data-testid="start-quiz-btn"
-                    className="tactile-btn flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-5 py-3 text-sm font-extrabold text-white"
+                    className="tactile-btn flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-5 py-2.5 text-sm font-semibold text-white"
                   >
                     <Play className="h-4 w-4 shrink-0 fill-current" aria-hidden="true" />
                     <span>{tr(t.study.reviewAll, { count: dueQueue.length })}</span>
@@ -596,44 +563,46 @@ export function StudyClient({
                     type="button"
                     onClick={startDemoPractice}
                     data-testid="start-quiz-btn"
-                    className="tactile-btn flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-5 py-3 text-sm font-extrabold text-white"
+                    className="tactile-btn flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-5 py-2.5 text-sm font-semibold text-white"
                   >
                     <Play className="h-4 w-4 shrink-0 fill-current" aria-hidden="true" />
                     <span>{t.study.practiceExamples}</span>
                   </button>
                 )}
 
-                {entitlements?.errorMode && wrongCount > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  {entitlements?.errorMode && wrongCount > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        startBatch(wrongQuestions.slice(0, DAILY_MIN_BATCH), "errors", true)
+                      }
+                      className="inline-flex min-h-[44px] items-center rounded-lg px-2 text-xs font-medium text-[var(--coral-ink)] hover:underline"
+                    >
+                      {tr(t.study.redoWrong, { count: wrongCount })}
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+
                   <button
                     type="button"
-                    onClick={() =>
-                      startBatch(wrongQuestions.slice(0, DAILY_MIN_BATCH), "errors", true)
-                    }
-                    className="tactile-btn flex min-h-[46px] w-full items-center justify-center rounded-2xl border-[var(--coral)] border-b-[var(--coral-dark)] bg-[var(--coral-soft)] px-4 text-xs font-extrabold text-[var(--coral-ink)]"
+                    onClick={handleExportAnki}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-[var(--ink-soft)] hover:text-[var(--ink)] hover:underline"
                   >
-                    {tr(t.study.redoWrong, { count: wrongCount })}
+                    <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{t.study.exportAnkiCsv}</span>
                   </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={handleExportAnki}
-                  className="tactile-btn flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] px-4 text-xs font-extrabold text-[var(--ink)]"
-                >
-                  <Download className="h-4 w-4 shrink-0 text-[var(--cobalt)]" aria-hidden="true" />
-                  <span>{t.study.exportAnkiCsv}</span>
-                </button>
+                </div>
               </div>
             </div>
 
-            {state && <DailyQuestsCard quests={state.quests} />}
-
             {/* Optional exam date & turma link */}
-            <div className="rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-4">
+            <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4">
               <button
                 type="button"
                 onClick={() => setShowFolderTools((v) => !v)}
-                className="flex min-h-[44px] w-full items-center justify-between gap-2 px-1 text-left text-sm font-extrabold text-[var(--ink)]"
+                className="flex min-h-[44px] w-full items-center justify-between gap-2 px-1 text-left text-sm font-medium text-[var(--ink)]"
               >
                 <span className="flex items-center gap-2">
                   <CalendarDays className="h-4 w-4 shrink-0 text-[var(--cobalt)]" aria-hidden="true" />

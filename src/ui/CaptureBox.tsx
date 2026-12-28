@@ -17,7 +17,6 @@ import { compressImageToWebP } from "@/services/image";
 import { loadLocalState, type LocalMaterial, type PendingMaterial } from "@/services/local-store";
 import { extractPdfText, MIN_PDF_TEXT_CHARS } from "@/services/pdf";
 import { playSfx } from "@/services/sfx";
-import { MascotCompanion } from "./MascotCompanion";
 
 type CaptureMode = "nota" | "pdf" | "foto" | "audio";
 
@@ -538,10 +537,10 @@ export function CaptureBox({
   return (
     <section
       onFocus={warmTurnstile}
-      className="space-y-4 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-6"
+      className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-6"
     >
       <div
-        className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+        className="grid grid-cols-2 gap-1.5 rounded-xl bg-[var(--paper-elevated)] p-1 sm:grid-cols-4"
         role="tablist"
         aria-label={t.capture.materialTypeAria}
       >
@@ -565,14 +564,14 @@ export function CaptureBox({
                 playSfx("tap", loadLocalState().soundEnabled);
                 setMode(id);
               }}
-              className={`tactile-btn flex min-h-[58px] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-1.5 py-2 text-xs font-extrabold disabled:cursor-not-allowed disabled:opacity-70 ${
+              className={`flex min-h-[44px] min-w-0 items-center justify-center gap-2 rounded-lg px-2 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                 active
-                  ? "border-[var(--cobalt-accent)] border-b-[var(--cobalt-dark)] bg-[var(--cobalt-soft)] text-[var(--cobalt-ink)]"
-                  : "border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                  ? "bg-[var(--surface)] font-semibold text-[var(--ink)] shadow-[var(--shadow-paper)]"
+                  : "font-medium text-[var(--ink-soft)] hover:text-[var(--ink)]"
               }`}
             >
-              <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span className="max-w-full truncate">{label}</span>
+              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">{label}</span>
             </button>
           );
         })}
@@ -583,56 +582,15 @@ export function CaptureBox({
           data-testid="capture-loader"
           role="status"
           aria-live="polite"
-          className="animate-drawer-up flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-[var(--cobalt-accent)]/60 bg-[var(--paper)] px-4 py-6 text-center sm:flex-row sm:gap-5 sm:px-6 sm:text-left"
+          className="flex flex-col items-center justify-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-4 py-8 text-center"
         >
-          <div className="relative flex h-20 w-20 shrink-0 items-center justify-center">
-            <svg
-              viewBox="0 0 80 80"
-              className="pointer-events-none absolute inset-0 h-20 w-20"
-              aria-hidden="true"
-            >
-              <circle
-                cx="40"
-                cy="40"
-                r="32"
-                fill="none"
-                stroke="var(--line)"
-                strokeWidth="4.5"
-              />
-              <circle
-                cx="40"
-                cy="40"
-                r="32"
-                fill="none"
-                stroke="var(--emerald-bright)"
-                strokeWidth="4.5"
-                strokeLinecap="round"
-                strokeDasharray="201"
-                strokeDashoffset="92"
-                transform="rotate(-90 40 40)"
-                className="animate-loader-dash"
-              />
-              <g className="animate-comet-orbit">
-                <circle
-                  cx="40"
-                  cy="8"
-                  r="4"
-                  fill="var(--cobalt-accent)"
-                  stroke="var(--surface)"
-                  strokeWidth="1.5"
-                />
-              </g>
-            </svg>
-            <MascotCompanion mood="thinking" size="md" />
-          </div>
-
-          <div className="min-w-0 space-y-1">
-            <p className="text-sm font-black text-[var(--ink)] sm:text-base">
-              {loaderTitle}
-            </p>
-            <p className="text-xs font-semibold text-[var(--ink-soft)]">
-              {t.capture.loaderHint}
-            </p>
+          <span
+            className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--line-strong)] border-t-[var(--emerald)]"
+            aria-hidden="true"
+          />
+          <div className="space-y-1">
+            <p className="text-sm font-semibold text-[var(--ink)]">{loaderTitle}</p>
+            <p className="text-xs text-[var(--ink-soft)]">{t.capture.loaderHint}</p>
           </div>
         </div>
       ) : (
@@ -642,12 +600,12 @@ export function CaptureBox({
               <textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                rows={5}
+                rows={6}
                 placeholder={t.capture.notePlaceholder}
-                className="w-full rounded-2xl border-2 border-[var(--line)] bg-[var(--paper)] p-4 text-[15px] leading-relaxed text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--cobalt-accent)] focus:outline-none"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3.5 text-[15px] leading-relaxed text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--emerald)] focus:outline-none"
               />
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold text-[var(--ink-muted)]">
+                <span className="font-mono text-xs tabular-nums text-[var(--ink-muted)]">
                   {note.trim().length > 0
                     ? tr(t.capture.charCount, { count: note.trim().length })
                     : t.capture.minChars}
@@ -656,7 +614,7 @@ export function CaptureBox({
                   type="button"
                   disabled={busy || note.trim().length < 25}
                   onClick={handleNoteSubmit}
-                  className="tactile-btn flex min-h-[48px] w-full items-center justify-center rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-6 py-2 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:border-[var(--line)] disabled:bg-[var(--paper-elevated)] disabled:text-[var(--ink-muted)] sm:w-auto"
+                  className="tactile-btn flex min-h-[44px] w-full items-center justify-center rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-5 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:border-[var(--line)] disabled:bg-[var(--paper-elevated)] disabled:text-[var(--ink-muted)] sm:w-auto"
                 >
                   {t.capture.createQuestions}
                 </button>
@@ -667,10 +625,10 @@ export function CaptureBox({
           {mode === "pdf" && (
             <label
               onClick={() => playSfx("tap", loadLocalState().soundEnabled)}
-              className="tactile-btn flex min-h-[124px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-dashed border-[var(--line-strong)] border-b-[var(--line-strong)] bg-[var(--paper)] px-4 py-6 text-center hover:border-[var(--cobalt-accent)] focus-within:border-[var(--cobalt-accent)] focus-within:outline focus-within:outline-2 focus-within:outline-[var(--cobalt-accent)]"
+              className="flex min-h-[132px] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--line-strong)] bg-[var(--paper)] px-4 py-6 text-center transition-colors hover:border-[var(--emerald)] focus-within:border-[var(--emerald)] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--emerald)]"
             >
-              <PixelPdfIcon className="h-8 w-8 text-[var(--emerald-ink)]" />
-              <span className="text-sm font-extrabold text-[var(--ink)]">{t.capture.choosePdf}</span>
+              <PixelPdfIcon className="h-7 w-7 text-[var(--emerald-ink)]" />
+              <span className="text-sm font-medium text-[var(--ink)]">{t.capture.choosePdf}</span>
               <input
                 type="file"
                 accept="application/pdf"
@@ -688,10 +646,10 @@ export function CaptureBox({
           {mode === "foto" && (
             <label
               onClick={() => playSfx("tap", loadLocalState().soundEnabled)}
-              className="tactile-btn flex min-h-[124px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-dashed border-[var(--line-strong)] border-b-[var(--line-strong)] bg-[var(--paper)] px-4 py-6 text-center hover:border-[var(--cobalt-accent)] focus-within:border-[var(--cobalt-accent)] focus-within:outline focus-within:outline-2 focus-within:outline-[var(--cobalt-accent)]"
+              className="flex min-h-[132px] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--line-strong)] bg-[var(--paper)] px-4 py-6 text-center transition-colors hover:border-[var(--cobalt)] focus-within:border-[var(--cobalt)] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--cobalt)]"
             >
-              <PixelCameraIcon className="h-8 w-8 text-[var(--cobalt-ink)]" />
-              <span className="text-sm font-extrabold text-[var(--ink)]">{t.capture.photoPrompt}</span>
+              <PixelCameraIcon className="h-7 w-7 text-[var(--cobalt-ink)]" />
+              <span className="text-sm font-medium text-[var(--ink)]">{t.capture.photoPrompt}</span>
               <input
                 type="file"
                 accept="image/*"
@@ -711,7 +669,7 @@ export function CaptureBox({
               {audioLocked ? (
                 <a
                   href="/conta#plans"
-                  className="tactile-btn flex min-h-[52px] w-full items-center justify-center rounded-2xl border-2 border-dashed border-[var(--line-strong)] bg-[var(--paper)] px-4 py-3 text-center text-xs font-extrabold text-[var(--cobalt-ink)] hover:border-[var(--cobalt-accent)]"
+                  className="flex min-h-[52px] w-full items-center justify-center rounded-xl border border-dashed border-[var(--line-strong)] bg-[var(--paper)] px-4 py-3 text-center text-xs font-medium text-[var(--cobalt-ink)] hover:border-[var(--cobalt)]"
                 >
                   {t.capture.audioLocked}
                 </a>
@@ -720,10 +678,10 @@ export function CaptureBox({
                   type="button"
                   disabled={busy}
                   onClick={handleAudioToggle}
-                  className={`tactile-btn flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-extrabold ${
+                  className={`tactile-btn flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-xl px-4 py-3 text-sm font-semibold ${
                     recording
-                      ? "border-[var(--coral)] border-b-[var(--coral-dark)] bg-[var(--coral-soft)] text-[var(--coral-ink)]"
-                      : "border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] text-[var(--ink)]"
+                      ? "border-[var(--coral)] bg-[var(--coral-soft)] text-[var(--coral-ink)]"
+                      : "border-[var(--line)] bg-[var(--paper)] text-[var(--ink)] hover:bg-[var(--paper-elevated)]"
                   }`}
                 >
                   {recording ? (
@@ -750,14 +708,14 @@ export function CaptureBox({
 
       {status && (
         <p
-          className="rounded-xl bg-[var(--paper-elevated)] px-3.5 py-2.5 text-xs font-semibold text-[var(--ink-soft)]"
+          className="rounded-xl bg-[var(--paper-elevated)] px-3.5 py-2.5 text-xs font-medium text-[var(--ink-soft)]"
           data-testid="capture-status"
         >
           {status}
         </p>
       )}
 
-      <p className="text-center text-[11px] font-medium text-[var(--ink-muted)]">
+      <p className="text-center text-xs text-[var(--ink-muted)]">
         {t.capture.privacyWarning}
       </p>
     </section>

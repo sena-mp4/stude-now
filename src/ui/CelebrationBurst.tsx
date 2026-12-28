@@ -23,7 +23,7 @@ const PARTICLES: ReadonlyArray<{
   { tx: "-110px", ty: "-20px", rot: "85deg", color: "var(--coral)", shape: "rect", delay: "70ms" },
   { tx: "112px", ty: "-22px", rot: "-110deg", color: "var(--cobalt-accent)", shape: "star", delay: "80ms" },
   { tx: "-82px", ty: "24px", rot: "120deg", color: "var(--plum)", shape: "circle", delay: "90ms" },
-  { tx: "84px", ty: "22px", rot: "-135deg", color: "var(--emerald-glow)", shape: "rect", delay: "75ms" },
+  { tx: "84px", ty: "22px", rot: "-135deg", color: "var(--emerald-bright)", shape: "rect", delay: "75ms" },
   { tx: "-44px", ty: "-54px", rot: "175deg", color: "var(--amber)", shape: "star", delay: "45ms" },
   { tx: "46px", ty: "-56px", rot: "-175deg", color: "var(--coral)", shape: "circle", delay: "55ms" },
 ];

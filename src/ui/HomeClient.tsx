@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BookOpen, Check, Zap } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { TRIAL_DAYS } from "@/config/plans";
 import { recordMaterialAddedGamification } from "@/domain/gamification";
@@ -19,7 +19,6 @@ import {
 } from "@/services/local-store";
 import { fetchRemoteStudyData, syncMaterialAndQuestions } from "@/services/sync";
 import { CaptureBox } from "./CaptureBox";
-import { MascotCompanion } from "./MascotCompanion";
 import { QuizSession } from "./QuizSession";
 
 const MS_PER_DAY = 86_400_000;
@@ -171,9 +170,6 @@ export function HomeClient() {
   }, [activeMaterialId, activeQuestionIds, state]);
 
   const savedMaterialsCount = state?.materials.length ?? 0;
-  const doneToday = state?.answeredToday.count ?? 0;
-  const dailyGoal = state?.dailyGoal ?? 5;
-  const dailyRatio = Math.min(1, Math.max(0, doneToday / Math.max(1, dailyGoal)));
 
   if (state && activeMaterialId && activeQueue.length > 0) {
     return (
@@ -185,13 +181,13 @@ export function HomeClient() {
               setActiveMaterialId(null);
               setActiveQuestionIds([]);
             }}
-            className="tactile-btn inline-flex min-h-[44px] items-center rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-4 text-xs font-extrabold text-[var(--ink)]"
+            className="tactile-btn inline-flex min-h-[44px] items-center rounded-xl border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-medium text-[var(--ink)] hover:bg-[var(--paper-elevated)]"
           >
             {t.home.sendAnotherMaterial}
           </button>
           <Link
             href="/estudar"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl px-3 text-xs font-extrabold text-[var(--emerald-ink)] hover:underline"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-xs font-medium text-[var(--emerald-ink)] hover:underline"
           >
             <span>{t.home.seeAllInStudy}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -212,7 +208,7 @@ export function HomeClient() {
           extraCompleteAction={
             <Link
               href="/estudar"
-              className="tactile-btn flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-4 py-2 text-sm font-extrabold text-[var(--ink)]"
+              className="tactile-btn flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--ink)] hover:bg-[var(--paper-elevated)]"
             >
               <span>{t.home.openStudy}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -224,37 +220,13 @@ export function HomeClient() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-5">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
+    <div className="mx-auto w-full max-w-2xl space-y-6">
+      <header className="space-y-1.5">
+        <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
           {t.home.title}
         </h1>
-        <p className="text-sm font-medium text-[var(--ink-soft)]">{t.home.subtitle}</p>
-        <ul
-          data-testid="home-value-cues"
-          className="flex flex-wrap items-center gap-1.5 pt-0.5"
-        >
-          {t.home.valueCues.map((cue, index) => (
-            <li
-              key={index}
-              className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-extrabold text-[var(--ink)] shadow-[var(--shadow-paper)] sm:text-xs"
-            >
-              <Check
-                className="h-3.5 w-3.5 shrink-0 text-[var(--emerald-ink)]"
-                strokeWidth={2.8}
-                aria-hidden="true"
-              />
-              <span className="truncate">{cue}</span>
-            </li>
-          ))}
-        </ul>
+        <p className="text-sm text-[var(--ink-soft)]">{t.home.subtitle}</p>
       </header>
-
-      <MascotCompanion
-        mood={savedMaterialsCount > 0 ? "cheering" : "idle"}
-        speech={savedMaterialsCount > 0 ? t.home.mascotReady : t.home.mascotGreeting}
-        size="sm"
-      />
 
       <CaptureBox
         audioLocked={entitlements ? !entitlements.audio : false}
@@ -265,27 +237,27 @@ export function HomeClient() {
 
       {pendingNotice && (
         <section
-          className="animate-drawer-up space-y-3 rounded-3xl border-2 border-[var(--amber)] bg-[var(--amber-soft)]/70 p-4 sm:p-5"
+          className="animate-drawer-up space-y-3 rounded-2xl border border-[var(--amber)]/50 bg-[var(--amber-soft)]/50 p-4 sm:p-5"
           data-testid="home-pending-card"
         >
-          <p className="text-sm font-extrabold text-[var(--ink)]">
+          <p className="text-sm font-semibold text-[var(--ink)]">
             {tr(t.home.materialSavedTitle, { label: pendingNotice.label })}
           </p>
-          <p className="text-xs font-medium text-[var(--ink-soft)]">
+          <p className="text-xs text-[var(--ink-soft)]">
             {t.home.materialSavedDesc}
           </p>
           <div className="flex flex-wrap gap-2">
             <Link
               href="/estudar"
               data-testid="home-go-estudar"
-              className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 text-xs font-extrabold text-white"
+              className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 text-xs font-semibold text-white"
             >
               <span>{t.home.goToStudy}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               href="/estudar?praticar=1"
-              className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-4 text-xs font-extrabold text-[var(--ink)]"
+              className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-medium text-[var(--ink)] hover:bg-[var(--paper-elevated)]"
             >
               <span>{t.home.practiceExamples}</span>
             </Link>
@@ -293,43 +265,20 @@ export function HomeClient() {
         </section>
       )}
 
-      {/* Compact Daily Goal & Saved Materials strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[var(--line)] bg-[var(--surface)] px-4 py-3">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--amber-soft)] text-[var(--amber-ink)]">
-            <Zap className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex items-center justify-between gap-2 text-xs font-extrabold text-[var(--ink)]">
-              <span className="truncate">{t.account.dailyGoalLabel}</span>
-              <span className="font-mono text-[11px] text-[var(--emerald-ink)]">
-                {doneToday}/{dailyGoal}
-              </span>
-            </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--line)]">
-              <div
-                className="h-full rounded-full transition-[width] duration-300"
-                style={{
-                  width: `${Math.max(doneToday > 0 ? 10 : 0, Math.round(dailyRatio * 100))}%`,
-                  backgroundColor: "var(--emerald-bright)",
-                }}
-              />
-            </div>
-          </div>
-        </div>
-
-        {savedMaterialsCount > 0 && !pendingNotice && (
+      {savedMaterialsCount > 0 && !pendingNotice && (
+        <div className="flex justify-center">
           <Link
             href="/estudar"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-xs font-extrabold text-[var(--emerald-ink)] hover:underline"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-sm font-medium text-[var(--emerald-ink)] hover:underline"
           >
             <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="break-words">
+            <span>
               {tr(t.home.savedMaterialsCount, { count: savedMaterialsCount })}
             </span>
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </Link>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

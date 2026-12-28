@@ -2,9 +2,7 @@
 
 import {
   PixelArrowLeftIcon,
-  PixelBoltIcon,
   PixelHeartIcon,
-  PixelShieldIcon,
 } from "./PixelIcons";
 import { RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
@@ -37,7 +35,6 @@ import { LoginPrompt } from "@/ui/LoginPrompt";
 import { MascotCompanion } from "@/ui/MascotCompanion";
 import { ProgressBar } from "@/ui/ProgressBar";
 import { QuestionCard } from "@/ui/QuestionCard";
-import { ReadinessRing } from "@/ui/ReadinessRing";
 import { ShareResultCard } from "@/ui/ShareResultCard";
 
 interface QuizSessionProps {
@@ -279,16 +276,10 @@ export function QuizSession({
   const streakDayWord =
     streakCount === 1 ? t.common.streakDaySingular : t.common.streakDayPlural;
 
-  // Build 7-day weekly visual strip
-  const weekDots = Array.from({ length: 7 }, (_, i) => {
-    const daysLit = Math.min(7, streakCount);
-    return i >= 7 - daysLit;
-  });
-
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       {/* Top Lesson Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 shadow-[var(--shadow-paper)] sm:px-4">
+      <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           {onExit ? (
             <button
@@ -297,68 +288,51 @@ export function QuizSession({
                 playSfx("tap", state.soundEnabled);
                 onExit();
               }}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2.5 text-xs font-extrabold text-[var(--ink-soft)] hover:bg-[var(--paper)] hover:text-[var(--ink)]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-xs font-medium text-[var(--ink-soft)] hover:text-[var(--ink)]"
             >
               <PixelArrowLeftIcon className="h-4 w-4 shrink-0" />
               <span className="truncate">{resolvedExitLabel}</span>
             </button>
           ) : (
-            <span className="px-1 text-xs font-extrabold text-[var(--ink-soft)]">
+            <span className="text-xs font-medium text-[var(--ink-soft)]">
               {t.quiz.sessionTitle}
             </span>
           )}
 
           {errorsOnly && (
-            <span className="rounded-full bg-[var(--coral-soft)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--coral-ink)]">
-              {t.quiz.onlyWrongBadge}
+            <span className="text-xs font-medium text-[var(--coral-ink)]">
+              · {t.quiz.onlyWrongBadge}
             </span>
           )}
         </div>
 
-        {/* Focus Hearts (Non-blocking!) + Live Session XP + ReadinessRing */}
-        <div className="flex items-center gap-2.5">
-          {hearts > 0 ? (
-            <div
-              className="inline-flex min-h-[36px] items-center gap-1 rounded-full border-2 border-[var(--coral)]/40 bg-[var(--coral-soft)] px-2.5 py-1 text-xs font-extrabold text-[var(--coral-ink)]"
+        <div className="flex items-center gap-3 font-mono text-xs tabular-nums text-[var(--ink-muted)]">
+          {hearts > 0 && (
+            <span
+              className="inline-flex items-center gap-1 text-[var(--coral-ink)]"
               title={t.quiz.heartsLabel}
               data-testid="focus-hearts"
             >
-              <PixelHeartIcon className="animate-heart-pulse h-3.5 w-3.5 shrink-0" />
-              <span className="font-mono">{hearts}</span>
-            </div>
-          ) : (
-            <div
-              className="inline-flex min-h-[36px] items-center gap-1 rounded-full border-2 border-[var(--cobalt)] bg-[var(--cobalt-soft)] px-2.5 py-1 text-[11px] font-extrabold text-[var(--cobalt-ink)]"
-              data-testid="free-focus-badge"
-            >
-              <PixelShieldIcon className="h-3.5 w-3.5 shrink-0" />
-              <span className="max-w-[120px] truncate sm:max-w-none">{t.quiz.freeFocusMode}</span>
-            </div>
-          )}
-
-          <span className="inline-flex min-h-[36px] items-center gap-1 rounded-full border-2 border-[var(--amber)] bg-[var(--amber-soft)] px-2.5 py-1 font-mono text-xs font-extrabold text-[var(--amber-ink)]">
-            <PixelBoltIcon className="h-3.5 w-3.5 shrink-0" />
-            <span>+{sessionXp}</span>
-          </span>
-
-          {combo >= 3 && (
-            <span className="hidden rounded-full bg-[var(--plum-soft)] px-2.5 py-1 text-[11px] font-extrabold text-[var(--plum-ink)] sm:inline-flex">
-              {tr(t.quiz.comboStreak, { count: combo })}
+              <PixelHeartIcon className="h-3.5 w-3.5 shrink-0" />
+              <span>{hearts}</span>
             </span>
           )}
+          <span>
+            +{sessionXp} {t.common.xpUnit}
+          </span>
         </div>
       </div>
 
       {!completed && !currentQuestion && (
-        <div className="space-y-3 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-6 text-center shadow-[var(--shadow-paper)]">
-          <p className="text-sm font-extrabold text-[var(--ink-soft)]">
+        <div className="space-y-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-center">
+          <p className="text-sm font-medium text-[var(--ink-soft)]">
             {t.capture.noQuestionsGenerated}
           </p>
           {onExit && (
             <button
               type="button"
               onClick={onExit}
-              className="tactile-btn inline-flex min-h-[44px] items-center justify-center rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] px-5 py-2 text-xs font-extrabold text-[var(--ink)]"
+              className="tactile-btn inline-flex min-h-[44px] items-center justify-center rounded-xl border-[var(--line)] bg-[var(--paper)] px-5 py-2 text-xs font-medium text-[var(--ink)]"
             >
               {resolvedExitLabel}
             </button>
@@ -368,12 +342,7 @@ export function QuizSession({
 
       {!completed && currentQuestion && (
         <>
-          <div className="space-y-3">
-            <ProgressBar answered={index} total={queue.length} />
-            <div className="rounded-2xl border-2 border-[var(--line)] bg-[var(--surface)]/80 px-3.5 py-2.5">
-              <ReadinessRing percent={readiness.percent} label={readiness.label} size={48} />
-            </div>
-          </div>
+          <ProgressBar answered={index} total={queue.length} />
 
           {showLoginPrompt && (
             <LoginPrompt onDismiss={() => setShowLoginPrompt(false)} />
@@ -392,79 +361,38 @@ export function QuizSession({
 
       {completed && (
         <section
-          className="relative space-y-5 overflow-hidden rounded-3xl border-2 border-[var(--emerald)] bg-[var(--emerald-soft)] p-5 text-center shadow-[var(--shadow-card)] sm:p-8"
+          className="relative space-y-5 overflow-hidden rounded-2xl border border-[var(--emerald)]/40 bg-[var(--surface)] p-6 text-center sm:p-8"
           data-testid="batch-complete"
         >
           <CelebrationBurst active />
 
-          <div className="flex flex-col items-center gap-3">
-            <MascotCompanion mood="celebrate" size="lg" />
-            <p className="text-sm font-extrabold text-[var(--emerald-ink)]">
+          <div className="flex flex-col items-center gap-2">
+            <MascotCompanion mood="celebrate" size="md" />
+            <p className="text-sm font-medium text-[var(--emerald-ink)]">
               {t.gamification.mascot.celebrate}
             </p>
           </div>
 
-          <div className="mx-auto inline-flex flex-col items-center rounded-3xl border-2 border-[var(--emerald)] bg-[var(--surface)] px-8 py-4 shadow-[var(--shadow-paper)]">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">
+          <div className="space-y-1">
+            <span className="block text-xs text-[var(--ink-muted)]">
               {t.quiz.yourGrade}
             </span>
             <span
-              className="font-serif text-5xl font-bold text-[var(--emerald-ink)]"
+              className="block font-serif text-5xl font-semibold tabular-nums text-[var(--ink)]"
               data-testid="batch-grade"
             >
               {gradeScore}
             </span>
-            <span className="mt-1 text-xs font-bold text-[var(--ink-soft)]">
+            <span className="block font-mono text-xs tabular-nums text-[var(--ink-soft)]">
               {tr(t.quiz.correctOfTotal, {
                 correct: correctCount,
                 total: queue.length,
-              })}
+              })}{" "}
+              · +{sessionXp} {t.common.xpUnit} · {streakCount} {streakDayWord}
             </span>
           </div>
 
-          {/* 3 Metric Mini-Cards */}
-          <div className="mx-auto grid max-w-md grid-cols-1 gap-2 min-[360px]:grid-cols-3">
-            <div className="rounded-2xl border-2 border-[var(--amber)] bg-[var(--surface)] p-2.5">
-              <p className="font-mono text-lg font-extrabold text-[var(--amber-ink)]">
-                +{sessionXp}
-              </p>
-              <p className="text-[11px] font-bold text-[var(--ink-muted)]">
-                {t.common.xpUnit}
-              </p>
-            </div>
-            <div className="rounded-2xl border-2 border-[var(--emerald)] bg-[var(--surface)] p-2.5">
-              <p className="font-mono text-lg font-extrabold text-[var(--emerald-ink)]">
-                {correctCount}/{queue.length}
-              </p>
-              <p className="text-[11px] font-bold text-[var(--ink-muted)]">
-                {t.quiz.correctAria}
-              </p>
-            </div>
-            <div className="rounded-2xl border-2 border-[var(--cobalt)] bg-[var(--surface)] p-2.5">
-              <p className="font-mono text-lg font-extrabold text-[var(--cobalt-ink)]">
-                {streakCount}
-              </p>
-              <p className="truncate text-[11px] font-bold text-[var(--ink-muted)]">
-                {streakDayWord}
-              </p>
-            </div>
-          </div>
-
-          {/* 7-Day Mini Streak Bar */}
-          <div className="mx-auto flex max-w-xs items-center justify-center gap-2">
-            {weekDots.map((lit, i) => (
-              <span
-                key={i}
-                className={`h-3 w-3 rounded-full border-2 ${
-                  lit
-                    ? "border-[var(--amber-dark)] bg-[var(--amber)]"
-                    : "border-[var(--line-strong)] bg-[var(--surface)]"
-                }`}
-              />
-            ))}
-          </div>
-
-          <p className="text-sm font-bold text-[var(--ink)]">
+          <p className="text-sm text-[var(--ink-soft)]">
             {lastStreakEvent ?? t.quiz.batchCompletedDefault}
           </p>
 

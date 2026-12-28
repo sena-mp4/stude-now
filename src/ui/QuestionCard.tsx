@@ -8,7 +8,6 @@ import { loadLocalState } from "@/services/local-store";
 import { playSfx } from "@/services/sfx";
 import { FsrsButtons } from "./FsrsButtons";
 import { HintButton } from "./HintButton";
-import { MascotCompanion } from "./MascotCompanion";
 import { MathText } from "./MathText";
 import { OptionList } from "./OptionList";
 import { PixelCheckIcon } from "./PixelIcons";
@@ -86,14 +85,14 @@ export function QuestionCard({
   const isCorrect = selectedIndex === question.correct_index;
 
   return (
-    <article className="space-y-5">
-      <div className="space-y-4 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-7">
-        <span className="inline-block max-w-full break-words rounded-full bg-[var(--paper-elevated)] px-3 py-1 text-xs font-extrabold text-[var(--ink-soft)]">
+    <article className="space-y-4">
+      <div className="space-y-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6">
+        <span className="block font-mono text-xs text-[var(--ink-muted)]">
           {question.title_tag}
         </span>
 
         <h2
-          className="text-[20px] font-bold leading-[1.38] text-[var(--ink)] sm:text-[24px]"
+          className="font-serif text-[20px] font-medium leading-[1.4] text-[var(--ink)] sm:text-[23px]"
           data-testid="question-stem"
         >
           <MathText text={question.stem} enableLatex={question.has_latex} />
@@ -124,51 +123,39 @@ export function QuestionCard({
             if (selectedIndex !== null) submitAnswer(selectedIndex);
           }}
           data-testid="confirm-answer"
-          className="tactile-btn flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-6 py-3 text-base font-extrabold text-white disabled:cursor-not-allowed disabled:border-[var(--line)] disabled:bg-[var(--paper-elevated)] disabled:text-[var(--ink-muted)]"
+          className="tactile-btn flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:border-[var(--line)] disabled:bg-[var(--paper-elevated)] disabled:text-[var(--ink-muted)]"
         >
-          <PixelCheckIcon className="h-5 w-5" />
+          <PixelCheckIcon className="h-4 w-4" />
           <span>{t.quiz.confirm}</span>
         </button>
       )}
 
       {revealed && (
         <div
-          className="animate-drawer-up space-y-4 rounded-3xl border-2 border-[var(--line-strong)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5"
+          className="animate-drawer-up space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5"
           data-testid="answer-feedback"
         >
           <div
-            className={`rounded-2xl border-2 px-4 py-4 text-[15px] leading-relaxed ${
-              isCorrect
-                ? "border-[var(--emerald)] bg-[var(--emerald-soft)]"
-                : "border-[var(--coral)] bg-[var(--coral-soft)]"
+            className={`space-y-2 border-l-2 pl-4 text-sm leading-relaxed ${
+              isCorrect ? "border-[var(--emerald)]" : "border-[var(--coral)]"
             }`}
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <MascotCompanion
-                  mood={isCorrect ? "cheering" : "encouraging"}
-                  size="sm"
-                />
-                <div className="min-w-0">
-                  <p className="font-extrabold text-[var(--ink)]">
-                    {isCorrect ? t.quiz.correctFeedback : t.quiz.incorrectFeedback}
-                  </p>
-                  <p className="text-xs font-semibold text-[var(--ink-soft)]">
-                    {isCorrect
-                      ? t.gamification.mascot.cheering
-                      : t.gamification.mascot.encouraging}
-                  </p>
-                </div>
-              </div>
-
+            <div className="flex items-center justify-between gap-2">
+              <p
+                className={`font-semibold ${
+                  isCorrect ? "text-[var(--emerald-ink)]" : "text-[var(--coral-ink)]"
+                }`}
+              >
+                {isCorrect ? t.quiz.correctFeedback : t.quiz.incorrectFeedback}
+              </p>
               {xpEarnedOnCurrent > 0 && (
-                <span className="animate-xp-pop shrink-0 rounded-full border-2 border-[var(--amber)] bg-[var(--amber-soft)] px-2.5 py-0.5 font-mono text-xs font-extrabold text-[var(--amber-ink)]">
+                <span className="font-mono text-xs tabular-nums text-[var(--amber-ink)]">
                   {tr(t.quiz.xpEarnedPop, { xp: xpEarnedOnCurrent })}
                 </span>
               )}
             </div>
 
-            <p className="mt-3 text-[var(--ink)]">
+            <p className="text-[var(--ink)]">
               <MathText text={question.explanation} enableLatex={question.has_latex} />
             </p>
           </div>

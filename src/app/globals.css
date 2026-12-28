@@ -29,7 +29,6 @@
   --emerald-soft: #E9F9EE;
   /* Progress bar fills & decorative rings only (never white-text CTA fill) */
   --emerald-bright: #58CC02;
-  --emerald-glow: #89E219;
 
   --amber: #E59008;
   --amber-dark: #B46200;
@@ -60,12 +59,12 @@
   --slate: var(--cobalt);
   --slate-soft: var(--cobalt-soft);
 
-  --ease-snappy: cubic-bezier(0.32, 0.72, 0, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --dot-color: rgba(31, 29, 26, 0.055);
-  --shadow-paper: 0 2px 0 rgba(31, 29, 26, 0.06);
-  --shadow-card: 0 4px 0 rgba(31, 29, 26, 0.08);
+  --shadow-paper: 0 1px 2px rgba(31, 29, 26, 0.05);
+  --shadow-card: 0 8px 24px rgba(31, 29, 26, 0.06);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -85,7 +84,6 @@
     --emerald-ink: #6EE7B7;
     --emerald-soft: #132C22;
     --emerald-bright: #58CC02;
-    --emerald-glow: #89E219;
 
     --amber: #D97706;
     --amber-dark: #9A4E00;
@@ -108,9 +106,8 @@
     --plum-ink: #C4B5FD;
     --plum-soft: #241A38;
 
-    --dot-color: rgba(244, 241, 234, 0.045);
-    --shadow-paper: 0 2px 0 rgba(0, 0, 0, 0.32);
-    --shadow-card: 0 4px 0 rgba(0, 0, 0, 0.42);
+    --shadow-paper: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.32);
   }
 }
 
@@ -130,7 +127,6 @@
   --emerald-ink: #6EE7B7;
   --emerald-soft: #132C22;
   --emerald-bright: #58CC02;
-  --emerald-glow: #89E219;
 
   --amber: #D97706;
   --amber-dark: #9A4E00;
@@ -153,16 +149,13 @@
   --plum-ink: #C4B5FD;
   --plum-soft: #241A38;
 
-  --dot-color: rgba(244, 241, 234, 0.045);
-  --shadow-paper: 0 2px 0 rgba(0, 0, 0, 0.32);
-  --shadow-card: 0 4px 0 rgba(0, 0, 0, 0.42);
+  --shadow-paper: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.32);
 }
 
 html,
 body {
   background-color: var(--paper);
-  background-image: radial-gradient(var(--dot-color) 1.2px, transparent 1.2px);
-  background-size: 22px 22px;
   color: var(--ink);
   font-family: var(--font-sans);
   overflow-x: clip;
@@ -190,18 +183,16 @@ a {
 
 .tactile-btn {
   min-height: 44px;
-  border-width: 2px;
-  border-bottom-width: 4px;
+  border-width: 1px;
   transition:
-    transform 90ms ease,
-    border-bottom-width 90ms ease,
-    background-color 150ms ease,
-    border-color 150ms ease;
+    transform 140ms var(--ease-ui),
+    background-color 140ms var(--ease-ui),
+    border-color 140ms var(--ease-ui),
+    color 140ms var(--ease-ui);
 }
 
 .tactile-btn:active:not(:disabled) {
-  transform: translateY(2px);
-  border-bottom-width: 2px;
+  transform: scale(0.98);
 }
 
 @keyframes drawer-slide-up {
@@ -281,65 +272,35 @@ a {
     transform: scale(1);
   }
   40% {
-    transform: scale(1.18);
+    transform: scale(1.12);
   }
   100% {
     transform: scale(1);
   }
 }
 
-@keyframes comet-orbit {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes loader-dash {
-  0% {
-    stroke-dashoffset: 180;
-  }
-  50% {
-    stroke-dashoffset: 56;
-  }
-  100% {
-    stroke-dashoffset: 180;
-  }
-}
-
 .animate-drawer-up {
-  animation: drawer-slide-up 240ms var(--ease-snappy) both;
+  animation: drawer-slide-up 240ms var(--ease-ui) both;
 }
 
 .animate-xp-pop {
-  animation: xp-pop 340ms var(--ease-spring) both;
+  animation: xp-pop 280ms var(--ease-ui) both;
 }
 
 .animate-card-shake {
-  animation: card-shake 260ms ease-in-out both;
+  animation: card-shake 240ms var(--ease-ui) both;
 }
 
 .animate-mascot-celebrate {
-  animation: mascot-celebrate 680ms var(--ease-spring) 1 both;
+  animation: mascot-celebrate 560ms var(--ease-ui) 1 both;
 }
 
 .animate-confetti-piece {
-  animation: confetti-burst 900ms var(--ease-snappy) forwards;
+  animation: confetti-burst 800ms var(--ease-ui) forwards;
 }
 
 .animate-heart-pulse {
-  animation: heart-pulse 240ms var(--ease-spring) 1 both;
-}
-
-.animate-comet-orbit {
-  animation: comet-orbit 1.4s linear infinite;
-  transform-origin: center;
-}
-
-.animate-loader-dash {
-  animation: loader-dash 1.8s var(--ease-snappy) infinite;
+  animation: heart-pulse 220ms var(--ease-ui) 1 both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -350,10 +311,5 @@ a {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-
-  .animate-comet-orbit,
-  .animate-loader-dash {
-    animation: none !important;
   }
 }
