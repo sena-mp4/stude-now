@@ -52,6 +52,10 @@ const QUESTION_RESPONSE_SCHEMA = {
   },
 };
 
+const FALLBACK_MODELS = ["gemini-3.1-flash-lite", "gemini-flash-lite-latest"];
+const TRANSIENT_STATUSES = new Set([429, 500, 502, 503, 504]);
+const REQUEST_TIMEOUT_MS = 25_000;
+
 export async function generateQuestions(
   input: GeminiGenerateInput,
 ): Promise<GeneratedQuestion[]> {
@@ -60,7 +64,11 @@ export async function generateQuestions(
     throw new Error("GEMINI_API_KEY não configurada.");
   }
 
-  const model = input.model ?? (readEnv("GEMINI_MODEL") || "gemini-3.5-flash-lite");
+  const primaryModel =
+    input.model ?? (readEnv("GEMINI_MODEL") || "gemini-3.5-flash-lite");
+  const modelsToTry = input.model
+    ? [primaryModel, primaryModel]
+    : Array.from(new Set([primaryModel, ...FALLBACK_MODELS]));
   const fetchFn = input.fetchImpl ?? fetch;
 
   const promptText = buildGenerationPrompt({
@@ -82,42 +90,86 @@ export async function generateQuestions(
     });
   }
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-  const response = await fetchFn(endpoint, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": apiKey,
+  const body = JSON.stringify({
+    contents: [{ role: "user", parts }],
+    generationConfig: {
+      temperature: 0.3,
+      responseMimeType: "application/json",
+      responseSchema: QUESTION_RESPONSE_SCHEMA,
     },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts }],
-      generationConfig: {
-        temperature: 0.3,
-        responseMimeType: "application/json",
-        responseSchema: QUESTION_RESPONSE_SCHEMA,
-      },
-    }),
   });
 
-  if (!response.ok) {
-    throw new Error(`Gemini retornou status ${response.status}`);
-  }
+  let lastError: Error | null = null;
+  for (let i = 0; i < modelsToTry.length; i += 1) {
+    const model = modelsToTry[i];
+    const isLast = i === modelsToTry.length - 1;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
-  const payload = (await response.json()) as {
-    candidates?: Array<{
-      content?: {
-        parts?: Array<{ text?: string }>;
+    try {
+      const response = await fetchFn(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
+        body,
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+
+      if (!response.ok) {
+        const errBody = await response.text().catch(() => "");
+        console.error(
+          "[gemini]",
+          model,
+          response.status,
+          errBody.slice(0, 300),
+        );
+        lastError = new Error(`Gemini (${model}) retornou status ${response.status}`);
+        if (!isLast && TRANSIENT_STATUSES.has(response.status)) {
+          continue;
+        }
+        throw lastError;
+      }
+
+      const payload = (await response.json()) as {
+        candidates?: Array<{
+          content?: {
+            parts?: Array<{ text?: string; thought?: boolean }>;
+          };
+        }>;
       };
-    }>;
-  };
 
-  const rawText = payload.candidates?.[0]?.content?.parts?.[0]?.text ?? "[]";
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(rawText);
-  } catch {
-    return [];
+      const responseParts = payload.candidates?.[0]?.content?.parts ?? [];
+      const nonThoughtText = responseParts
+        .filter((p) => !p.thought && typeof p.text === "string")
+        .map((p) => p.text ?? "")
+        .join("");
+      const rawText = nonThoughtText || responseParts[0]?.text || "[]";
+
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch {
+        return [];
+      }
+
+      return validateGenerated(parsed, input.text);
+    } catch (err) {
+      lastError = err instanceof Error ? err : new Error(String(err));
+      const isAbortOrNetwork =
+        lastError.name === "TimeoutError" ||
+        lastError.name === "AbortError" ||
+        lastError.name === "TypeError";
+      if (!isLast && isAbortOrNetwork) {
+        console.warn("[gemini] transient failure on", model, lastError.message);
+        continue;
+      }
+      if (isLast) throw lastError;
+      if (!/status (429|500|502|503|504)/.test(lastError.message)) {
+        throw lastError;
+      }
+    }
   }
 
-  return validateGenerated(parsed, input.text);
+  throw lastError ?? new Error("Falha ao consultar Gemini.");
 }

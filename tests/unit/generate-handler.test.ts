@@ -348,4 +348,62 @@ describe("handleGenerateRequest", () => {
     expect(consumeCredit).toHaveBeenCalledTimes(1);
     expect(sentText.length).toBeLessThanOrEqual(40_000);
   });
+
+  it("preserva PDF de 30k chars sem truncar em 20k, pula Turnstile na onda 2 e tolera erro de cache", async () => {
+    const verifyTurnstile = vi.fn(async () => ({ ok: true }));
+    const refundCredit = vi.fn(async () => true);
+    let totalSent = 0;
+    const generate = vi.fn(async (input: { text?: string }) => {
+      totalSent += (input.text ?? "").length;
+      return [makeQuestion(1), makeQuestion(2)];
+    });
+    const text30k = "palavra ".repeat(3750); // 30_000 chars
+
+    const res1 = await handleGenerateRequest(
+      {
+        generationId: GEN_ID,
+        contentHash: VALID_HASH,
+        area: "psicologia",
+        wave: 1,
+        text: text30k,
+      },
+      null,
+      baseDeps({
+        hasGemini: true,
+        hasSupabase: true,
+        verifyTurnstile,
+        refundCredit,
+        generate,
+        saveWaveCache: vi.fn(async () => {
+          throw new Error("cache down");
+        }),
+      }),
+    );
+
+    expect(res1.status).toBe(200);
+    expect(refundCredit).not.toHaveBeenCalled();
+    expect(verifyTurnstile).toHaveBeenCalledTimes(1);
+
+    const res2 = await handleGenerateRequest(
+      {
+        generationId: GEN_ID,
+        contentHash: VALID_HASH,
+        area: "psicologia",
+        wave: 2,
+        text: text30k,
+      },
+      null,
+      baseDeps({
+        hasGemini: true,
+        hasSupabase: true,
+        verifyTurnstile,
+        verifyGenerationAuth: vi.fn(async () => true),
+        generate,
+      }),
+    );
+
+    expect(res2.status).toBe(200);
+    expect(verifyTurnstile).toHaveBeenCalledTimes(1);
+    expect(totalSent).toBeGreaterThan(25_000);
+  });
 });

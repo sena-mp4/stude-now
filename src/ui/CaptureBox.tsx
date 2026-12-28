@@ -204,6 +204,10 @@ export function CaptureBox({
 
   useEffect(() => {
     warmTurnstile();
+    return () => {
+      recorderRef.current?.cancel();
+      recorderRef.current = null;
+    };
   }, [warmTurnstile]);
 
   const obtainTurnstileToken = useCallback(async (): Promise<string | undefined> => {
@@ -377,41 +381,45 @@ export function CaptureBox({
       onMaterialReady(wave1Material, firstBatch);
       setStatus(tr(t.capture.wave1ReadyStatus, { count: firstBatch.length }));
 
-      const turnstileToken2 = await obtainTurnstileToken();
-      const res2 = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...baseBody,
-          wave: 2,
-          ...(turnstileToken2 ? { turnstileToken: turnstileToken2 } : {}),
-        }),
-      });
-      if (res2.ok) {
-        const data2 = (await res2.json().catch(() => ({}))) as {
-          questions?: Array<Omit<StoredQuestion, "id" | "area">>;
-        };
-        const secondBatch: StoredQuestion[] = (data2.questions ?? []).map((q) => ({
-          ...q,
-          id: crypto.randomUUID(),
-          area,
-          classId,
-          materialId,
-          contentHash: payload.contentHash,
-          sourceLabel: payload.label,
-        }));
-        const readyMaterial: LocalMaterial = {
-          ...wave1Material,
-          questionIds: [...firstBatch, ...secondBatch].map((q) => q.id),
-          status: "ready",
-        };
-        onWave2Appended?.(readyMaterial, secondBatch);
-        setStatus(
-          tr(t.capture.wave2AddedStatus, {
-            count: firstBatch.length + secondBatch.length,
+      try {
+        const res2 = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...baseBody,
+            wave: 2,
           }),
-        );
-      } else {
+        });
+        if (res2.ok) {
+          const data2 = (await res2.json().catch(() => ({}))) as {
+            questions?: Array<Omit<StoredQuestion, "id" | "area">>;
+          };
+          const secondBatch: StoredQuestion[] = (data2.questions ?? []).map((q) => ({
+            ...q,
+            id: crypto.randomUUID(),
+            area,
+            classId,
+            materialId,
+            contentHash: payload.contentHash,
+            sourceLabel: payload.label,
+          }));
+          const readyMaterial: LocalMaterial = {
+            ...wave1Material,
+            questionIds: [...firstBatch, ...secondBatch].map((q) => q.id),
+            status: "ready",
+          };
+          onWave2Appended?.(readyMaterial, secondBatch);
+          setStatus(
+            tr(t.capture.wave2AddedStatus, {
+              count: firstBatch.length + secondBatch.length,
+            }),
+          );
+        } else {
+          setStatus(
+            tr(t.capture.wave2UnavailableStatus, { count: firstBatch.length }),
+          );
+        }
+      } catch {
         setStatus(
           tr(t.capture.wave2UnavailableStatus, { count: firstBatch.length }),
         );

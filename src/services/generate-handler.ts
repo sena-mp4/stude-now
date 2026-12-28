@@ -87,6 +87,7 @@ export interface GenerateHandlerDeps {
     contentHash: string;
     area: AreaId;
     wave: 1 | 2;
+    wave1?: GeneratedQuestion[];
     items: GeneratedQuestion[];
     merged: GeneratedQuestion[];
     isComplete: boolean;
@@ -142,18 +143,20 @@ export async function handleGenerateRequest(
   }
 
   const sanitizedText = parsed.data.text
-    ? sanitizeText(parsed.data.text).slice(0, 40000)
+    ? sanitizeText(parsed.data.text, 40_000)
     : undefined;
   const contentHash = parsed.data.contentHash.toLowerCase();
   const { generationId, area, locale, wave, inline } = parsed.data;
   const cacheHash = locale === "pt-BR" ? contentHash : `${contentHash}:${locale}`;
 
-  const turnstile = await deps.verifyTurnstile(parsed.data.turnstileToken, remoteIp);
-  if (!turnstile.ok) {
-    return {
-      status: 403,
-      body: { error: turnstile.error || "Falha na verificação de segurança." },
-    };
+  if (wave === 1) {
+    const turnstile = await deps.verifyTurnstile(parsed.data.turnstileToken, remoteIp);
+    if (!turnstile.ok) {
+      return {
+        status: 403,
+        body: { error: turnstile.error || "Falha na verificação de segurança." },
+      };
+    }
   }
 
   if (!deps.hasGemini || !deps.hasSupabase) {
@@ -302,14 +305,22 @@ export async function handleGenerateRequest(
     const isComplete =
       wave === 2 && (merged.length >= 10 || (nextWave1.length > 0 && nextWave2.length > 0));
 
-    await deps.saveWaveCache({
-      contentHash: cacheHash,
-      area,
-      wave,
-      items: generated,
-      merged,
-      isComplete,
-    });
+    try {
+      await deps.saveWaveCache({
+        contentHash: cacheHash,
+        area,
+        wave,
+        wave1: nextWave1,
+        items: generated,
+        merged,
+        isComplete,
+      });
+    } catch (cacheErr) {
+      console.warn(
+        "[generate-handler] saveWaveCache falhou:",
+        cacheErr instanceof Error ? cacheErr.message : cacheErr,
+      );
+    }
 
     return {
       status: 200,
@@ -320,7 +331,13 @@ export async function handleGenerateRequest(
         questions: generated,
       },
     };
-  } catch {
+  } catch (err) {
+    console.error(
+      "[generate-handler] wave",
+      wave,
+      "falhou:",
+      err instanceof Error ? err.message : err,
+    );
     if (wave === 1) {
       await deps.refundCredit(generationId);
     }

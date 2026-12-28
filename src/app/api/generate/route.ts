@@ -17,6 +17,27 @@ export async function POST(request: Request) {
   const flags = getEnvFlags();
   const rawIp = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for");
   const remoteIp = rawIp ? rawIp.split(",")[0]?.trim() || null : null;
+  let cachedUserId: string | null | undefined;
+  let cachedSupabase: Awaited<ReturnType<typeof getSupabaseServer>> | undefined;
+
+  async function resolveSupabase() {
+    if (cachedSupabase === undefined) {
+      cachedSupabase = await getSupabaseServer();
+    }
+    return cachedSupabase;
+  }
+
+  async function resolveUserId(): Promise<string | null> {
+    if (cachedUserId !== undefined) return cachedUserId;
+    const supabase = await resolveSupabase();
+    if (!supabase) {
+      cachedUserId = null;
+      return null;
+    }
+    const { data } = await supabase.auth.getUser();
+    cachedUserId = data.user?.id ?? null;
+    return cachedUserId;
+  }
 
   let result;
   try {
@@ -24,21 +45,15 @@ export async function POST(request: Request) {
     hasGemini: flags.hasGemini,
     hasSupabase: flags.hasSupabase && flags.hasSupabaseAdmin,
     verifyTurnstile,
-    async getUserId() {
-      const supabase = await getSupabaseServer();
-      if (!supabase) return null;
-      const { data } = await supabase.auth.getUser();
-      return data.user?.id ?? null;
-    },
+    getUserId: resolveUserId,
     async getProfile() {
-      const supabase = await getSupabaseServer();
-      if (!supabase) return null;
-      const { data: userData } = await supabase.auth.getUser();
-      if (!userData.user) return null;
+      const userId = await resolveUserId();
+      const supabase = await resolveSupabase();
+      if (!userId || !supabase) return null;
       const { data } = await supabase
         .from("profiles")
         .select("plan, trial_ends_at, plan_ends_at, credits_used, credits_limit, credits_period_start")
-        .eq("id", userData.user.id)
+        .eq("id", userId)
         .maybeSingle();
       return data ?? null;
     },
@@ -60,12 +75,9 @@ export async function POST(request: Request) {
       };
     },
     async consumeCredit(generationId, contentHash, area) {
-      const supabase = await getSupabaseServer();
+      const userId = await resolveUserId();
       const admin = getSupabaseAdmin();
-      if (!supabase || !admin) return false;
-      const { data: userData } = await supabase.auth.getUser();
-      const userId = userData.user?.id;
-      if (!userId) return false;
+      if (!userId || !admin) return false;
       const { data, error } = await admin.rpc("consume_credit", {
         p_user_id: userId,
         p_generation_id: generationId,
@@ -76,12 +88,9 @@ export async function POST(request: Request) {
       return Boolean(data);
     },
     async verifyGenerationAuth(generationId, contentHash, area) {
-      const supabase = await getSupabaseServer();
+      const userId = await resolveUserId();
       const admin = getSupabaseAdmin();
-      if (!supabase || !admin) return false;
-      const { data: userData } = await supabase.auth.getUser();
-      const userId = userData.user?.id;
-      if (!userId) return false;
+      if (!userId || !admin) return false;
       const { data, error } = await admin.rpc("verify_generation_auth", {
         p_user_id: userId,
         p_generation_id: generationId,
@@ -92,12 +101,9 @@ export async function POST(request: Request) {
       return Boolean(data);
     },
     async refundCredit(generationId) {
-      const supabase = await getSupabaseServer();
+      const userId = await resolveUserId();
       const admin = getSupabaseAdmin();
-      if (!supabase || !admin) return false;
-      const { data: userData } = await supabase.auth.getUser();
-      const userId = userData.user?.id;
-      if (!userId) return false;
+      if (!userId || !admin) return false;
       const { data, error } = await admin.rpc("refund_credit", {
         p_user_id: userId,
         p_generation_id: generationId,
@@ -106,7 +112,7 @@ export async function POST(request: Request) {
       return Boolean(data);
     },
     generate: generateQuestions,
-    async saveWaveCache({ contentHash, area, wave, items, merged, isComplete }) {
+    async saveWaveCache({ contentHash, area, wave, wave1, items, merged, isComplete }) {
       const admin = getSupabaseAdmin();
       if (!admin) return;
       if (wave === 1) {
@@ -128,6 +134,7 @@ export async function POST(request: Request) {
           {
             content_hash: contentHash,
             area_profile: area,
+            wave1_json: wave1 ?? [],
             wave2_json: items,
             questions_json: merged,
             is_complete: isComplete,

@@ -11,9 +11,13 @@ export function sanitizeText(input: string, maxLength = 20000): string {
 
 export function normalizeForMatch(input: string): string {
   return input
+    .normalize("NFC")
+    .replace(/\u00AD/g, "")
     .replace(/\u00A0/g, " ")
+    .replace(/([a-zà-ÿA-ZÀ-Ÿ])-\s+([a-zà-ÿA-ZÀ-Ÿ])/g, "$1$2")
     .replace(/[“”«»]/g, '"')
     .replace(/[‘’´]/g, "'")
+    .replace(/[–—]/g, "-")
     .toLowerCase()
     .replace(/\s+/g, " ")
     .trim();

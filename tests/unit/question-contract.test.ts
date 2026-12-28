@@ -31,6 +31,27 @@ describe("validateGenerated", () => {
     expect(result).toHaveLength(1);
   });
 
+  it("aceita hifenizacao de PDF e title_tag de 1 ou 5 palavras, mas rejeita excerpt alucinado", () => {
+    const hyphenatedSource =
+      "Segundo Piaget, a acomo-\ndação envolve modificar esquemas existentes para novos dados.";
+    const item = {
+      ...VALID,
+      title_tag: "Acomodação",
+      source_excerpt: "a acomodação envolve modificar esquemas existentes",
+    };
+    const fiveWordTitle = {
+      ...VALID,
+      title_tag: "Processo de acomodação cognitiva piagetiana",
+    };
+    const fakeExcerpt = {
+      ...VALID,
+      source_excerpt: "frase completamente inventada sem nenhuma relacao",
+    };
+
+    const result = validateGenerated([item, fiveWordTitle, fakeExcerpt], hyphenatedSource);
+    expect(result).toHaveLength(2);
+  });
+
   it("descarta questao com 4 opcoes, correct_index=5 ou excerpt fora da fonte", () => {
     const fourOptions = { ...VALID, options: ["A", "B", "C", "D"] };
     const badIndex = { ...VALID, correct_index: 5 };
