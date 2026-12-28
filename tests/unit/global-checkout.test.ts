@@ -303,6 +303,10 @@ describe("Global checkout handler & webhooks", () => {
 
     const [url, init] = fetchMock.mock.calls[0];
     expect(String(url)).toBe("https://api.stripe.com/v1/checkout/sessions");
+    const headers = new Headers(init?.headers);
+    expect(headers.get("Idempotency-Key")).toMatch(
+      new RegExp(`^stude:${USER_ID}:mensal:usd:en:\\d+$`),
+    );
     const form = new URLSearchParams(String(init?.body ?? ""));
     expect(form.get("line_items[0][price_data][currency]")).toBe("usd");
     expect(form.get("line_items[0][price_data][unit_amount]")).toBe("890");
@@ -397,6 +401,39 @@ describe("Global checkout handler & webhooks", () => {
     );
     expect(underpaidRes.status).toBe(400);
     expect(activatePlan).not.toHaveBeenCalled();
+
+    // Accept async_payment_succeeded when paid
+    const asyncBody = JSON.stringify({
+      type: "checkout.session.async_payment_succeeded",
+      data: {
+        object: {
+          id: "cs_async_1",
+          payment_status: "paid",
+          currency: "usd",
+          amount_total: 890,
+          metadata: { user_id: USER_ID, plan_id: "mensal", locale: "en" },
+          customer_details: { email: "async@uni.edu" },
+        },
+      },
+    });
+    const asyncActivate = vi.fn<GlobalWebhookDeps["activatePlan"]>(async () => true);
+    const asyncRes = await handleStripeWebhookRequest(
+      {
+        rawBody: asyncBody,
+        signatureHeader: signStripe(asyncBody, nowSec, STRIPE_WH_SECRET),
+      },
+      baseWebhookDeps(STRIPE_WH_SECRET, { activatePlan: asyncActivate }),
+    );
+    expect(asyncRes.status).toBe(200);
+    expect(asyncRes.body).toEqual({ ok: true, activated: true });
+    expect(asyncActivate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        externalId: "stripe:cs_async_1",
+        userId: USER_ID,
+        planId: "mensal",
+        amountCents: 890,
+      }),
+    );
 
     // Reject unsupported currency
     const eurBody = JSON.stringify({

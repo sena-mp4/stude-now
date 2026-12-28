@@ -141,6 +141,7 @@ export async function createStripeCheckoutSession(input: {
   appUrl: string;
   currency?: "usd" | "brl";
   locale?: Locale;
+  idempotencyKey?: string;
   fetchImpl?: typeof fetch;
 }): Promise<GlobalCheckoutChargeResult> {
   const fetchFn = input.fetchImpl ?? fetch;
@@ -151,6 +152,9 @@ export async function createStripeCheckoutSession(input: {
   const locale = input.locale ?? (currency === "brl" ? "pt-BR" : "en");
   const dict = getDictionary(locale);
   const localizedName = dict.account.plans[input.plan.id]?.name ?? input.plan.name;
+  const idempotencyKey =
+    input.idempotencyKey ??
+    `stude:${input.userId}:${input.plan.id}:${currency}:${locale}:${Math.floor(Date.now() / 60_000)}`;
 
   const params = new URLSearchParams();
   params.set("mode", "payment");
@@ -182,6 +186,7 @@ export async function createStripeCheckoutSession(input: {
     headers: {
       Authorization: `Bearer ${input.secretKey}`,
       "Content-Type": "application/x-www-form-urlencoded",
+      "Idempotency-Key": idempotencyKey,
     },
     body: params.toString(),
   });
@@ -305,8 +310,7 @@ export async function handleGlobalCheckoutRequest(
   }
 
   const locale: Locale = isValidLocale(rawLocale) ? rawLocale : "en";
-  const currency: "usd" | "brl" =
-    requestedCurrency ?? (locale === "pt-BR" ? "usd" : "usd");
+  const currency: "usd" | "brl" = requestedCurrency ?? "usd";
 
   if (provider === "stripe" && !deps.stripeSecretKey) {
     return {
@@ -624,7 +628,10 @@ export async function handleStripeWebhookRequest(
   }
 
   const event = parsed.data;
-  if (event.type !== "checkout.session.completed") {
+  if (
+    event.type !== "checkout.session.completed" &&
+    event.type !== "checkout.session.async_payment_succeeded"
+  ) {
     return {
       status: 200,
       body: { ok: true, activated: false, ignored: true },
