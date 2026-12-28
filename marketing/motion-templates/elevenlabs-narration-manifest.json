@@ -2,7 +2,8 @@
   "brand": "stude.now",
   "accountEmail": "jonas14bbb14@gmail.com",
   "defaultModelId": "eleven_multilingual_v2",
-  "defaultVoiceId": "REPLACE_AFTER_HUMAN_CHECK_IN_ELEVENLABS",
+  "defaultVoiceId": "AjC0rRkNIraImppOhfMf",
+  "defaultVoiceName": "Sena",
   "voiceSettings": {
     "stability": 0.45,
     "similarity_boost": 0.78,
