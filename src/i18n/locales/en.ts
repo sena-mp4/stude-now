@@ -12,6 +12,7 @@ export const en: TranslationDict = {
     retry: "Try again",
     comingSoon: "Coming soon",
     active: "Active",
+    inactive: "Inactive",
     xpUnit: "XP",
     levelLabel: "Level {level}",
     languageLabel: "Language",
@@ -203,6 +204,16 @@ export const en: TranslationDict = {
     correctOfTotal: "{correct} of {total} correct",
     batchCompletedDefault: "Set complete.",
     doAnotherBatch: "Do another set",
+    generatingAnotherBatch: "Generating another set...",
+    anotherBatchUnavailable:
+      "Upload the material again to generate fresh questions.",
+    anotherBatchDemoNotice:
+      "In sample mode, we're showing newly available questions.",
+    anotherBatchLimitNotice:
+      "Daily limit reached. Keep reviewing your questions or check plans.",
+    anotherBatchError:
+      "Couldn't generate another set right now. Please try again.",
+    wave2ReadyNotice: "New questions from the same material are ready!",
     shareResult: "Share summary",
     copiedSummary: "Summary copied!",
     downloadedCard: "Card saved!",

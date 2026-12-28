@@ -12,6 +12,7 @@ export const hi: TranslationDict = {
     retry: "फिर से कोशिश करें",
     comingSoon: "जल्द आ रहा है",
     active: "सक्रिय",
+    inactive: "निष्क्रिय",
     xpUnit: "XP",
     levelLabel: "स्तर {level}",
     languageLabel: "भाषा",
@@ -203,6 +204,16 @@ export const hi: TranslationDict = {
     correctOfTotal: "{total} में से {correct} सही",
     batchCompletedDefault: "सेट पूरा हुआ।",
     doAnotherBatch: "एक और सेट करें",
+    generatingAnotherBatch: "एक और सेट तैयार हो रहा है...",
+    anotherBatchUnavailable:
+      "बिल्कुल नए प्रश्न बनाने के लिए सामग्री फिर से भेजें।",
+    anotherBatchDemoNotice:
+      "उदाहरण मोड में, हम उपलब्ध नए प्रश्न दिखा रहे हैं।",
+    anotherBatchLimitNotice:
+      "दैनिक सीमा पूरी हो गई है। अपने प्रश्न दोहराते रहें या प्लान देखें।",
+    anotherBatchError:
+      "अभी एक और सेट तैयार नहीं हो सका। कृपया फिर से प्रयास करें।",
+    wave2ReadyNotice: "उसी सामग्री से नए प्रश्न अब तैयार हैं!",
     shareResult: "सारांश साझा करें",
     copiedSummary: "सारांश कॉपी हो गया!",
     downloadedCard: "कार्ड सहेजा गया!",

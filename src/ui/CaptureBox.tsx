@@ -7,7 +7,7 @@ import {
   PixelPdfIcon,
   PixelStopIcon,
 } from "./PixelIcons";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AreaId } from "@/config/areas";
 import type { StoredQuestion } from "@/domain/question";
 import { useI18n } from "@/i18n/context";
@@ -15,38 +15,22 @@ import { startAudioRecorder } from "@/services/audio";
 import { sha256Hex } from "@/services/hash";
 import { compressImageToWebP } from "@/services/image";
 import { loadLocalState, type LocalMaterial, type PendingMaterial } from "@/services/local-store";
+import {
+  MAX_CAPTURE_TEXT_CHARS,
+  saveMaterialSource,
+  splitTextIntoChunks,
+} from "@/services/material-source-cache";
 import { extractPdfText, MIN_PDF_TEXT_CHARS } from "@/services/pdf";
 import { playSfx } from "@/services/sfx";
+import {
+  isTurnstileEnabled,
+  obtainTurnstileToken,
+  resetTurnstile,
+  teardownTurnstile,
+  warmTurnstile,
+} from "@/services/turnstile-client";
 
 type CaptureMode = "nota" | "pdf" | "foto" | "audio";
-
-interface TurnstileInstance {
-  render: (container: HTMLElement, options: Record<string, unknown>) => string;
-  execute: (widgetId: string) => void;
-  reset: (widgetId: string) => void;
-  remove: (widgetId: string) => void;
-}
-
-declare global {
-  interface Window {
-    turnstile?: TurnstileInstance;
-  }
-}
-
-const TURNSTILE_SITE_KEY = (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "").trim();
-const TURNSTILE_SCRIPT_SRC =
-  "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-const TURNSTILE_SCRIPT_TIMEOUT_MS = 8000;
-const TURNSTILE_EXECUTE_TIMEOUT_MS = 10000;
-const MAX_CAPTURE_TEXT_CHARS = 38000;
-
-function trimCaptureText(raw: string): string {
-  const trimmed = raw.trim();
-  if (trimmed.length <= MAX_CAPTURE_TEXT_CHARS) return trimmed;
-  const cut = trimmed.slice(0, MAX_CAPTURE_TEXT_CHARS);
-  const lastSpace = cut.lastIndexOf(" ");
-  return (lastSpace > MAX_CAPTURE_TEXT_CHARS - 200 ? cut.slice(0, lastSpace) : cut).trim();
-}
 
 interface CaptureBoxProps {
   area?: AreaId;
@@ -55,6 +39,7 @@ interface CaptureBoxProps {
   onMaterialReady: (material: LocalMaterial, questions: StoredQuestion[]) => void;
   onWave2Appended?: (material: LocalMaterial, newQuestions: StoredQuestion[]) => void;
   onPendingSaved: (material: LocalMaterial, pendingLegacy: PendingMaterial) => void;
+  getWave2Signal?: () => AbortSignal | undefined;
 }
 
 export function CaptureBox({
@@ -64,6 +49,7 @@ export function CaptureBox({
   onMaterialReady,
   onWave2Appended,
   onPendingSaved,
+  getWave2Signal,
 }: CaptureBoxProps) {
   const { locale, t, tr } = useI18n();
   const [mode, setMode] = useState<CaptureMode>("nota");
@@ -78,12 +64,6 @@ export function CaptureBox({
   } | null>(null);
 
   const turnstileHostRef = useRef<HTMLDivElement | null>(null);
-  const turnstileWidgetIdRef = useRef<string | null>(null);
-  const turnstileCallbacksRef = useRef<{
-    resolve: (token: string | undefined) => void;
-  } | null>(null);
-  const turnstileWarmAttemptedRef = useRef(false);
-  const turnstileScriptFailedRef = useRef(false);
 
   useEffect(() => {
     if (!busy) {
@@ -97,172 +77,21 @@ export function CaptureBox({
   }, [busy]);
 
   useEffect(() => {
-    return () => {
-      const widgetId = turnstileWidgetIdRef.current;
-      if (widgetId && typeof window !== "undefined" && window.turnstile) {
-        try {
-          window.turnstile.remove(widgetId);
-        } catch {
-          // ignore cleanup error
-        }
-      }
-      turnstileWidgetIdRef.current = null;
-      if (turnstileCallbacksRef.current) {
-        turnstileCallbacksRef.current.resolve(undefined);
-        turnstileCallbacksRef.current = null;
-      }
-    };
-  }, []);
-
-  const ensureTurnstileScript = useCallback(async (): Promise<TurnstileInstance | null> => {
-    if (typeof window === "undefined" || !TURNSTILE_SITE_KEY) return null;
-    if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
-    if (window.turnstile) {
-      turnstileScriptFailedRef.current = false;
-      return window.turnstile;
-    }
-    if (turnstileScriptFailedRef.current) return null;
-
-    const existing = document.querySelector<HTMLScriptElement>(
-      `script[src="${TURNSTILE_SCRIPT_SRC}"]`,
-    );
-    if (existing?.dataset.turnstileFailed === "1") {
-      turnstileScriptFailedRef.current = true;
-      return null;
-    }
-    if (existing?.dataset.turnstileLoaded === "1") {
-      return window.turnstile ?? null;
-    }
-
-    return await new Promise<TurnstileInstance | null>((resolve) => {
-      let settled = false;
-      const finish = (api: TurnstileInstance | null) => {
-        if (settled) return;
-        settled = true;
-        window.clearTimeout(timer);
-        resolve(api);
-      };
-
-      const timer = window.setTimeout(() => {
-        finish(window.turnstile ?? null);
-      }, TURNSTILE_SCRIPT_TIMEOUT_MS);
-
-      if (existing) {
-        existing.addEventListener(
-          "load",
-          () => {
-            existing.dataset.turnstileLoaded = "1";
-            delete existing.dataset.turnstileFailed;
-            turnstileScriptFailedRef.current = false;
-            finish(window.turnstile ?? null);
-          },
-          { once: true },
-        );
-        existing.addEventListener(
-          "error",
-          () => {
-            existing.dataset.turnstileFailed = "1";
-            turnstileScriptFailedRef.current = true;
-            finish(null);
-          },
-          { once: true },
-        );
-        return;
-      }
-
-      const script = document.createElement("script");
-      script.src = TURNSTILE_SCRIPT_SRC;
-      script.async = true;
-      script.defer = true;
-      script.onload = () => {
-        script.dataset.turnstileLoaded = "1";
-        delete script.dataset.turnstileFailed;
-        turnstileScriptFailedRef.current = false;
-        finish(window.turnstile ?? null);
-      };
-      script.onerror = () => {
-        script.dataset.turnstileFailed = "1";
-        turnstileScriptFailedRef.current = true;
-        finish(null);
-      };
-      document.head.appendChild(script);
-    });
-  }, []);
-
-  const warmTurnstile = useCallback(() => {
-    if (
-      turnstileWarmAttemptedRef.current ||
-      !TURNSTILE_SITE_KEY ||
-      (typeof navigator !== "undefined" && navigator.onLine === false)
-    ) {
-      return;
-    }
-    turnstileWarmAttemptedRef.current = true;
-    turnstileScriptFailedRef.current = false;
-    void ensureTurnstileScript();
-  }, [ensureTurnstileScript]);
-
-  useEffect(() => {
+    const host = turnstileHostRef.current;
     warmTurnstile();
     return () => {
+      teardownTurnstile(host);
       recorderRef.current?.cancel();
       recorderRef.current = null;
     };
-  }, [warmTurnstile]);
-
-  const obtainTurnstileToken = useCallback(async (): Promise<string | undefined> => {
-    if (!TURNSTILE_SITE_KEY) return undefined;
-    if (typeof navigator !== "undefined" && navigator.onLine === false) return undefined;
-
-    const api = await ensureTurnstileScript();
-    const host = turnstileHostRef.current;
-    if (!api || !host) return undefined;
-
-    return await new Promise<string | undefined>((resolve) => {
-      let settled = false;
-      const finish = (token: string | undefined) => {
-        if (settled) return;
-        settled = true;
-        window.clearTimeout(timer);
-        turnstileCallbacksRef.current = null;
-        resolve(token);
-      };
-
-      const timer = window.setTimeout(() => finish(undefined), TURNSTILE_EXECUTE_TIMEOUT_MS);
-      turnstileCallbacksRef.current = { resolve: finish };
-
-      try {
-        if (!turnstileWidgetIdRef.current) {
-          turnstileWidgetIdRef.current = api.render(host, {
-            sitekey: TURNSTILE_SITE_KEY,
-            action: "generate",
-            execution: "execute",
-            appearance: "interaction-only",
-            callback: (token: string) => {
-              turnstileCallbacksRef.current?.resolve(token || undefined);
-            },
-            "error-callback": () => {
-              turnstileCallbacksRef.current?.resolve(undefined);
-            },
-            "expired-callback": () => {
-              turnstileCallbacksRef.current?.resolve(undefined);
-            },
-          });
-        } else {
-          api.reset(turnstileWidgetIdRef.current);
-        }
-        api.execute(turnstileWidgetIdRef.current);
-      } catch {
-        finish(undefined);
-      }
-    });
-  }, [ensureTurnstileScript]);
+  }, []);
 
   async function dispatchWaves(payload: {
     contentHash: string;
     label: string;
     kind: CaptureMode;
     text?: string;
+    chunks?: string[];
     inline?: { mime: string; base64: string };
   }) {
     setBusy(true);
@@ -273,6 +102,9 @@ export function CaptureBox({
     const generationId = crypto.randomUUID();
     const createdAt = new Date().toISOString();
     const excerpt = payload.text ? payload.text.trim().slice(0, 240) : undefined;
+    const chunks =
+      payload.chunks ??
+      (payload.text ? splitTextIntoChunks(payload.text, MAX_CAPTURE_TEXT_CHARS) : []);
     const baseBody = {
       generationId,
       contentHash: payload.contentHash,
@@ -284,9 +116,9 @@ export function CaptureBox({
     };
 
     try {
-      const turnstileToken1 = await obtainTurnstileToken();
+      const turnstileToken1 = await obtainTurnstileToken(turnstileHostRef.current);
       if (
-        TURNSTILE_SITE_KEY &&
+        isTurnstileEnabled() &&
         (typeof navigator === "undefined" || navigator.onLine !== false) &&
         !turnstileToken1
       ) {
@@ -346,6 +178,19 @@ export function CaptureBox({
           reason,
           createdAt,
         };
+        if (chunks.length > 0 || payload.inline) {
+          saveMaterialSource({
+            materialId,
+            contentHash: payload.contentHash,
+            kind: payload.kind,
+            label: payload.label,
+            area,
+            classId,
+            chunks,
+            inline: payload.inline,
+            nextBatchIndex: 1,
+          });
+        }
         onPendingSaved(pendingMaterial, pendingLegacy);
         setStatus(tr(t.capture.savedLocallyStatus, { reason }));
         return;
@@ -378,22 +223,46 @@ export function CaptureBox({
         createdAt,
       };
 
+      saveMaterialSource({
+        materialId,
+        contentHash: payload.contentHash,
+        kind: payload.kind,
+        label: payload.label,
+        area,
+        classId,
+        chunks,
+        inline: payload.inline,
+        nextBatchIndex: 1,
+      });
+
       onMaterialReady(wave1Material, firstBatch);
       setStatus(tr(t.capture.wave1ReadyStatus, { count: firstBatch.length }));
+
+      const wave2Signal = getWave2Signal?.();
+      if (wave2Signal?.aborted) {
+        return;
+      }
 
       try {
         const res2 = await fetch("/api/generate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: wave2Signal,
           body: JSON.stringify({
             ...baseBody,
             wave: 2,
           }),
         });
+        if (wave2Signal?.aborted) {
+          return;
+        }
         if (res2.ok) {
           const data2 = (await res2.json().catch(() => ({}))) as {
             questions?: Array<Omit<StoredQuestion, "id" | "area">>;
           };
+          if (wave2Signal?.aborted) {
+            return;
+          }
           const secondBatch: StoredQuestion[] = (data2.questions ?? []).map((q) => ({
             ...q,
             id: crypto.randomUUID(),
@@ -420,9 +289,11 @@ export function CaptureBox({
           );
         }
       } catch {
-        setStatus(
-          tr(t.capture.wave2UnavailableStatus, { count: firstBatch.length }),
-        );
+        if (!wave2Signal?.aborted) {
+          setStatus(
+            tr(t.capture.wave2UnavailableStatus, { count: firstBatch.length }),
+          );
+        }
       }
     } catch {
       const pendingMaterial: LocalMaterial = {
@@ -448,34 +319,40 @@ export function CaptureBox({
         reason: t.capture.offlineReason,
         createdAt,
       };
+      if (chunks.length > 0 || payload.inline) {
+        saveMaterialSource({
+          materialId,
+          contentHash: payload.contentHash,
+          kind: payload.kind,
+          label: payload.label,
+          area,
+          classId,
+          chunks,
+          inline: payload.inline,
+          nextBatchIndex: 1,
+        });
+      }
       onPendingSaved(pendingMaterial, pendingLegacy);
       setStatus(t.capture.offlineSavedStatus);
     } finally {
-      if (
-        turnstileWidgetIdRef.current &&
-        typeof window !== "undefined" &&
-        window.turnstile
-      ) {
-        try {
-          window.turnstile.reset(turnstileWidgetIdRef.current);
-        } catch {
-          // ignore reset error
-        }
-      }
+      resetTurnstile();
       setBusy(false);
     }
   }
 
   async function handleNoteSubmit() {
-    const trimmed = trimCaptureText(note);
+    const trimmed = note.trim();
     if (!trimmed) return;
     playSfx("tap", loadLocalState().soundEnabled);
+    const chunks = splitTextIntoChunks(trimmed, MAX_CAPTURE_TEXT_CHARS);
+    if (chunks.length === 0) return;
     const hash = await sha256Hex(trimmed);
     const ok = await dispatchWaves({
       contentHash: hash,
       label: tr(t.capture.noteLabelPrefix, { snippet: trimmed.slice(0, 28) }),
       kind: "nota",
-      text: trimmed,
+      text: chunks[0],
+      chunks,
     });
     if (ok !== false) {
       setNote("");
@@ -490,18 +367,25 @@ export function CaptureBox({
     setStatus(t.capture.readingPdfStatus);
     try {
       const rawText = await extractPdfText(file);
-      const text = trimCaptureText(rawText);
-      if (!text || text.length < MIN_PDF_TEXT_CHARS) {
+      const trimmed = rawText.trim();
+      if (!trimmed || trimmed.length < MIN_PDF_TEXT_CHARS) {
         setStatus(t.capture.scannedPdfError);
         setBusy(false);
         return;
       }
-      const hash = await sha256Hex(text);
+      const chunks = splitTextIntoChunks(trimmed, MAX_CAPTURE_TEXT_CHARS);
+      if (chunks.length === 0) {
+        setStatus(t.capture.scannedPdfError);
+        setBusy(false);
+        return;
+      }
+      const hash = await sha256Hex(trimmed);
       await dispatchWaves({
         contentHash: hash,
         label: file.name,
         kind: "pdf",
-        text,
+        text: chunks[0],
+        chunks,
       });
     } catch {
       setStatus(t.capture.pdfReadError);
@@ -605,6 +489,9 @@ export function CaptureBox({
               disabled={busy}
               onClick={() => {
                 playSfx("tap", loadLocalState().soundEnabled);
+                if (mode !== id) {
+                  setStatus(null);
+                }
                 setMode(id);
               }}
               className={`flex min-h-[44px] min-w-0 items-center justify-center gap-2 rounded-lg px-2 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
@@ -745,7 +632,7 @@ export function CaptureBox({
         </>
       )}
 
-      {TURNSTILE_SITE_KEY && (
+      {isTurnstileEnabled() && (
         <div ref={turnstileHostRef} className="flex justify-center empty:hidden" />
       )}
 

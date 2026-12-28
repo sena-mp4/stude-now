@@ -10,6 +10,7 @@ import {
 } from "@/domain/fsrs";
 import type { StoredQuestion } from "@/domain/question";
 import { useI18n } from "@/i18n/context";
+import type { Locale } from "@/i18n/types";
 import { loadLocalState, saveLocalState } from "@/services/local-store";
 import { playSfx } from "@/services/sfx";
 import { FsrsButtons } from "./FsrsButtons";
@@ -21,12 +22,33 @@ interface FlashcardDeckProps {
   questions: StoredQuestion[];
   onExit?: () => void;
   exitLabel?: string;
+  prevLabel?: string;
+  nextLabel?: string;
 }
 
 const RATINGS: readonly FsrsRatingKey[] = ["errei", "dificil", "bom", "facil"];
 
-export function FlashcardDeck({ questions, onExit, exitLabel }: FlashcardDeckProps) {
-  const { t } = useI18n();
+const CARD_NAV_LABELS: Record<Locale, { prev: string; next: string }> = {
+  "pt-BR": { prev: "Carta anterior", next: "Próxima carta" },
+  en: { prev: "Previous card", next: "Next card" },
+  es: { prev: "Tarjeta anterior", next: "Siguiente tarjeta" },
+  fr: { prev: "Carte précédente", next: "Carte suivante" },
+  de: { prev: "Vorherige Karte", next: "Nächste Karte" },
+  it: { prev: "Carta precedente", next: "Prossima carta" },
+  ja: { prev: "前のカード", next: "次のカード" },
+  ko: { prev: "이전 카드", next: "다음 카드" },
+  "zh-CN": { prev: "上一张卡片", next: "下一张卡片" },
+  hi: { prev: "पिछला कार्ड", next: "अगला कार्ड" },
+};
+
+export function FlashcardDeck({
+  questions,
+  onExit,
+  exitLabel,
+  prevLabel,
+  nextLabel,
+}: FlashcardDeckProps) {
+  const { locale, t } = useI18n();
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [done, setDone] = useState(false);
@@ -184,6 +206,12 @@ export function FlashcardDeck({ questions, onExit, exitLabel }: FlashcardDeckPro
 
   if (!current) return null;
   const answerText = current.options[current.correct_index] ?? "";
+  const isLastCard = index + 1 >= questions.length;
+  const navLabels = CARD_NAV_LABELS[locale] ?? CARD_NAV_LABELS.en;
+  const prevAriaLabel = prevLabel ?? navLabels.prev;
+  const nextAriaLabel = isLastCard
+    ? t.gamification.quests.doneBadge
+    : (nextLabel ?? navLabels.next);
 
   return (
     <div className="mx-auto max-w-2xl space-y-4" data-testid="flashcard-deck">
@@ -272,6 +300,7 @@ export function FlashcardDeck({ questions, onExit, exitLabel }: FlashcardDeckPro
           type="button"
           onClick={goPrev}
           disabled={index === 0}
+          aria-label={prevAriaLabel}
           className="tactile-btn inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--ink)] disabled:opacity-40"
         >
           <PixelArrowLeftIcon className="h-4 w-4" />
@@ -280,9 +309,10 @@ export function FlashcardDeck({ questions, onExit, exitLabel }: FlashcardDeckPro
         <button
           type="button"
           onClick={goNext}
+          aria-label={nextAriaLabel}
           className="tactile-btn inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 py-2 text-sm font-semibold text-white"
         >
-          <span>{index + 1 >= questions.length ? t.gamification.quests.doneBadge : "→"}</span>
+          <span>{isLastCard ? t.gamification.quests.doneBadge : "→"}</span>
           <PixelArrowRightIcon className="h-4 w-4" />
         </button>
       </div>

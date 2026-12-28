@@ -12,6 +12,7 @@ export const ptBR: TranslationDict = {
     retry: "Tentar novamente",
     comingSoon: "Em breve",
     active: "Ativo",
+    inactive: "Desativado",
     xpUnit: "XP",
     levelLabel: "Nível {level}",
     languageLabel: "Idioma",
@@ -203,6 +204,16 @@ export const ptBR: TranslationDict = {
     correctOfTotal: "{correct} de {total} acertos",
     batchCompletedDefault: "Lote concluído.",
     doAnotherBatch: "Fazer outro lote",
+    generatingAnotherBatch: "Gerando outro lote...",
+    anotherBatchUnavailable:
+      "Envie o material novamente para gerar questões inéditas.",
+    anotherBatchDemoNotice:
+      "No modo exemplo, mostramos novas questões disponíveis.",
+    anotherBatchLimitNotice:
+      "Limite diário atingido. Continue revisando suas questões ou veja os planos.",
+    anotherBatchError:
+      "Não foi possível gerar outro lote agora. Tente novamente.",
+    wave2ReadyNotice: "Novas questões do mesmo material já estão prontas!",
     shareResult: "Compartilhar resumo",
     copiedSummary: "Resumo copiado!",
     downloadedCard: "Card salvo!",

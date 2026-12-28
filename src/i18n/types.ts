@@ -131,6 +131,7 @@ export interface TranslationDict {
     retry: string;
     comingSoon: string;
     active: string;
+    inactive: string;
     xpUnit: string;
     levelLabel: string;
     languageLabel: string;
@@ -306,6 +307,12 @@ export interface TranslationDict {
     correctOfTotal: string;
     batchCompletedDefault: string;
     doAnotherBatch: string;
+    generatingAnotherBatch: string;
+    anotherBatchUnavailable: string;
+    anotherBatchDemoNotice: string;
+    anotherBatchLimitNotice: string;
+    anotherBatchError: string;
+    wave2ReadyNotice: string;
     shareResult: string;
     copiedSummary: string;
     downloadedCard: string;

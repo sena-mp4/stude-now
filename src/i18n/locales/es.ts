@@ -12,6 +12,7 @@ export const es: TranslationDict = {
     retry: "Intentar de nuevo",
     comingSoon: "Próximamente",
     active: "Activo",
+    inactive: "Inactivo",
     xpUnit: "XP",
     levelLabel: "Nivel {level}",
     languageLabel: "Idioma",
@@ -203,6 +204,16 @@ export const es: TranslationDict = {
     correctOfTotal: "{correct} de {total} aciertos",
     batchCompletedDefault: "Bloque completado.",
     doAnotherBatch: "Hacer otro bloque",
+    generatingAnotherBatch: "Generando otro bloque...",
+    anotherBatchUnavailable:
+      "Sube el material de nuevo para generar preguntas inéditas.",
+    anotherBatchDemoNotice:
+      "En el modo de ejemplo, mostramos nuevas preguntas disponibles.",
+    anotherBatchLimitNotice:
+      "Límite diario alcanzado. Sigue repasando tus preguntas o consulta los planes.",
+    anotherBatchError:
+      "No se pudo generar otro bloque ahora. Inténtalo de nuevo.",
+    wave2ReadyNotice: "¡Nuevas preguntas del mismo material ya están listas!",
     shareResult: "Compartir resumen",
     copiedSummary: "¡Resumen copiado!",
     downloadedCard: "¡Tarjeta guardada!",

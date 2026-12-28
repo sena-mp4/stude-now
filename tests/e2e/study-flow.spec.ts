@@ -997,3 +997,406 @@ test.describe("M4 Audit: Legal compliance, security headers, 5s UX, CaptureBox l
     }
   });
 });
+
+function buildMultiPagePdfBuffer(pagesText: string[]): Buffer {
+  const objects: string[] = [];
+  const pageIds: number[] = [];
+  const firstPageObjId = 3;
+
+  for (let i = 0; i < pagesText.length; i += 1) {
+    const pageObjId = firstPageObjId + i * 2;
+    const contentObjId = pageObjId + 1;
+    pageIds.push(pageObjId);
+
+    const safeText = pagesText[i].replace(/[()\\]/g, " ");
+    const lines: string[] = [];
+    for (let pos = 0; pos < safeText.length; pos += 90) {
+      lines.push(safeText.slice(pos, pos + 90));
+    }
+    const streamOps = [
+      "BT",
+      "/F1 10 Tf",
+      "20 760 Td",
+      ...lines.map((line, idx) => `${idx === 0 ? "" : "0 -12 Td "}(${line}) Tj`),
+      "ET",
+    ].join("\n");
+
+    objects[pageObjId] =
+      `${pageObjId} 0 obj<</Type/Page/MediaBox[0 0 612 792]/Parent 2 0 R/Contents ${contentObjId} 0 R/Resources<</Font<</F1 ${firstPageObjId + pagesText.length * 2} 0 R>>>>>>endobj\n`;
+    objects[contentObjId] =
+      `${contentObjId} 0 obj<</Length ${Buffer.byteLength(streamOps, "utf8")}>>stream\n${streamOps}\nendstream\nendobj\n`;
+  }
+
+  const fontObjId = firstPageObjId + pagesText.length * 2;
+  objects[1] = "1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n";
+  objects[2] =
+    `2 0 obj<</Type/Pages/Count ${pagesText.length}/Kids[${pageIds.map((id) => `${id} 0 R`).join(" ")}]>>endobj\n`;
+  objects[fontObjId] =
+    `${fontObjId} 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\n`;
+
+  const chunks: Buffer[] = [Buffer.from("%PDF-1.4\n", "utf8")];
+  const offsets: number[] = [0];
+  let bytePos = chunks[0].length;
+
+  for (let id = 1; id <= fontObjId; id += 1) {
+    offsets[id] = bytePos;
+    const buf = Buffer.from(objects[id], "utf8");
+    chunks.push(buf);
+    bytePos += buf.length;
+  }
+
+  const xrefOffset = bytePos;
+  const xrefLines = [
+    `xref\n0 ${fontObjId + 1}\n`,
+    "0000000000 65535 f \n",
+    ...offsets.slice(1).map((off) => `${String(off).padStart(10, "0")} 00000 n \n`),
+    `trailer<</Size ${fontObjId + 1}/Root 1 0 R>>\nstartxref\n${xrefOffset}\n%%EOF\n`,
+  ];
+  chunks.push(Buffer.from(xrefLines.join(""), "utf8"));
+  return Buffer.concat(chunks);
+}
+
+test.describe("R1: Fazer outro lote gera novo lote sem repetir questoes", () => {
+  test("PDF upload -> completar lote 0 -> Fazer outro lote envia batchIndex 1 e avoidStems e exibe novas questoes", async ({
+    page,
+  }) => {
+    test.setTimeout(60000);
+    const fs = await import("node:fs");
+    const provaPdfPath = "C:\\Users\\casa\\Downloads\\prova teresinha 3.pdf";
+    const useRealProva = fs.existsSync(provaPdfPath);
+    const fallbackPdf = buildMultiPagePdfBuffer([
+      "Pagina 1 psicologia cognitiva Piaget acomodacao assimilacao esquemas. ".repeat(360),
+      "Pagina 2 psicologia sociohistorica Vygotsky zona de desenvolvimento proximal mediacao. ".repeat(360),
+    ]);
+
+    const requests: Array<{
+      wave: number;
+      batchIndex?: number;
+      avoidStems?: string[];
+      text?: string;
+    }> = [];
+
+    await mockTurnstile(page);
+    await page.route("**/api/generate", async (route) => {
+      const body = route.request().postDataJSON() as {
+        wave: number;
+        batchIndex?: number;
+        avoidStems?: string[];
+        text?: string;
+      };
+      requests.push(body);
+
+      const batchIdx = body.batchIndex ?? 0;
+      if (batchIdx === 0 && body.wave === 1) {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            mode: "live",
+            questions: [
+              {
+                title_tag: "Lote 0 A",
+                stem: "Pergunta Lote 0 Onda 1 sobre Piaget e acomodacao cognitiva?",
+                hint: "Pense em esquemas.",
+                options: ["Op A", "Op B", "Op C", "Op D", "Op E"],
+                correct_index: 0,
+                explanation: "Acomodacao altera esquemas.",
+                source_excerpt: "acomodacao",
+                has_latex: false,
+              },
+            ],
+          }),
+        });
+        return;
+      }
+
+      if (batchIdx === 0 && body.wave === 2) {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            mode: "live",
+            questions: [
+              {
+                title_tag: "Lote 0 B",
+                stem: "Pergunta Lote 0 Onda 2 sobre desenvolvimento e aprendizagem?",
+                hint: "Relacao social.",
+                options: ["Op A", "Op B", "Op C", "Op D", "Op E"],
+                correct_index: 1,
+                explanation: "Aprendizagem impulsiona desenvolvimento.",
+                source_excerpt: "desenvolvimento",
+                has_latex: false,
+              },
+            ],
+          }),
+        });
+        return;
+      }
+
+      if (batchIdx === 1 && body.wave === 1) {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            mode: "live",
+            questions: [
+              {
+                title_tag: "Lote 1 A",
+                stem: "Pergunta INEDITA Lote 1 Onda 1 sobre mediacao simbolica?",
+                hint: "Instrumentos e signos.",
+                options: ["Op A", "Op B", "Op C", "Op D", "Op E"],
+                correct_index: 2,
+                explanation: "Signos medeiam funcoes psicologicas superiores.",
+                source_excerpt: "mediacao",
+                has_latex: false,
+              },
+            ],
+          }),
+        });
+        return;
+      }
+
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          mode: "live",
+          questions: [
+            {
+              title_tag: "Lote 1 B",
+              stem: "Pergunta INEDITA Lote 1 Onda 2 sobre zona proximal?",
+              hint: "Nivel potencial.",
+              options: ["Op A", "Op B", "Op C", "Op D", "Op E"],
+              correct_index: 0,
+              explanation: "ZDP liga nivel real e potencial.",
+              source_excerpt: "zona proximal",
+              has_latex: false,
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.goto("/");
+    await dismissOnboardingIfPresent(page);
+
+    await page.getByRole("tab", { name: "PDF" }).click();
+    const fileInput = page.locator('input[type="file"][accept="application/pdf"]');
+    if (useRealProva) {
+      await fileInput.setInputFiles(provaPdfPath);
+    } else {
+      await fileInput.setInputFiles({
+        name: "multi-page-estudo.pdf",
+        mimeType: "application/pdf",
+        buffer: fallbackPdf,
+      });
+    }
+
+    await expect(page.getByTestId("question-stem")).toContainText("Pergunta Lote 0 Onda 1", {
+      timeout: 20000,
+    });
+
+    // Wait for Batch 0 Wave 2 so total questions in Batch 0 = 2
+    await expect.poll(() => requests.filter((r) => (r.batchIndex ?? 0) === 0).length).toBe(2);
+
+    // Complete both questions of Batch 0
+    for (let i = 0; i < 2; i += 1) {
+      await page.getByTestId("option-0").click();
+      await page.getByTestId("confirm-answer").click();
+      await expect(page.getByTestId("fsrs-bom")).toBeEnabled({ timeout: 5000 });
+      await page.getByTestId("fsrs-bom").click();
+    }
+
+    await expect(page.getByTestId("batch-complete")).toBeVisible();
+    await page.getByTestId("restart-batch-btn").click();
+
+    await expect(page.getByTestId("question-stem")).toContainText("Pergunta INEDITA Lote 1 Onda 1", {
+      timeout: 10000,
+    });
+    await expect(page.getByTestId("question-stem")).not.toContainText("Pergunta Lote 0");
+
+    const batch1Wave1Req = requests.find((r) => r.batchIndex === 1 && r.wave === 1);
+    expect(batch1Wave1Req).toBeDefined();
+    expect(batch1Wave1Req?.avoidStems).toEqual(
+      expect.arrayContaining([
+        "Pergunta Lote 0 Onda 1 sobre Piaget e acomodacao cognitiva?",
+        "Pergunta Lote 0 Onda 2 sobre desenvolvimento e aprendizagem?",
+      ]),
+    );
+    const batch0Wave1Req = requests.find((r) => (r.batchIndex ?? 0) === 0 && r.wave === 1);
+    expect(batch1Wave1Req?.text).toBeTruthy();
+    expect(batch1Wave1Req?.text).not.toBe(batch0Wave1Req?.text);
+  });
+
+  test("Estudar: Fazer outro lote gera lote 1 e lote 2 sequencialmente sem oscilar", async ({
+    page,
+  }) => {
+    const requests: Array<{ wave: number; batchIndex?: number; avoidStems?: string[] }> = [];
+
+    await mockTurnstile(page);
+    await page.route("**/api/generate", async (route) => {
+      const body = route.request().postDataJSON() as {
+        wave: number;
+        batchIndex?: number;
+        avoidStems?: string[];
+      };
+      requests.push(body);
+
+      const batchIdx = body.batchIndex ?? 0;
+      if (batchIdx === 0 && body.wave === 1) {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            mode: "live",
+            questions: [
+              {
+                title_tag: "Mat Lote 0",
+                stem: "Questao inicial do material no lote 0?",
+                hint: "Dica 0",
+                options: ["A", "B", "C", "D", "E"],
+                correct_index: 0,
+                explanation: "Exp 0",
+                source_excerpt: "trecho 0",
+                has_latex: false,
+              },
+            ],
+          }),
+        });
+        return;
+      }
+
+      if (batchIdx === 1 && body.wave === 1) {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            mode: "live",
+            questions: [
+              {
+                title_tag: "Mat Lote 1",
+                stem: "Questao inedita do material no lote 1 em Estudar?",
+                hint: "Dica 1",
+                options: ["A", "B", "C", "D", "E"],
+                correct_index: 1,
+                explanation: "Exp 1",
+                source_excerpt: "trecho 1",
+                has_latex: false,
+              },
+            ],
+          }),
+        });
+        return;
+      }
+
+      if (batchIdx === 2 && body.wave === 1) {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            mode: "live",
+            questions: [
+              {
+                title_tag: "Mat Lote 2",
+                stem: "Questao inedita do material no lote 2 em Estudar?",
+                hint: "Dica 2",
+                options: ["A", "B", "C", "D", "E"],
+                correct_index: 2,
+                explanation: "Exp 2",
+                source_excerpt: "trecho 2",
+                has_latex: false,
+              },
+            ],
+          }),
+        });
+        return;
+      }
+
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ mode: "live", questions: [] }),
+      });
+    });
+
+    await page.goto("/");
+    await dismissOnboardingIfPresent(page);
+
+    await page
+      .getByPlaceholder(/Cole seu resumo/i)
+      .fill("Resumo valido de psicologia sobre condicionamento operante e reforco positivo.");
+    await page.getByRole("button", { name: "Criar questões" }).click();
+
+    await expect(page.getByTestId("question-stem")).toContainText("Questao inicial do material", {
+      timeout: 10000,
+    });
+    await expect.poll(() => requests.filter((r) => (r.batchIndex ?? 0) === 0).length).toBe(2);
+
+    // Go to /estudar and run Batch 0 -> Fazer outro lote -> Batch 1 -> Fazer outro lote -> Batch 2
+    await page.goto("/estudar");
+    await page.locator("[data-testid^='respond-material-']").first().click();
+    await expect(page.getByTestId("question-stem")).toContainText("Questao inicial do material");
+
+    await page.getByTestId("option-0").click();
+    await page.getByTestId("confirm-answer").click();
+    await expect(page.getByTestId("fsrs-bom")).toBeEnabled({ timeout: 5000 });
+    await page.getByTestId("fsrs-bom").click();
+
+    await expect(page.getByTestId("batch-complete")).toBeVisible();
+    await page.getByTestId("restart-batch-btn").click();
+
+    await expect(page.getByTestId("question-stem")).toContainText(
+      "Questao inedita do material no lote 1 em Estudar?",
+      { timeout: 10000 },
+    );
+    await expect.poll(() => requests.filter((r) => r.batchIndex === 1).length).toBe(2);
+    const matBatch1Req = requests.find((r) => r.batchIndex === 1 && r.wave === 1);
+    expect(matBatch1Req).toBeDefined();
+    expect(matBatch1Req?.avoidStems).toContain("Questao inicial do material no lote 0?");
+
+    // Complete Batch 1 -> click Fazer outro lote -> must advance to Batch 2 (not oscillate back to Batch 0)
+    await page.getByTestId("option-0").click();
+    await page.getByTestId("confirm-answer").click();
+    await expect(page.getByTestId("fsrs-bom")).toBeEnabled({ timeout: 5000 });
+    await page.getByTestId("fsrs-bom").click();
+
+    await expect(page.getByTestId("batch-complete")).toBeVisible();
+    await page.getByTestId("restart-batch-btn").click();
+
+    await expect(page.getByTestId("question-stem")).toContainText(
+      "Questao inedita do material no lote 2 em Estudar?",
+      { timeout: 10000 },
+    );
+    const matBatch2Req = requests.find((r) => r.batchIndex === 2 && r.wave === 1);
+    expect(matBatch2Req).toBeDefined();
+    expect(matBatch2Req?.avoidStems).toEqual(
+      expect.arrayContaining([
+        "Questao inicial do material no lote 0?",
+        "Questao inedita do material no lote 1 em Estudar?",
+      ]),
+    );
+  });
+
+  test("Estudar modo demonstracao: Fazer outro lote avanca para novas questoes sem repetir o lote inicial", async ({
+    page,
+  }) => {
+    await page.goto("/estudar?praticar=1");
+    await dismissOnboardingIfPresent(page);
+
+    const firstBatchStems: string[] = [];
+    for (let i = 0; i < 5; i += 1) {
+      firstBatchStems.push(await page.getByTestId("question-stem").innerText());
+      await page.getByTestId("option-0").click();
+      await page.getByTestId("confirm-answer").click();
+      await expect(page.getByTestId("fsrs-bom")).toBeEnabled({ timeout: 5000 });
+      await page.getByTestId("fsrs-bom").click();
+    }
+
+    await expect(page.getByTestId("batch-complete")).toBeVisible();
+    await page.getByTestId("restart-batch-btn").click();
+
+    await expect(page.getByTestId("question-stem")).toBeVisible({ timeout: 5000 });
+    const nextBatchStem = await page.getByTestId("question-stem").innerText();
+    expect(firstBatchStems).not.toContain(nextBatchStem);
+  });
+});

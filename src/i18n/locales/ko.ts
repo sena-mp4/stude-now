@@ -12,6 +12,7 @@ export const ko: TranslationDict = {
     retry: "다시 시도",
     comingSoon: "출시 예정",
     active: "이용 중",
+    inactive: "비활성",
     xpUnit: "XP",
     levelLabel: "레벨 {level}",
     languageLabel: "언어",
@@ -203,6 +204,16 @@ export const ko: TranslationDict = {
     correctOfTotal: "{total}문제 중 {correct}문제 정답",
     batchCompletedDefault: "세트를 마쳤습니다.",
     doAnotherBatch: "다른 세트 풀기",
+    generatingAnotherBatch: "다른 세트를 생성하는 중...",
+    anotherBatchUnavailable:
+      "새 문제를 생성하려면 자료를 다시 올려주세요.",
+    anotherBatchDemoNotice:
+      "예시 모드에서는 새로 이용할 수 있는 문제를 보여드립니다.",
+    anotherBatchLimitNotice:
+      "일일 한도에 도달했습니다. 기존 문제를 계속 복습하거나 플랜을 확인해 보세요.",
+    anotherBatchError:
+      "지금은 다른 세트를 생성할 수 없습니다. 다시 시도해 주세요.",
+    wave2ReadyNotice: "같은 자료의 새 문제가 준비되었습니다!",
     shareResult: "결과 공유",
     copiedSummary: "요약이 복사되었습니다!",
     downloadedCard: "카드가 저장되었습니다!",

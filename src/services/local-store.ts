@@ -9,6 +9,7 @@ import type { SerializedCard } from "@/domain/fsrs";
 import { emptyStreakState, toDayKey, type StreakState } from "@/domain/streak";
 import { slugify } from "@/domain/sanitize";
 import { DEFAULT_LOCALE, isValidLocale, type Locale } from "@/i18n";
+import { clearMaterialSources } from "./material-source-cache";
 
 export const LOCAL_STORE_KEY = "caderno:v1";
 
@@ -289,6 +290,7 @@ export function saveLocalState(
 export function clearLocalState(
   storage: StorageLike | null = getBrowserStorage(),
 ): void {
+  clearMaterialSources();
   if (!storage) return;
   try {
     storage.removeItem(LOCAL_STORE_KEY);

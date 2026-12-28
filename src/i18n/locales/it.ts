@@ -12,6 +12,7 @@ export const it: TranslationDict = {
     retry: "Riprova",
     comingSoon: "Prossimamente",
     active: "Attivo",
+    inactive: "Disattivato",
     xpUnit: "XP",
     levelLabel: "Livello {level}",
     languageLabel: "Lingua",
@@ -203,6 +204,16 @@ export const it: TranslationDict = {
     correctOfTotal: "{correct} su {total} corrette",
     batchCompletedDefault: "Serie completata.",
     doAnotherBatch: "Fai un'altra serie",
+    generatingAnotherBatch: "Generazione di un'altra serie...",
+    anotherBatchUnavailable:
+      "Invia di nuovo il materiale per generare domande inedite.",
+    anotherBatchDemoNotice:
+      "In modalità esempio, mostriamo le nuove domande disponibili.",
+    anotherBatchLimitNotice:
+      "Limite giornaliero raggiunto. Continua a ripassare le tue domande o guarda i piani.",
+    anotherBatchError:
+      "Impossibile generare un'altra serie ora. Riprova.",
+    wave2ReadyNotice: "Nuove domande dallo stesso materiale sono già pronte!",
     shareResult: "Condividi riepilogo",
     copiedSummary: "Riepilogo copiato!",
     downloadedCard: "Scheda salvata!",

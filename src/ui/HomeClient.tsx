@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { ArrowRight, BookOpen } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TRIAL_DAYS } from "@/config/plans";
 import { recordMaterialAddedGamification } from "@/domain/gamification";
 import type { StoredQuestion } from "@/domain/question";
+import { normalizeForMatch } from "@/domain/sanitize";
 import { getEntitlements } from "@/domain/trial";
 import { useI18n } from "@/i18n/context";
+import { requestNextMaterialBatch } from "@/services/batch-generator";
 import {
   loadLocalState,
   mergeRemoteStudyData,
@@ -17,6 +19,10 @@ import {
   type LocalMaterial,
   type PendingMaterial,
 } from "@/services/local-store";
+import {
+  getMaterialSource,
+  saveMaterialSource,
+} from "@/services/material-source-cache";
 import { fetchRemoteStudyData, syncMaterialAndQuestions } from "@/services/sync";
 import { CaptureBox } from "./CaptureBox";
 import { QuizSession } from "./QuizSession";
@@ -30,24 +36,36 @@ function appendUniqueQuestions(
 ): StoredQuestion[] {
   const seenIds = new Set(existing.map((q) => q.id));
   const seenStems = new Set(
-    existing.map((q) => q.stem.trim().toLowerCase().replace(/\s+/g, " ")),
+    existing.map((q) => normalizeForMatch(q.stem)).filter(Boolean),
   );
   const fresh = incoming.filter((q) => {
-    const stemKey = q.stem.trim().toLowerCase().replace(/\s+/g, " ");
-    if (seenIds.has(q.id) || seenStems.has(stemKey)) return false;
+    const stemKey = normalizeForMatch(q.stem);
+    if (seenIds.has(q.id) || (stemKey && seenStems.has(stemKey))) return false;
     seenIds.add(q.id);
-    seenStems.add(stemKey);
+    if (stemKey) seenStems.add(stemKey);
     return true;
   });
   return prepend ? [...fresh, ...existing] : [...existing, ...fresh];
 }
 
 export function HomeClient() {
-  const { t, tr } = useI18n();
+  const { locale, t, tr } = useI18n();
   const [state, setState] = useState<LocalAppState | null>(null);
   const [activeMaterialId, setActiveMaterialId] = useState<string | null>(null);
   const [activeQuestionIds, setActiveQuestionIds] = useState<string[]>([]);
+  const [sessionKey, setSessionKey] = useState("");
   const [pendingNotice, setPendingNotice] = useState<LocalMaterial | null>(null);
+  const [restartingBatch, setRestartingBatch] = useState(false);
+  const [restartStatus, setRestartStatus] = useState<string | null>(null);
+
+  const sessionEpochRef = useRef(0);
+  const batch0EpochRef = useRef<number | null>(null);
+  const activeMaterialIdRef = useRef<string | null>(null);
+  const lastAnsweredBatchIdsRef = useRef<string[]>([]);
+  const batchCompletedRef = useRef(false);
+  const activeAbortRef = useRef<AbortController | null>(null);
+  const tRef = useRef(t);
+  tRef.current = t;
 
   useEffect(() => {
     setState(loadLocalState());
@@ -63,6 +81,7 @@ export function HomeClient() {
     });
     return () => {
       active = false;
+      activeAbortRef.current?.abort();
     };
   }, []);
 
@@ -92,8 +111,59 @@ export function HomeClient() {
     return getEntitlements({ trialStartedAt: state.trialStartedAt });
   }, [state]);
 
+  const getWave2Signal = useCallback(() => activeAbortRef.current?.signal, []);
+
+  function handleExitSession() {
+    activeAbortRef.current?.abort();
+    activeAbortRef.current = null;
+    sessionEpochRef.current += 1;
+    batch0EpochRef.current = null;
+    activeMaterialIdRef.current = null;
+    lastAnsweredBatchIdsRef.current = [];
+    batchCompletedRef.current = false;
+    setRestartingBatch(false);
+    setRestartStatus(null);
+    setActiveMaterialId(null);
+    setActiveQuestionIds([]);
+    setSessionKey("");
+  }
+
   function handleMaterialReady(material: LocalMaterial, questions: StoredQuestion[]) {
+    activeAbortRef.current?.abort();
+    const controller = new AbortController();
+    activeAbortRef.current = controller;
+    const epoch = ++sessionEpochRef.current;
+    batch0EpochRef.current = epoch;
+    lastAnsweredBatchIdsRef.current = [];
+    batchCompletedRef.current = false;
+
+    const latestMaterials = state?.materials ?? loadLocalState().materials;
+    const existingMatch = latestMaterials.find(
+      (m) =>
+        m.id === material.id ||
+        (Boolean(material.contentHash) &&
+          m.contentHash === material.contentHash &&
+          m.kind === material.kind),
+    );
+    const canonicalId = existingMatch?.id || material.id;
+    const normalizedQuestions = questions.map((q) =>
+      q.materialId === canonicalId ? q : { ...q, materialId: canonicalId },
+    );
+    const normalizedMaterial: LocalMaterial = {
+      ...material,
+      id: canonicalId,
+      questionIds: normalizedQuestions.map((q) => q.id),
+    };
+
+    const retained = getMaterialSource(material.id, material.contentHash);
+    if (retained && retained.materialId !== canonicalId) {
+      saveMaterialSource({ ...retained, materialId: canonicalId });
+    }
+
+    activeMaterialIdRef.current = canonicalId;
     setPendingNotice(null);
+    setRestartingBatch(false);
+    setRestartStatus(null);
     updateState((prev) => {
       const gamification = recordMaterialAddedGamification({
         xp: prev.xp,
@@ -102,10 +172,11 @@ export function HomeClient() {
       });
       return {
         ...prev,
-        materials: upsertLocalMaterial(prev.materials, material),
-        questions: appendUniqueQuestions(prev.questions, questions, true),
+        materials: upsertLocalMaterial(prev.materials, normalizedMaterial),
+        questions: appendUniqueQuestions(prev.questions, normalizedQuestions, true),
         pendingMaterials: prev.pendingMaterials.filter(
           (p) =>
+            p.id !== canonicalId &&
             p.id !== material.id &&
             !(
               material.contentHash &&
@@ -118,28 +189,70 @@ export function HomeClient() {
         questsDate: gamification.questsDate,
       };
     });
-    setActiveMaterialId(material.id);
-    setActiveQuestionIds(questions.map((q) => q.id));
-    void syncMaterialAndQuestions(material, questions);
+    setActiveMaterialId(canonicalId);
+    setActiveQuestionIds(normalizedQuestions.map((q) => q.id));
+    setSessionKey(canonicalId);
+    void syncMaterialAndQuestions(normalizedMaterial, normalizedQuestions);
   }
 
   function handleWave2Appended(material: LocalMaterial, newQuestions: StoredQuestion[]) {
+    if (
+      batch0EpochRef.current === null ||
+      batch0EpochRef.current !== sessionEpochRef.current ||
+      activeAbortRef.current?.signal.aborted
+    ) {
+      return;
+    }
+
+    const canonicalId = activeMaterialIdRef.current ?? material.id;
+    const normalizedNewQuestions = newQuestions.map((q) =>
+      q.materialId === canonicalId ? q : { ...q, materialId: canonicalId },
+    );
+    const normalizedMaterial: LocalMaterial = {
+      ...material,
+      id: canonicalId,
+      questionIds: Array.from(
+        new Set([
+          ...(material.questionIds ?? []),
+          ...normalizedNewQuestions.map((q) => q.id),
+        ]),
+      ),
+    };
+
     updateState((prev) => ({
       ...prev,
-      materials: upsertLocalMaterial(prev.materials, material),
-      questions: appendUniqueQuestions(prev.questions, newQuestions, false),
+      materials: upsertLocalMaterial(prev.materials, normalizedMaterial),
+      questions: appendUniqueQuestions(prev.questions, normalizedNewQuestions, false),
     }));
-    if (newQuestions.length > 0) {
+    if (normalizedNewQuestions.length > 0) {
       setActiveQuestionIds((prev) => {
         const seen = new Set(prev);
-        const extra = newQuestions.map((q) => q.id).filter((id) => !seen.has(id));
+        const extra = normalizedNewQuestions.map((q) => q.id).filter((id) => !seen.has(id));
         return [...prev, ...extra];
       });
+      if (batchCompletedRef.current) {
+        setRestartStatus(tRef.current.quiz.wave2ReadyNotice);
+      }
     }
-    void syncMaterialAndQuestions(material, newQuestions);
+    void syncMaterialAndQuestions(normalizedMaterial, normalizedNewQuestions);
   }
 
   function handlePendingSaved(material: LocalMaterial, pendingLegacy: PendingMaterial) {
+    const latestMaterials = state?.materials ?? loadLocalState().materials;
+    const existingMatch = latestMaterials.find(
+      (m) =>
+        m.id === material.id ||
+        (Boolean(material.contentHash) &&
+          m.contentHash === material.contentHash &&
+          m.kind === material.kind),
+    );
+    const canonicalId = existingMatch?.id || material.id;
+    const normalizedMaterial: LocalMaterial = { ...material, id: canonicalId };
+    const retained = getMaterialSource(material.id, material.contentHash);
+    if (retained && retained.materialId !== canonicalId) {
+      saveMaterialSource({ ...retained, materialId: canonicalId });
+    }
+
     updateState((prev) => {
       const gamification = recordMaterialAddedGamification({
         xp: prev.xp,
@@ -148,15 +261,15 @@ export function HomeClient() {
       });
       return {
         ...prev,
-        materials: upsertLocalMaterial(prev.materials, material),
+        materials: upsertLocalMaterial(prev.materials, normalizedMaterial),
         pendingMaterials: [pendingLegacy, ...prev.pendingMaterials],
         xp: gamification.xp,
         quests: gamification.quests,
         questsDate: gamification.questsDate,
       };
     });
-    setPendingNotice(material);
-    void syncMaterialAndQuestions(material, []);
+    setPendingNotice(normalizedMaterial);
+    void syncMaterialAndQuestions(normalizedMaterial, []);
   }
 
   const activeQueue = useMemo(() => {
@@ -169,6 +282,173 @@ export function HomeClient() {
     return state.questions.filter((q) => q.materialId === activeMaterialId);
   }, [activeMaterialId, activeQuestionIds, state]);
 
+  async function handleAnotherBatch() {
+    if (restartingBatch || !state || !activeMaterialId) return;
+
+    const answeredSet = new Set(lastAnsweredBatchIdsRef.current);
+    const unquizzed = activeQueue.filter((q) => !answeredSet.has(q.id));
+    if (unquizzed.length > 0) {
+      activeAbortRef.current?.abort();
+      activeAbortRef.current = null;
+      const nextEpoch = ++sessionEpochRef.current;
+      batch0EpochRef.current = null;
+      lastAnsweredBatchIdsRef.current = [];
+      batchCompletedRef.current = false;
+      setRestartStatus(null);
+      setActiveQuestionIds(unquizzed.map((q) => q.id));
+      setSessionKey(`${activeMaterialId}:w2-${nextEpoch}`);
+      return;
+    }
+
+    const activeMaterial = state.materials.find((m) => m.id === activeMaterialId) ?? null;
+    const source = getMaterialSource(activeMaterialId, activeMaterial?.contentHash);
+    if (!source) {
+      setRestartStatus(t.quiz.anotherBatchUnavailable);
+      return;
+    }
+
+    const materialQuestions = state.questions.filter(
+      (q) =>
+        q.materialId === activeMaterialId ||
+        (Boolean(activeMaterial?.contentHash) && q.contentHash === activeMaterial?.contentHash),
+    );
+    const canonicalSource =
+      source.materialId === activeMaterialId
+        ? source
+        : { ...source, materialId: activeMaterialId };
+
+    activeAbortRef.current?.abort();
+    const controller = new AbortController();
+    activeAbortRef.current = controller;
+    const epoch = ++sessionEpochRef.current;
+    batch0EpochRef.current = null;
+    setRestartingBatch(true);
+    setRestartStatus(null);
+
+    const result = await requestNextMaterialBatch({
+      source: canonicalSource,
+      locale,
+      existingQuestions: materialQuestions,
+      signal: controller.signal,
+      onWave2Appended: (wave2Questions) => {
+        if (epoch !== sessionEpochRef.current || controller.signal.aborted) return;
+        if (wave2Questions.length === 0) return;
+
+        let syncedMaterial: LocalMaterial | null = null;
+        updateState((prev) => {
+          const existingMat = prev.materials.find((m) => m.id === activeMaterialId);
+          const updatedMat: LocalMaterial = existingMat
+            ? {
+                ...existingMat,
+                questionIds: Array.from(
+                  new Set([
+                    ...existingMat.questionIds,
+                    ...wave2Questions.map((q) => q.id),
+                  ]),
+                ),
+                status: "ready",
+              }
+            : {
+                id: activeMaterialId,
+                classId: canonicalSource.classId,
+                kind: canonicalSource.kind,
+                label: canonicalSource.label,
+                contentHash: canonicalSource.contentHash,
+                questionIds: wave2Questions.map((q) => q.id),
+                status: "ready",
+                createdAt: new Date().toISOString(),
+              };
+          syncedMaterial = updatedMat;
+          return {
+            ...prev,
+            materials: upsertLocalMaterial(prev.materials, updatedMat),
+            questions: appendUniqueQuestions(prev.questions, wave2Questions, false),
+          };
+        });
+        setActiveQuestionIds((prev) => {
+          const seen = new Set(prev);
+          const extra = wave2Questions.map((q) => q.id).filter((id) => !seen.has(id));
+          return [...prev, ...extra];
+        });
+        if (batchCompletedRef.current) {
+          setRestartStatus(tRef.current.quiz.wave2ReadyNotice);
+        }
+        if (syncedMaterial) {
+          void syncMaterialAndQuestions(syncedMaterial, wave2Questions);
+        }
+      },
+    });
+
+    if (epoch !== sessionEpochRef.current || controller.signal.aborted) {
+      return;
+    }
+    setRestartingBatch(false);
+
+    if (!result.ok) {
+      if (result.reason === "aborted") return;
+      if (result.reason === "demo") {
+        setRestartStatus(t.quiz.anotherBatchDemoNotice);
+        return;
+      }
+      if (result.reason === "limit") {
+        setRestartStatus(t.quiz.anotherBatchLimitNotice);
+        return;
+      }
+      if (result.reason === "insufficient_text") {
+        setRestartStatus(t.quiz.anotherBatchUnavailable);
+        return;
+      }
+      if (result.reason === "auth" && result.message) {
+        setRestartStatus(result.message);
+        return;
+      }
+      setRestartStatus(t.quiz.anotherBatchError);
+      return;
+    }
+
+    let syncedWave1Material: LocalMaterial | null = null;
+    updateState((prev) => {
+      const existingMat = prev.materials.find((m) => m.id === activeMaterialId);
+      const updatedMat: LocalMaterial = existingMat
+        ? {
+            ...existingMat,
+            questionIds: Array.from(
+              new Set([
+                ...existingMat.questionIds,
+                ...result.wave1Questions.map((q) => q.id),
+              ]),
+            ),
+            status: existingMat.status === "ready" ? "ready" : "partial",
+          }
+        : {
+            id: activeMaterialId,
+            classId: canonicalSource.classId,
+            kind: canonicalSource.kind,
+            label: canonicalSource.label,
+            contentHash: canonicalSource.contentHash,
+            questionIds: result.wave1Questions.map((q) => q.id),
+            status: "partial",
+            createdAt: new Date().toISOString(),
+          };
+      syncedWave1Material = updatedMat;
+      return {
+        ...prev,
+        materials: upsertLocalMaterial(prev.materials, updatedMat),
+        questions: appendUniqueQuestions(prev.questions, result.wave1Questions, false),
+      };
+    });
+
+    if (syncedWave1Material) {
+      void syncMaterialAndQuestions(syncedWave1Material, result.wave1Questions);
+    }
+
+    lastAnsweredBatchIdsRef.current = [];
+    batchCompletedRef.current = false;
+    setActiveQuestionIds(result.wave1Questions.map((q) => q.id));
+    setSessionKey(`${activeMaterialId}:b${result.batchIndex}-${epoch}`);
+    void result.wave2Promise;
+  }
+
   const savedMaterialsCount = state?.materials.length ?? 0;
 
   if (state && activeMaterialId && activeQueue.length > 0) {
@@ -177,10 +457,7 @@ export function HomeClient() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
-            onClick={() => {
-              setActiveMaterialId(null);
-              setActiveQuestionIds([]);
-            }}
+            onClick={handleExitSession}
             className="tactile-btn inline-flex min-h-[44px] items-center rounded-xl border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-medium text-[var(--ink)] hover:bg-[var(--paper-elevated)]"
           >
             {t.home.sendAnotherMaterial}
@@ -198,13 +475,17 @@ export function HomeClient() {
           queue={activeQueue}
           state={state}
           onStateChange={updateState}
-          sessionKey={activeMaterialId}
+          sessionKey={sessionKey || activeMaterialId}
           hintsLocked={entitlements ? !entitlements.hints : false}
-          onExit={() => {
-            setActiveMaterialId(null);
-            setActiveQuestionIds([]);
-          }}
+          onExit={handleExitSession}
           exitLabel={t.home.sendAnotherMaterial}
+          onRestart={handleAnotherBatch}
+          isRestarting={restartingBatch}
+          restartStatus={restartStatus}
+          onBatchComplete={(answeredIds) => {
+            lastAnsweredBatchIdsRef.current = answeredIds;
+            batchCompletedRef.current = true;
+          }}
           extraCompleteAction={
             <Link
               href="/estudar"
@@ -233,6 +514,7 @@ export function HomeClient() {
         onMaterialReady={handleMaterialReady}
         onWave2Appended={handleWave2Appended}
         onPendingSaved={handlePendingSaved}
+        getWave2Signal={getWave2Signal}
       />
 
       {pendingNotice && (

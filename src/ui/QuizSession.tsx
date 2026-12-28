@@ -5,7 +5,7 @@ import {
   PixelHeartIcon,
 } from "./PixelIcons";
 import { RotateCcw } from "lucide-react";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   deserializeCard,
   newCard,
@@ -48,8 +48,11 @@ interface QuizSessionProps {
   errorsOnly?: boolean;
   onExit?: () => void;
   exitLabel?: string;
-  onRestart?: () => void;
+  onRestart?: () => void | Promise<void>;
   restartLabel?: string;
+  isRestarting?: boolean;
+  restartStatus?: string | null;
+  onBatchComplete?: (answeredQuestionIds: string[]) => void;
   extraCompleteAction?: ReactNode;
 }
 
@@ -66,6 +69,9 @@ export function QuizSession({
   exitLabel,
   onRestart,
   restartLabel,
+  isRestarting = false,
+  restartStatus = null,
+  onBatchComplete,
   extraCompleteAction,
 }: QuizSessionProps) {
   const { locale, t, tr, formatNumber } = useI18n();
@@ -79,6 +85,7 @@ export function QuizSession({
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
   const [lastStreakEvent, setLastStreakEvent] = useState<string | null>(null);
   const [previewDates, setPreviewDates] = useState<Record<FsrsRatingKey, Date> | null>(null);
+  const answeredIdsRef = useRef<string[]>([]);
 
   useEffect(() => {
     setIndex(0);
@@ -89,6 +96,7 @@ export function QuizSession({
     setLastEarnedXp(0);
     setCompleted(false);
     setLastStreakEvent(null);
+    answeredIdsRef.current = [];
   }, [sessionKey]);
 
   const currentQuestion = queue[index] ?? null;
@@ -243,17 +251,22 @@ export function QuizSession({
 
       void syncQuestionReview(currentQuestion, serialized);
 
+      if (!answeredIdsRef.current.includes(currentQuestion.id)) {
+        answeredIdsRef.current.push(currentQuestion.id);
+      }
+
       if (isLastInBatch) {
         setSessionXp((x) => x + batchBonusXp);
         playSfx(streakChanged ? "streak" : "complete", baseState.soundEnabled);
         setCompleted(true);
+        onBatchComplete?.([...answeredIdsRef.current]);
       } else {
         playSfx("tap", baseState.soundEnabled);
         setLastEarnedXp(0);
         setIndex((i) => i + 1);
       }
     },
-    [currentQuestion, index, onStateChange, queue.length, state, t, tr],
+    [currentQuestion, index, onBatchComplete, onStateChange, queue.length, state, t, tr],
   );
 
   const readiness = computeReadiness({
@@ -284,6 +297,7 @@ export function QuizSession({
           {onExit ? (
             <button
               type="button"
+              aria-label={`${resolvedExitLabel} — ${t.quiz.sessionTitle}`}
               onClick={() => {
                 playSfx("tap", state.soundEnabled);
                 onExit();
@@ -407,12 +421,24 @@ export function QuizSession({
           />
 
           <div className="mx-auto flex max-w-sm flex-col gap-2.5 pt-1">
+            {restartStatus && (
+              <p
+                role="status"
+                data-testid="restart-status"
+                className="rounded-xl bg-[var(--paper-elevated)] px-3.5 py-2.5 text-xs font-medium text-[var(--ink-soft)]"
+              >
+                {restartStatus}
+              </p>
+            )}
             <button
               type="button"
+              disabled={isRestarting}
+              data-testid="restart-batch-btn"
               onClick={() => {
+                if (isRestarting) return;
                 playSfx("tap", state.soundEnabled);
                 if (onRestart) {
-                  onRestart();
+                  void onRestart();
                 } else {
                   setIndex(0);
                   setCorrectCount(0);
@@ -422,17 +448,24 @@ export function QuizSession({
                   setLastEarnedXp(0);
                   setCompleted(false);
                   setLastStreakEvent(null);
+                  answeredIdsRef.current = [];
                 }
               }}
-              className="tactile-btn flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 py-2 text-sm font-extrabold text-white"
+              className="tactile-btn flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 py-2 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              <span>{resolvedRestartLabel}</span>
+              <RotateCcw
+                className={isRestarting ? "h-4 w-4 animate-spin" : "h-4 w-4"}
+                aria-hidden="true"
+              />
+              <span>
+                {isRestarting ? t.quiz.generatingAnotherBatch : resolvedRestartLabel}
+              </span>
             </button>
             {extraCompleteAction}
             {onExit && (
               <button
                 type="button"
+                aria-label={`${resolvedExitLabel} — ${t.quiz.yourGrade}`}
                 onClick={() => {
                   playSfx("tap", state.soundEnabled);
                   onExit();

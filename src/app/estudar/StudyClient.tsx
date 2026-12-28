@@ -11,27 +11,31 @@ import {
   Plus,
   Share2,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import type { AreaId } from "@/config/areas";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AREAS, type AreaId } from "@/config/areas";
 import { DAILY_MIN_BATCH, TRIAL_DAYS } from "@/config/plans";
 import { toAnkiCsv } from "@/domain/anki";
 import { DEMO_QUESTIONS } from "@/domain/demo-bank";
 import type { StoredQuestion } from "@/domain/question";
 import { computeReadiness } from "@/domain/readiness";
+import { normalizeForMatch } from "@/domain/sanitize";
 import { getEntitlements } from "@/domain/trial";
 import { useI18n } from "@/i18n/context";
 import { getLocalizedDemoQuestions } from "@/i18n/demo-bank";
+import { requestNextMaterialBatch } from "@/services/batch-generator";
 import {
   buildShareSlug,
   loadLocalState,
   mergeRemoteStudyData,
   saveLocalState,
+  upsertLocalMaterial,
   type LocalAppState,
   type LocalClass,
   type LocalMaterial,
 } from "@/services/local-store";
+import { getMaterialSource } from "@/services/material-source-cache";
 import { playSfx } from "@/services/sfx";
-import { fetchRemoteStudyData } from "@/services/sync";
+import { fetchRemoteStudyData, syncMaterialAndQuestions } from "@/services/sync";
 import { AppShell } from "@/ui/AppShell";
 import { FlashcardDeck } from "@/ui/FlashcardDeck";
 import { PixelCardsIcon } from "@/ui/PixelIcons";
@@ -48,9 +52,29 @@ interface ActiveQuizSession {
   key: string;
   queue: StoredQuestion[];
   errorsOnly: boolean;
+  materialId?: string;
 }
 
 const MS_PER_DAY = 86_400_000;
+
+function appendUniqueQuestions(
+  existing: StoredQuestion[],
+  incoming: StoredQuestion[],
+  prepend = false,
+): StoredQuestion[] {
+  const seenIds = new Set(existing.map((q) => q.id));
+  const seenStems = new Set(
+    existing.map((q) => normalizeForMatch(q.stem)).filter(Boolean),
+  );
+  const fresh = incoming.filter((q) => {
+    const stemKey = normalizeForMatch(q.stem);
+    if (seenIds.has(q.id) || (stemKey && seenStems.has(stemKey))) return false;
+    seenIds.add(q.id);
+    if (stemKey) seenStems.add(stemKey);
+    return true;
+  });
+  return prepend ? [...fresh, ...existing] : [...existing, ...fresh];
+}
 
 function isQuestionDue(
   questionId: string,
@@ -76,6 +100,16 @@ export function StudyClient({
   const [newClassTitle, setNewClassTitle] = useState("");
   const [newClassDate, setNewClassDate] = useState("");
   const [initializedAutoStart, setInitializedAutoStart] = useState(false);
+  const [restartingBatch, setRestartingBatch] = useState(false);
+  const [restartStatus, setRestartStatus] = useState<string | null>(null);
+
+  const sessionEpochRef = useRef(0);
+  const lastAnsweredBatchIdsRef = useRef<string[]>([]);
+  const seenDemoIdsRef = useRef<Set<string>>(new Set());
+  const batchCompletedRef = useRef(false);
+  const activeAbortRef = useRef<AbortController | null>(null);
+  const tRef = useRef(t);
+  tRef.current = t;
 
   useEffect(() => {
     const initial = loadLocalState();
@@ -94,6 +128,7 @@ export function StudyClient({
 
     return () => {
       active = false;
+      activeAbortRef.current?.abort();
     };
   }, []);
 
@@ -272,14 +307,264 @@ export function StudyClient({
     wrongQuestions,
   ]);
 
-  function startBatch(questions: StoredQuestion[], keyPrefix: string, errorsFlag = false) {
+  function startBatch(
+    questions: StoredQuestion[],
+    keyPrefix: string,
+    errorsFlag = false,
+    materialId?: string,
+  ) {
     if (questions.length === 0) return;
+    activeAbortRef.current?.abort();
+    activeAbortRef.current = null;
+    sessionEpochRef.current += 1;
+    lastAnsweredBatchIdsRef.current = [];
+    batchCompletedRef.current = false;
+    setRestartingBatch(false);
+    setRestartStatus(null);
     playSfx("tap", state?.soundEnabled ?? true);
     setActiveSession({
       key: `${keyPrefix}-${Date.now()}`,
       queue: questions,
       errorsOnly: errorsFlag,
+      materialId,
     });
+  }
+
+  function handleExitSession() {
+    activeAbortRef.current?.abort();
+    activeAbortRef.current = null;
+    sessionEpochRef.current += 1;
+    lastAnsweredBatchIdsRef.current = [];
+    seenDemoIdsRef.current.clear();
+    batchCompletedRef.current = false;
+    setRestartingBatch(false);
+    setRestartStatus(null);
+    setActiveSession(null);
+  }
+
+  async function handleRestartSession() {
+    if (restartingBatch || !state || !activeSession) return;
+
+    const answeredSet = new Set(lastAnsweredBatchIdsRef.current);
+
+    if (activeSession.errorsOnly) {
+      if (wrongQuestions.length === 0) {
+        handleExitSession();
+        return;
+      }
+      const nextWrong = wrongQuestions.filter((q) => !answeredSet.has(q.id));
+      const batch =
+        nextWrong.length > 0
+          ? nextWrong.slice(0, DAILY_MIN_BATCH)
+          : wrongQuestions.slice(0, DAILY_MIN_BATCH);
+      startBatch(batch, "errors", true);
+      return;
+    }
+
+    if (activeSession.materialId) {
+      const materialId = activeSession.materialId;
+      const material = state.materials.find((m) => m.id === materialId) ?? null;
+      const materialQuestions =
+        materialEntries.find((e) => e.material.id === materialId)?.questions ??
+        state.questions.filter((q) => q.materialId === materialId);
+
+      const unquizzedExisting = activeSession.queue.filter((q) => !answeredSet.has(q.id));
+      if (unquizzedExisting.length > 0) {
+        startBatch(unquizzedExisting, `mat-${materialId}`, false, materialId);
+        return;
+      }
+
+      const source = getMaterialSource(materialId, material?.contentHash);
+      if (!source) {
+        setRestartStatus(t.quiz.anotherBatchUnavailable);
+        return;
+      }
+
+      const canonicalSource =
+        source.materialId === materialId
+          ? source
+          : { ...source, materialId };
+
+      activeAbortRef.current?.abort();
+      const controller = new AbortController();
+      activeAbortRef.current = controller;
+      const epoch = ++sessionEpochRef.current;
+      setRestartingBatch(true);
+      setRestartStatus(null);
+
+      const result = await requestNextMaterialBatch({
+        source: canonicalSource,
+        locale,
+        existingQuestions: materialQuestions,
+        signal: controller.signal,
+        onWave2Appended: (wave2Questions) => {
+          if (epoch !== sessionEpochRef.current || controller.signal.aborted) return;
+          if (wave2Questions.length === 0) return;
+
+          let syncedMaterial: LocalMaterial | null = null;
+          updateState((prev) => {
+            const existingMat = prev.materials.find((m) => m.id === materialId);
+            const updatedMat: LocalMaterial = existingMat
+              ? {
+                  ...existingMat,
+                  questionIds: Array.from(
+                    new Set([
+                      ...existingMat.questionIds,
+                      ...wave2Questions.map((q) => q.id),
+                    ]),
+                  ),
+                  status: "ready",
+                }
+              : {
+                  id: materialId,
+                  classId: canonicalSource.classId,
+                  kind: canonicalSource.kind,
+                  label: canonicalSource.label,
+                  contentHash: canonicalSource.contentHash,
+                  questionIds: wave2Questions.map((q) => q.id),
+                  status: "ready",
+                  createdAt: new Date().toISOString(),
+                };
+            syncedMaterial = updatedMat;
+            return {
+              ...prev,
+              materials: upsertLocalMaterial(prev.materials, updatedMat),
+              questions: appendUniqueQuestions(prev.questions, wave2Questions, false),
+            };
+          });
+          setActiveSession((prev) =>
+            prev && prev.materialId === materialId
+              ? { ...prev, queue: appendUniqueQuestions(prev.queue, wave2Questions, false) }
+              : prev,
+          );
+          if (batchCompletedRef.current) {
+            setRestartStatus(tRef.current.quiz.wave2ReadyNotice);
+          }
+          if (syncedMaterial) {
+            void syncMaterialAndQuestions(syncedMaterial, wave2Questions);
+          }
+        },
+      });
+
+      if (epoch !== sessionEpochRef.current || controller.signal.aborted) {
+        return;
+      }
+      setRestartingBatch(false);
+
+      if (!result.ok) {
+        if (result.reason === "aborted") return;
+        const notice =
+          result.reason === "demo"
+            ? t.quiz.anotherBatchDemoNotice
+            : result.reason === "limit"
+              ? t.quiz.anotherBatchLimitNotice
+              : result.reason === "insufficient_text"
+                ? t.quiz.anotherBatchUnavailable
+                : result.reason === "auth" && result.message
+                  ? result.message
+                  : t.quiz.anotherBatchError;
+
+        const nowMs = Date.now();
+        const fallbackDue = materialQuestions.filter(
+          (q) => !answeredSet.has(q.id) && isQuestionDue(q.id, state.cards, nowMs),
+        );
+        if (fallbackDue.length > 0) {
+          startBatch(fallbackDue.slice(0, DAILY_MIN_BATCH), `mat-${materialId}`, false, materialId);
+        }
+        setRestartStatus(notice);
+        return;
+      }
+
+      let syncedWave1Material: LocalMaterial | null = null;
+      updateState((prev) => {
+        const existingMat = prev.materials.find((m) => m.id === materialId);
+        const updatedMat: LocalMaterial = existingMat
+          ? {
+              ...existingMat,
+              questionIds: Array.from(
+                new Set([
+                  ...existingMat.questionIds,
+                  ...result.wave1Questions.map((q) => q.id),
+                ]),
+              ),
+              status: existingMat.status === "ready" ? "ready" : "partial",
+            }
+          : {
+              id: materialId,
+              classId: canonicalSource.classId,
+              kind: canonicalSource.kind,
+              label: canonicalSource.label,
+              contentHash: canonicalSource.contentHash,
+              questionIds: result.wave1Questions.map((q) => q.id),
+              status: "partial",
+              createdAt: new Date().toISOString(),
+            };
+        syncedWave1Material = updatedMat;
+        return {
+          ...prev,
+          materials: upsertLocalMaterial(prev.materials, updatedMat),
+          questions: appendUniqueQuestions(prev.questions, result.wave1Questions, false),
+        };
+      });
+      if (syncedWave1Material) {
+        void syncMaterialAndQuestions(syncedWave1Material, result.wave1Questions);
+      }
+
+      lastAnsweredBatchIdsRef.current = [];
+      batchCompletedRef.current = false;
+      setActiveSession({
+        key: `mat-${materialId}:b${result.batchIndex}-${Date.now()}`,
+        queue: result.wave1Questions,
+        errorsOnly: false,
+        materialId,
+      });
+      void result.wave2Promise;
+      return;
+    }
+
+    // Global review or demo practice
+    if (state.questions.length > 0) {
+      const nextDue = dueQueue.filter((q) => !answeredSet.has(q.id));
+      const fallbackUnanswered =
+        nextDue.length > 0 ? nextDue : state.questions.filter((q) => !answeredSet.has(q.id));
+      const batch =
+        fallbackUnanswered.length > 0
+          ? fallbackUnanswered.slice(0, 10)
+          : dueQueue.slice(0, 10);
+      startBatch(batch, "review-all", false);
+      return;
+    }
+
+    for (const id of lastAnsweredBatchIdsRef.current) {
+      seenDemoIdsRef.current.add(id);
+    }
+
+    const orderedAreas: AreaId[] = [
+      demoArea,
+      ...AREAS.map((a) => a.id).filter((id) => id !== demoArea),
+    ];
+    const demoPool: StoredQuestion[] = [];
+    const seenPoolIds = new Set<string>();
+    for (const areaId of orderedAreas) {
+      for (const q of getLocalizedDemoQuestions(areaId, locale)) {
+        if (!seenPoolIds.has(q.id)) {
+          seenPoolIds.add(q.id);
+          demoPool.push(q);
+        }
+      }
+    }
+
+    let nextDemo = demoPool.filter(
+      (q) => !seenDemoIdsRef.current.has(q.id) && !answeredSet.has(q.id),
+    );
+    if (nextDemo.length === 0) {
+      seenDemoIdsRef.current.clear();
+      nextDemo = demoPool.filter((q) => !answeredSet.has(q.id));
+      if (nextDemo.length === 0) {
+        nextDemo = demoPool;
+      }
+    }
+    startBatch(nextDemo.slice(0, DAILY_MIN_BATCH), `demo-${demoArea}`, false);
   }
 
   function startDemoPractice() {
@@ -352,7 +637,7 @@ export function StudyClient({
           <FlashcardDeck
             key={activeSession.key}
             questions={activeSession.queue}
-            onExit={() => setActiveSession(null)}
+            onExit={handleExitSession}
             exitLabel={t.study.backToStudy}
           />
         ) : (
@@ -365,15 +650,15 @@ export function StudyClient({
             examDate={activeClass?.examDate}
             examLabel={activeClass?.examLabel ?? "P1"}
             errorsOnly={activeSession.errorsOnly}
-            onExit={() => setActiveSession(null)}
+            onExit={handleExitSession}
             exitLabel={t.study.backToStudy}
-            onRestart={() =>
-              startBatch(
-                activeSession.queue,
-                activeSession.errorsOnly ? "errors" : "review",
-                activeSession.errorsOnly,
-              )
-            }
+            onRestart={handleRestartSession}
+            isRestarting={restartingBatch}
+            restartStatus={restartStatus}
+            onBatchComplete={(answeredIds) => {
+              lastAnsweredBatchIdsRef.current = answeredIds;
+              batchCompletedRef.current = true;
+            }}
           />
         )}
       </AppShell>
@@ -431,6 +716,7 @@ export function StudyClient({
                     type="button"
                     onClick={startDemoPractice}
                     data-testid="start-demo-quiz-btn"
+                    aria-label={`${t.study.practiceExamples} — ${t.study.emptyTitle}`}
                     className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--line)] bg-[var(--paper)] px-4 text-sm font-medium text-[var(--ink)] hover:bg-[var(--paper-elevated)]"
                   >
                     <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -477,7 +763,7 @@ export function StudyClient({
                     {questions.length > 0 && (
                       <button
                         type="button"
-                        onClick={() => startBatch(questions, `mat-${material.id}`)}
+                        onClick={() => startBatch(questions, `mat-${material.id}`, false, material.id)}
                         data-testid={`respond-material-${material.id}`}
                         className="tactile-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 text-xs font-semibold text-white"
                       >
@@ -563,6 +849,7 @@ export function StudyClient({
                     type="button"
                     onClick={startDemoPractice}
                     data-testid="start-quiz-btn"
+                    aria-label={`${t.study.practiceExamples} — ${t.study.yourReviewTitle}`}
                     className="tactile-btn flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-5 py-2.5 text-sm font-semibold text-white"
                   >
                     <Play className="h-4 w-4 shrink-0 fill-current" aria-hidden="true" />

@@ -12,6 +12,7 @@ export const fr: TranslationDict = {
     retry: "Réessayer",
     comingSoon: "Bientôt",
     active: "Actif",
+    inactive: "Désactivé",
     xpUnit: "XP",
     levelLabel: "Niveau {level}",
     languageLabel: "Langue",
@@ -203,6 +204,17 @@ export const fr: TranslationDict = {
     correctOfTotal: "{correct} sur {total} réussies",
     batchCompletedDefault: "Série terminée.",
     doAnotherBatch: "Faire une autre série",
+    generatingAnotherBatch: "Génération d'une autre série...",
+    anotherBatchUnavailable:
+      "Renvoyez le support pour générer des questions inédites.",
+    anotherBatchDemoNotice:
+      "En mode exemple, nous affichons de nouvelles questions disponibles.",
+    anotherBatchLimitNotice:
+      "Limite quotidienne atteinte. Continuez à réviser vos questions ou consultez nos offres.",
+    anotherBatchError:
+      "Impossible de générer une autre série pour le moment. Réessayez.",
+    wave2ReadyNotice:
+      "De nouvelles questions issues du même support sont prêtes !",
     shareResult: "Partager le bilan",
     copiedSummary: "Bilan copié !",
     downloadedCard: "Carte enregistrée !",

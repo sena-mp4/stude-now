@@ -23,6 +23,9 @@ const GenerateBodySchema = z
     area: z.enum(AREA_IDS).optional().default("psicologia"),
     locale: z.enum(SUPPORTED_LOCALES).optional().default("pt-BR"),
     wave: z.union([z.literal(1), z.literal(2)]),
+    batchIndex: z.number().int().min(0).max(50).optional().default(0),
+    avoidStems: z.array(z.string().trim().min(5).max(1200)).max(60).optional(),
+    avoidTitles: z.array(z.string().trim().min(2).max(80)).max(60).optional(),
     text: z.string().max(120000).optional(),
     inline: z
       .object({
@@ -126,6 +129,34 @@ export function dedupeQuestionsByStem(items: GeneratedQuestion[]): GeneratedQues
   return out;
 }
 
+function mergeAvoidList(
+  primary?: string[],
+  extra?: string[],
+): string[] | undefined {
+  const seen = new Set<string>();
+  const merged: string[] = [];
+  for (const value of [...(primary ?? []), ...(extra ?? [])]) {
+    const trimmed = value.trim();
+    const key = normalizeForMatch(trimmed);
+    if (!trimmed || !key || seen.has(key)) continue;
+    seen.add(key);
+    merged.push(trimmed);
+  }
+  return merged.length > 0 ? merged : undefined;
+}
+
+function filterQuestionsByAvoidStems(
+  items: GeneratedQuestion[],
+  avoidStems?: string[],
+): GeneratedQuestion[] {
+  if (!avoidStems || avoidStems.length === 0) return items;
+  const avoidSet = new Set(
+    avoidStems.map((stem) => normalizeForMatch(stem)).filter(Boolean),
+  );
+  if (avoidSet.size === 0) return items;
+  return items.filter((item) => !avoidSet.has(normalizeForMatch(item.stem)));
+}
+
 export async function handleGenerateRequest(
   rawBody: unknown,
   remoteIp: string | null,
@@ -146,8 +177,9 @@ export async function handleGenerateRequest(
     ? sanitizeText(parsed.data.text, 40_000)
     : undefined;
   const contentHash = parsed.data.contentHash.toLowerCase();
-  const { generationId, area, locale, wave, inline } = parsed.data;
-  const cacheHash = locale === "pt-BR" ? contentHash : `${contentHash}:${locale}`;
+  const { generationId, area, locale, wave, inline, batchIndex } = parsed.data;
+  const baseCacheHash = locale === "pt-BR" ? contentHash : `${contentHash}:${locale}`;
+  const cacheHash = batchIndex > 0 ? `${baseCacheHash}:b${batchIndex}` : baseCacheHash;
 
   if (wave === 1) {
     const turnstile = await deps.verifyTurnstile(parsed.data.turnstileToken, remoteIp);
@@ -230,7 +262,15 @@ export async function handleGenerateRequest(
 
   const cached = await deps.getCached(cacheHash, area);
   if (cached?.isComplete && cached.questions.length > 0) {
-    const slice = wave === 1 ? cached.questions.slice(0, 2) : cached.questions.slice(2, 10);
+    const rawWaveSlice =
+      wave === 1
+        ? cached.wave1.length > 0
+          ? cached.wave1
+          : cached.questions.slice(0, 2)
+        : cached.wave2.length > 0
+          ? cached.wave2
+          : cached.questions.slice(2, 10);
+    const slice = filterQuestionsByAvoidStems(rawWaveSlice, parsed.data.avoidStems);
     if (slice.length > 0) {
       return {
         status: 200,
@@ -267,10 +307,14 @@ export async function handleGenerateRequest(
 
   const count = wave === 1 ? 2 : 8;
   const waveText = sanitizedText ? sliceTextForWave(sanitizedText, wave) : undefined;
-  const avoidTitles =
-    wave === 2 && cached?.wave1 ? cached.wave1.map((q) => q.title_tag) : undefined;
-  const avoidStems =
-    wave === 2 && cached?.wave1 ? cached.wave1.map((q) => q.stem) : undefined;
+  const avoidTitles = mergeAvoidList(
+    parsed.data.avoidTitles,
+    wave === 2 && cached?.wave1 ? cached.wave1.map((q) => q.title_tag) : undefined,
+  );
+  const avoidStems = mergeAvoidList(
+    parsed.data.avoidStems,
+    wave === 2 && cached?.wave1 ? cached.wave1.map((q) => q.stem) : undefined,
+  );
 
   try {
     const rawGenerated = await deps.generate({
@@ -284,10 +328,14 @@ export async function handleGenerateRequest(
     });
 
     const existingWave1 = cached?.wave1 ?? [];
-    const generated =
+    const excludedStems =
       wave === 2
-        ? dedupeQuestionsByStem([...existingWave1, ...rawGenerated]).slice(existingWave1.length)
-        : dedupeQuestionsByStem(rawGenerated);
+        ? [...existingWave1.map((q) => q.stem), ...(parsed.data.avoidStems ?? [])]
+        : (parsed.data.avoidStems ?? []);
+    const generated = filterQuestionsByAvoidStems(
+      dedupeQuestionsByStem(rawGenerated),
+      excludedStems,
+    );
 
     if (wave === 1 && generated.length === 0) {
       await deps.refundCredit(generationId);

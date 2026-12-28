@@ -12,6 +12,7 @@ export const de: TranslationDict = {
     retry: "Erneut versuchen",
     comingSoon: "Demnächst",
     active: "Aktiv",
+    inactive: "Inaktiv",
     xpUnit: "XP",
     levelLabel: "Level {level}",
     languageLabel: "Sprache",
@@ -203,6 +204,16 @@ export const de: TranslationDict = {
     correctOfTotal: "{correct} von {total} richtig",
     batchCompletedDefault: "Runde abgeschlossen.",
     doAnotherBatch: "Noch eine Runde",
+    generatingAnotherBatch: "Weitere Runde wird erstellt...",
+    anotherBatchUnavailable:
+      "Lade das Material erneut hoch, um neue Fragen zu erstellen.",
+    anotherBatchDemoNotice:
+      "Im Beispielmodus zeigen wir neu verfügbare Fragen.",
+    anotherBatchLimitNotice:
+      "Tageslimit erreicht. Wiederhole deine Fragen weiter oder sieh dir die Pläne an.",
+    anotherBatchError:
+      "Es konnte gerade keine weitere Runde erstellt werden. Bitte versuche es erneut.",
+    wave2ReadyNotice: "Neue Fragen aus demselben Material sind jetzt bereit!",
     shareResult: "Ergebnis teilen",
     copiedSummary: "Zusammenfassung kopiert!",
     downloadedCard: "Karte gespeichert!",

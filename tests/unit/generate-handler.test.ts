@@ -406,4 +406,334 @@ describe("handleGenerateRequest", () => {
     expect(verifyTurnstile).toHaveBeenCalledTimes(1);
     expect(totalSent).toBeGreaterThan(25_000);
   });
+
+  it.each([
+    { label: "batchIndex omitido (pt-BR)", locale: undefined, batchIndex: undefined, expectedCacheHash: VALID_HASH },
+    { label: "batchIndex 0 (pt-BR)", locale: "pt-BR" as const, batchIndex: 0, expectedCacheHash: VALID_HASH },
+    { label: "batchIndex 0 (en)", locale: "en" as const, batchIndex: 0, expectedCacheHash: `${VALID_HASH}:en` },
+    { label: "batchIndex > 0 (pt-BR)", locale: "pt-BR" as const, batchIndex: 2, expectedCacheHash: `${VALID_HASH}:b2` },
+    { label: "batchIndex > 0 (es)", locale: "es" as const, batchIndex: 3, expectedCacheHash: `${VALID_HASH}:es:b3` },
+  ])(
+    "escopa cacheHash por $label preservando contentHash bruto em credito/auth",
+    async ({ locale, batchIndex, expectedCacheHash }) => {
+      const getCached = vi.fn(async () => null);
+      const consumeCredit = vi.fn(async () => true);
+      const verifyGenerationAuth = vi.fn(async () => true);
+      const saveWaveCache = vi.fn(async () => {});
+      const generate = vi
+        .fn()
+        .mockResolvedValueOnce([makeQuestion(1), makeQuestion(2)])
+        .mockResolvedValueOnce([makeQuestion(3), makeQuestion(4)]);
+
+      const deps = baseDeps({
+        hasGemini: true,
+        hasSupabase: true,
+        getCached,
+        consumeCredit,
+        verifyGenerationAuth,
+        saveWaveCache,
+        generate,
+      });
+
+      const basePayload = {
+        generationId: GEN_ID,
+        contentHash: VALID_HASH.toUpperCase(),
+        area: "psicologia" as const,
+        text: "Material valido com mais de vinte e cinco caracteres para lote.",
+        ...(locale ? { locale } : {}),
+        ...(batchIndex !== undefined ? { batchIndex } : {}),
+      };
+
+      const w1 = await handleGenerateRequest({ ...basePayload, wave: 1 }, null, deps);
+      const w2 = await handleGenerateRequest({ ...basePayload, wave: 2 }, null, deps);
+
+      expect(w1.status).toBe(200);
+      expect(w2.status).toBe(200);
+      expect(getCached).toHaveBeenNthCalledWith(1, expectedCacheHash, "psicologia");
+      expect(getCached).toHaveBeenNthCalledWith(2, expectedCacheHash, "psicologia");
+      expect(consumeCredit).toHaveBeenCalledWith(GEN_ID, VALID_HASH, "psicologia");
+      expect(verifyGenerationAuth).toHaveBeenCalledWith(GEN_ID, VALID_HASH, "psicologia");
+      expect(saveWaveCache).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({ contentHash: expectedCacheHash, wave: 1 }),
+      );
+      expect(saveWaveCache).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({ contentHash: expectedCacheHash, wave: 2 }),
+      );
+    },
+  );
+
+  it("rejeita batchIndex, avoidStems e avoidTitles fora dos limites com 400", async () => {
+    const validText = "Material valido com mais de vinte e cinco caracteres para validar schema.";
+    const invalidPayloads = [
+      { batchIndex: -1 },
+      { batchIndex: 51 },
+      { batchIndex: 1.5 },
+      { avoidStems: Array.from({ length: 61 }, (_, i) => `Enunciado repetido numero ${i}`) },
+      { avoidTitles: Array.from({ length: 61 }, (_, i) => `Tag ${i}`) },
+      { avoidStems: ["abc"] },
+      { avoidTitles: ["x"] },
+    ];
+
+    for (const extra of invalidPayloads) {
+      const res = await handleGenerateRequest(
+        {
+          generationId: GEN_ID,
+          contentHash: VALID_HASH,
+          area: "psicologia",
+          wave: 1,
+          text: validText,
+          ...extra,
+        },
+        null,
+        baseDeps({ hasGemini: true, hasSupabase: true }),
+      );
+      expect(res.status).toBe(400);
+    }
+  });
+
+  it("encaminha avoidStems e avoidTitles (ate 60 itens) para deps.generate nas ondas 1 e 2", async () => {
+    const stems = Array.from({ length: 60 }, (_, i) => `Enunciado previo valido numero ${i + 1}`);
+    const titles = Array.from({ length: 60 }, (_, i) => `Conceito ${i + 1}`);
+    const w1Existing = makeQuestion(99, "Enunciado da onda 1 atual que tambem deve ser evitado.");
+    const generate = vi
+      .fn()
+      .mockResolvedValueOnce([makeQuestion(1), makeQuestion(2)])
+      .mockResolvedValueOnce([makeQuestion(3), makeQuestion(4)]);
+
+    const deps = baseDeps({
+      hasGemini: true,
+      hasSupabase: true,
+      getCached: vi
+        .fn()
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({
+          wave1: [w1Existing],
+          wave2: [],
+          questions: [],
+          isComplete: false,
+        }),
+      generate,
+    });
+
+    const w1 = await handleGenerateRequest(
+      {
+        generationId: GEN_ID,
+        contentHash: VALID_HASH,
+        area: "psicologia",
+        wave: 1,
+        batchIndex: 1,
+        text: "Texto valido com mais de vinte e cinco caracteres para novo lote.",
+        avoidStems: stems,
+        avoidTitles: titles,
+      },
+      null,
+      deps,
+    );
+
+    const w2 = await handleGenerateRequest(
+      {
+        generationId: GEN_ID,
+        contentHash: VALID_HASH,
+        area: "psicologia",
+        wave: 2,
+        batchIndex: 1,
+        text: "Texto valido com mais de vinte e cinco caracteres para novo lote.",
+        avoidStems: stems,
+        avoidTitles: titles,
+      },
+      null,
+      deps,
+    );
+
+    expect(w1.status).toBe(200);
+    expect(w2.status).toBe(200);
+    expect(generate).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        avoidStems: expect.arrayContaining(stems),
+        avoidTitles: expect.arrayContaining(titles),
+      }),
+    );
+    expect(generate).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        avoidStems: expect.arrayContaining([...stems, w1Existing.stem]),
+        avoidTitles: expect.arrayContaining([...titles, w1Existing.title_tag]),
+      }),
+    );
+  });
+
+  it("filtra cache completo por wave respeitando avoidStems sem deslocar indices e cai para live quando vazio", async () => {
+    const all = Array.from({ length: 10 }, (_, i) => makeQuestion(i + 1));
+    const fullCache = {
+      wave1: all.slice(0, 2),
+      wave2: all.slice(2, 10),
+      questions: all,
+      isComplete: true,
+    };
+
+    const consumeCredit = vi.fn(async () => true);
+    const generate = vi.fn(async () => [makeQuestion(21), makeQuestion(22)]);
+
+    // Wave 1: 1 item de wave1 evitado -> retorna somente o outro item de wave1 (sem puxar de wave2)
+    const w1Partial = await handleGenerateRequest(
+      {
+        generationId: GEN_ID,
+        contentHash: VALID_HASH,
+        area: "psicologia",
+        wave: 1,
+        text: "Texto valido com mais de vinte e cinco caracteres para cache.",
+        avoidStems: [all[0].stem],
+      },
+      null,
+      baseDeps({
+        hasGemini: true,
+        hasSupabase: true,
+        getCached: vi.fn(async () => fullCache),
+        consumeCredit,
+        generate,
+      }),
+    );
+
+    expect(w1Partial.status).toBe(200);
+    expect(w1Partial.body.mode).toBe("cache");
+    expect((w1Partial.body.questions as Array<{ stem: string }>).map((q) => q.stem)).toEqual([
+      all[1].stem,
+    ]);
+    expect(consumeCredit).not.toHaveBeenCalled();
+
+    // Wave 2: evita wave1 + all[2], retorna apenas wave2[1..] sem deslocar indices
+    const w2Partial = await handleGenerateRequest(
+      {
+        generationId: GEN_ID,
+        contentHash: VALID_HASH,
+        area: "psicologia",
+        wave: 2,
+        text: "Texto valido com mais de vinte e cinco caracteres para cache.",
+        avoidStems: [all[0].stem, all[1].stem, all[2].stem],
+      },
+      null,
+      baseDeps({
+        hasGemini: true,
+        hasSupabase: true,
+        getCached: vi.fn(async () => fullCache),
+        consumeCredit,
+        generate,
+      }),
+    );
+
+    expect(w2Partial.status).toBe(200);
+    expect(w2Partial.body.mode).toBe("cache");
+    expect((w2Partial.body.questions as Array<{ stem: string }>).map((q) => q.stem)).toEqual(
+      all.slice(3, 10).map((q) => q.stem),
+    );
+
+    // Wave 2 com cached.wave2 vazio usa fallback cached.questions.slice(2, 10) filtrado
+    const w2FallbackSlice = await handleGenerateRequest(
+      {
+        generationId: GEN_ID,
+        contentHash: VALID_HASH,
+        area: "psicologia",
+        wave: 2,
+        text: "Texto valido com mais de vinte e cinco caracteres para cache.",
+        avoidStems: [all[2].stem],
+      },
+      null,
+      baseDeps({
+        hasGemini: true,
+        hasSupabase: true,
+        getCached: vi.fn(async () => ({
+          wave1: all.slice(0, 2),
+          wave2: [],
+          questions: all,
+          isComplete: true,
+        })),
+        consumeCredit,
+        generate,
+      }),
+    );
+
+    expect(w2FallbackSlice.status).toBe(200);
+    expect(w2FallbackSlice.body.mode).toBe("cache");
+    expect((w2FallbackSlice.body.questions as Array<{ stem: string }>).map((q) => q.stem)).toEqual(
+      all.slice(3, 10).map((q) => q.stem),
+    );
+
+    // Quando todo o slice da wave 1 esta em avoidStems (normalizado), faz fallback para live
+    const w1FallbackLive = await handleGenerateRequest(
+      {
+        generationId: GEN_ID,
+        contentHash: VALID_HASH,
+        area: "psicologia",
+        wave: 1,
+        text: "Texto valido com mais de vinte e cinco caracteres para cache.",
+        avoidStems: [all[0].stem.toUpperCase(), `  ${all[1].stem}  `],
+      },
+      null,
+      baseDeps({
+        hasGemini: true,
+        hasSupabase: true,
+        getCached: vi.fn(async () => fullCache),
+        consumeCredit,
+        generate,
+      }),
+    );
+
+    expect(w1FallbackLive.status).toBe(200);
+    expect(w1FallbackLive.body.mode).toBe("live");
+    expect(consumeCredit).toHaveBeenCalledTimes(1);
+    expect(generate).toHaveBeenCalledTimes(1);
+  });
+
+  it("exclui existingWave1 e avoidStems na onda 2 live sem cortar questoes validas por slice de indice", async () => {
+    const w1a = makeQuestion(1, "Enunciado da onda 1 letra A.");
+    const w1b = makeQuestion(2, "Enunciado da onda 1 letra B.");
+    const priorStem = "Enunciado de um lote anterior que nao deve repetir.";
+    const new1 = makeQuestion(10, "Primeira questao inedita valida da onda 2.");
+    const new2 = makeQuestion(11, "Segunda questao inedita valida da onda 2.");
+    const new3 = makeQuestion(12, "Terceira questao inedita valida da onda 2.");
+
+    const generate = vi.fn(async () => [
+      makeQuestion(20, "  ENUNCIADO DA ONDA 1 LETRA A. "),
+      makeQuestion(21, priorStem.toUpperCase()),
+      new1,
+      makeQuestion(22, w1b.stem),
+      new2,
+      new3,
+    ]);
+
+    const res = await handleGenerateRequest(
+      {
+        generationId: GEN_ID,
+        contentHash: VALID_HASH,
+        area: "psicologia",
+        wave: 2,
+        batchIndex: 1,
+        text: "Texto valido com mais de vinte e cinco caracteres para onda 2.",
+        avoidStems: [w1a.stem, priorStem],
+      },
+      null,
+      baseDeps({
+        hasGemini: true,
+        hasSupabase: true,
+        getCached: vi.fn(async () => ({
+          wave1: [w1a, w1b],
+          wave2: [],
+          questions: [],
+          isComplete: false,
+        })),
+        generate,
+      }),
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.body.mode).toBe("live");
+    expect((res.body.questions as Array<{ stem: string }>).map((q) => q.stem)).toEqual([
+      new1.stem,
+      new2.stem,
+      new3.stem,
+    ]);
+  });
 });

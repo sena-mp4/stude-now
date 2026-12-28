@@ -648,23 +648,29 @@ export default function ContaPage() {
                 ? localized.monthlyEquivalent
                 : localized.usdMonthlyEquivalent;
 
+              const pixLabel = isLoadingPix
+                ? t.account.generatingPix
+                : isPtBr
+                  ? t.account.subscribePix
+                  : t.account.pixBrazilOption;
+              const globalLabel = isLoadingGlobal
+                ? t.account.openingCheckout
+                : t.account.payGlobalCard;
+
               const pixButton = (
                 <button
                   type="button"
                   disabled={loadingPlanKey !== null}
                   onClick={() => handleSubscribePix(plan.id)}
                   data-testid={`plan-pix-${plan.id}`}
+                  aria-label={`${localized.name} — ${pixLabel}`}
                   className={
                     isPtBr
                       ? "tactile-btn min-h-[44px] w-full rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-3 text-xs font-semibold text-white disabled:opacity-60"
                       : "tactile-btn min-h-[44px] w-full rounded-xl border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] disabled:opacity-60"
                   }
                 >
-                  {isLoadingPix
-                    ? t.account.generatingPix
-                    : isPtBr
-                      ? t.account.subscribePix
-                      : t.account.pixBrazilOption}
+                  {pixLabel}
                 </button>
               );
 
@@ -674,6 +680,7 @@ export default function ContaPage() {
                   disabled={loadingPlanKey !== null}
                   onClick={() => handleSubscribeGlobal(plan.id)}
                   data-testid={`plan-global-${plan.id}`}
+                  aria-label={`${localized.name} — ${globalLabel}`}
                   className={
                     isPtBr
                       ? "tactile-btn flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] disabled:opacity-60"
@@ -681,9 +688,7 @@ export default function ContaPage() {
                   }
                 >
                   <CreditCard className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>
-                    {isLoadingGlobal ? t.account.openingCheckout : t.account.payGlobalCard}
-                  </span>
+                  <span>{globalLabel}</span>
                 </button>
               );
 
@@ -773,7 +778,7 @@ export default function ContaPage() {
             <p className="font-mono text-[11px] font-semibold text-[var(--ink-muted)]">
               {tr(t.account.storageSummaryActive, {
                 materials: state?.materials.length ?? 0,
-                push: pushSubscribed ? t.common.active : t.common.soundOff,
+                push: pushSubscribed ? t.common.active : t.common.inactive,
               })}
             </p>
           </div>

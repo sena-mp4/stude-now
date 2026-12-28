@@ -12,6 +12,7 @@ export const ja: TranslationDict = {
     retry: "再試行",
     comingSoon: "近日公開",
     active: "利用中",
+    inactive: "無効",
     xpUnit: "XP",
     levelLabel: "レベル {level}",
     languageLabel: "言語",
@@ -203,6 +204,16 @@ export const ja: TranslationDict = {
     correctOfTotal: "{total}問中 {correct}問正解",
     batchCompletedDefault: "セット完了！",
     doAnotherBatch: "もう1セット解く",
+    generatingAnotherBatch: "次のセットを作成中...",
+    anotherBatchUnavailable:
+      "新しい問題を作成するには、教材をもう一度送信してください。",
+    anotherBatchDemoNotice:
+      "サンプルモードでは、利用可能な新しい問題を表示しています。",
+    anotherBatchLimitNotice:
+      "1日の上限に達しました。引き続き問題を復習するか、プランをご確認ください。",
+    anotherBatchError:
+      "現在、別のセットを作成できませんでした。もう一度お試しください。",
+    wave2ReadyNotice: "同じ教材から新しい問題の準備ができました！",
     shareResult: "結果をシェア",
     copiedSummary: "結果をコピーしました！",
     downloadedCard: "カードを保存しました！",
