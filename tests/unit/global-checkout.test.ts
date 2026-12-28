@@ -718,9 +718,14 @@ describe("API routes: /api/checkout/providers and /api/checkout/global", () => {
 
   it("GET /api/checkout/providers returns configured provider booleans", async () => {
     mockNextServer();
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "srv_test_key");
     vi.stubEnv("MERCADOPAGO_ACCESS_TOKEN", "");
+    vi.stubEnv("MERCADOPAGO_WEBHOOK_SECRET", "");
     vi.stubEnv("STRIPE_SECRET_KEY", STRIPE_KEY);
+    vi.stubEnv("STRIPE_WEBHOOK_SECRET", STRIPE_WH_SECRET);
     vi.stubEnv("POLAR_ACCESS_TOKEN", POLAR_TOKEN);
+    vi.stubEnv("POLAR_WEBHOOK_SECRET", POLAR_RAW_SECRET);
     vi.stubEnv("POLAR_PRODUCT_MAP_JSON", POLAR_MAP_JSON);
 
     const { GET } = await import("@/app/api/checkout/providers/route");
@@ -731,10 +736,57 @@ describe("API routes: /api/checkout/providers and /api/checkout/global", () => {
       stripe: true,
       polar: true,
     });
+
+    vi.stubEnv("STRIPE_WEBHOOK_SECRET", "");
+    const resNoWh = await GET();
+    expect(await resNoWh.json()).toEqual({
+      pix: false,
+      stripe: false,
+      polar: true,
+    });
+
+    vi.stubEnv("STRIPE_WEBHOOK_SECRET", STRIPE_WH_SECRET);
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
+    const resNoAdmin = await GET();
+    expect(await resNoAdmin.json()).toEqual({
+      pix: false,
+      stripe: false,
+      polar: false,
+    });
   });
 
-  it("POST /api/checkout/global enforces 400 invalid payload, 503 missing keys, and 401 unauth", async () => {
+  it("enforces geo currency in handleGlobalCheckoutRequest (BR allows brl; US/missing forces usd)", async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      new Response(
+        JSON.stringify({
+          id: "cs_geo_1",
+          url: "https://checkout.stripe.com/c/pay/cs_geo_1",
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+
+    await handleGlobalCheckoutRequest(
+      { planId: "anual", provider: "stripe", currency: "brl", locale: "pt-BR" },
+      baseCheckoutDeps({ countryCode: "US", fetchImpl: fetchMock }),
+    );
+    const usForm = new URLSearchParams(String(fetchMock.mock.calls[0]?.[1]?.body ?? ""));
+    expect(usForm.get("line_items[0][price_data][currency]")).toBe("usd");
+    expect(usForm.get("line_items[0][price_data][unit_amount]")).toBe("3990");
+
+    await handleGlobalCheckoutRequest(
+      { planId: "anual", provider: "stripe", currency: "brl", locale: "pt-BR" },
+      baseCheckoutDeps({ countryCode: "BR", fetchImpl: fetchMock }),
+    );
+    const brForm = new URLSearchParams(String(fetchMock.mock.calls[1]?.[1]?.body ?? ""));
+    expect(brForm.get("line_items[0][price_data][currency]")).toBe("brl");
+    expect(brForm.get("line_items[0][price_data][unit_amount]")).toBe("14990");
+  });
+
+  it("POST /api/checkout/global enforces 400 invalid payload, 503 missing keys/admin, and 401 unauth", async () => {
     mockNextServer();
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
     vi.stubEnv("STRIPE_SECRET_KEY", STRIPE_KEY);
     vi.stubEnv("POLAR_ACCESS_TOKEN", POLAR_TOKEN);
     vi.stubEnv("POLAR_PRODUCT_MAP_JSON", JSON.stringify({ boost: "prod_b" }));
@@ -744,6 +796,19 @@ describe("API routes: /api/checkout/providers and /api/checkout/global", () => {
     }));
 
     const { POST } = await import("@/app/api/checkout/global/route");
+
+    const noAdmin = await POST(
+      new Request("https://app.local/api/checkout/global", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ planId: "mensal", provider: "stripe" }),
+      }),
+    );
+    expect(noAdmin.status).toBe(503);
+
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "srv_test_key");
+    vi.stubEnv("STRIPE_WEBHOOK_SECRET", STRIPE_WH_SECRET);
+    vi.stubEnv("POLAR_WEBHOOK_SECRET", POLAR_RAW_SECRET);
 
     const invalid = await POST(
       new Request("https://app.local/api/checkout/global", {
@@ -775,7 +840,10 @@ describe("API routes: /api/checkout/providers and /api/checkout/global", () => {
 
   it("POST /api/checkout/global returns 500 when Supabase payment_events upsert returns an error", async () => {
     mockNextServer();
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "srv_test_key");
     vi.stubEnv("STRIPE_SECRET_KEY", STRIPE_KEY);
+    vi.stubEnv("STRIPE_WEBHOOK_SECRET", STRIPE_WH_SECRET);
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>

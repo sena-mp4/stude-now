@@ -12,6 +12,12 @@ export async function POST(request: Request) {
   }
 
   const flags = getEnvFlags();
+  if (!flags.hasSupabaseAdmin || !flags.hasMercadoPagoWebhookSecret) {
+    return NextResponse.json(
+      { error: "Serviço de pagamento indisponível no momento." },
+      { status: 503 },
+    );
+  }
   const accessToken = readEnv("MERCADOPAGO_ACCESS_TOKEN");
 
   let result;
@@ -29,7 +35,9 @@ export async function POST(request: Request) {
       },
       async recordPendingPayment(input) {
         const admin = getSupabaseAdmin();
-        if (!admin) return;
+        if (!admin) {
+          throw new Error("Supabase admin não configurado.");
+        }
         const { error } = await admin.from("payment_events").upsert(
           {
             provider: "mercadopago",

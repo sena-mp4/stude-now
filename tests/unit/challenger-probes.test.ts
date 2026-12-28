@@ -33,7 +33,10 @@ afterEach(() => {
 describe("Challenger boundary & contract probes", () => {
   it("POST /api/checkout/pix returns 500 when Supabase payment_events upsert returns an error (matching /api/checkout/global)", async () => {
     mockNextServer();
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "srv_test_key");
     vi.stubEnv("MERCADOPAGO_ACCESS_TOKEN", "APP_USR-test-token");
+    vi.stubEnv("MERCADOPAGO_WEBHOOK_SECRET", "mp_wh_test_secret");
     vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://estudo-sistema.estudo-sistema.workers.dev");
     vi.stubGlobal(
       "fetch",

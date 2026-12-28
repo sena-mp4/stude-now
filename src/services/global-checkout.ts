@@ -273,6 +273,7 @@ export interface GlobalCheckoutDeps {
   polarAccessToken: string;
   polarProductMapJson: string;
   appUrl: string;
+  countryCode?: string | null;
   getUser: () => Promise<{ id: string; email?: string | null } | null>;
   recordPendingPayment: (input: {
     provider: GlobalProvider;
@@ -310,7 +311,9 @@ export async function handleGlobalCheckoutRequest(
   }
 
   const locale: Locale = isValidLocale(rawLocale) ? rawLocale : "en";
-  const currency: "usd" | "brl" = requestedCurrency ?? "usd";
+  const isBrazil = deps.countryCode?.trim().toUpperCase() === "BR";
+  const currency: "usd" | "brl" =
+    requestedCurrency === "brl" && isBrazil ? "brl" : "usd";
 
   if (provider === "stripe" && !deps.stripeSecretKey) {
     return {

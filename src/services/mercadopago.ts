@@ -28,6 +28,7 @@ const PreferenceResponseSchema = z.object({
 const PaymentResponseSchema = z.object({
   id: z.union([z.number().int(), z.string().min(1)]),
   status: z.string().min(1),
+  currency_id: z.string().min(1),
   transaction_amount: z.number().nonnegative(),
   external_reference: z.string().nullable().optional(),
   metadata: z
@@ -72,6 +73,7 @@ export interface MercadoPagoChargeResult {
 export interface MercadoPagoPaymentInfo {
   id: string;
   status: string;
+  currencyId?: string;
   amountCents: number;
   externalReference: string | null;
   userId?: string;
@@ -115,6 +117,8 @@ export async function verifyMercadoPagoSignature(input: {
   requestId?: string | null;
   signatureHeader?: string | null;
   secret: string;
+  nowSeconds?: number;
+  toleranceSeconds?: number;
 }): Promise<boolean> {
   if (!input.secret || !input.signatureHeader) return false;
 
@@ -129,6 +133,13 @@ export async function verifyMercadoPagoSignature(input: {
   }
 
   if (!ts || !v1) return false;
+
+  const tsNum = Number(ts);
+  if (!Number.isFinite(tsNum) || tsNum <= 0) return false;
+  const tsSec = tsNum >= 1e12 ? Math.floor(tsNum / 1000) : tsNum;
+  const nowSec = input.nowSeconds ?? Math.floor(Date.now() / 1000);
+  const tolerance = input.toleranceSeconds ?? 300;
+  if (Math.abs(nowSec - tsSec) > tolerance) return false;
 
   const segments: string[] = [];
   const dataId = input.dataId?.trim();
@@ -269,6 +280,7 @@ export async function fetchMercadoPagoPayment(input: {
   return {
     id: String(data.id),
     status: data.status,
+    currencyId: data.currency_id.toUpperCase(),
     amountCents: Math.round(data.transaction_amount * 100),
     externalReference: data.external_reference ?? null,
     userId,
@@ -454,11 +466,13 @@ export async function handleMercadoPagoWebhookRequest(
     input.queryDataId?.trim() ||
     (parsedBody.data?.id !== undefined ? String(parsedBody.data.id) : "");
 
+  const nowDate = deps.now ? deps.now() : new Date();
   const signatureOk = await verifyMercadoPagoSignature({
     dataId: rawDataId || null,
     requestId: input.requestId,
     signatureHeader: input.signatureHeader,
     secret: deps.webhookSecret,
+    nowSeconds: Math.floor(nowDate.getTime() / 1000),
   });
 
   if (!signatureOk) {
@@ -530,6 +544,13 @@ export async function handleMercadoPagoWebhookRequest(
     return {
       status: 400,
       body: { error: "Plano inválido." },
+    };
+  }
+
+  if (payment.currencyId?.toUpperCase() !== "BRL") {
+    return {
+      status: 400,
+      body: { error: "Moeda não suportada." },
     };
   }
 

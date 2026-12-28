@@ -9,6 +9,12 @@ export async function POST(request: Request) {
   const rawBody = await request.text();
   const signatureHeader = request.headers.get("stripe-signature");
   const flags = getEnvFlags();
+  if (!flags.hasSupabaseAdmin) {
+    return NextResponse.json(
+      { error: "Banco administrativo não configurado." },
+      { status: 503 },
+    );
+  }
   const webhookSecret = readEnv("STRIPE_WEBHOOK_SECRET");
 
   try {

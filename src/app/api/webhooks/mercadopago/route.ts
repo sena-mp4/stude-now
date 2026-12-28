@@ -16,6 +16,12 @@ export async function POST(request: Request) {
   const requestId = request.headers.get("x-request-id");
 
   const flags = getEnvFlags();
+  if (!flags.hasSupabaseAdmin) {
+    return NextResponse.json(
+      { error: "Banco administrativo não configurado." },
+      { status: 503 },
+    );
+  }
   const webhookSecret = readEnv("MERCADOPAGO_WEBHOOK_SECRET");
   const accessToken = readEnv("MERCADOPAGO_ACCESS_TOKEN");
 
