@@ -78,7 +78,7 @@ export function CaptureBox({
 
   useEffect(() => {
     const host = turnstileHostRef.current;
-    warmTurnstile();
+    warmTurnstile(host);
     return () => {
       teardownTurnstile(host);
       recorderRef.current?.cancel();
@@ -463,7 +463,7 @@ export function CaptureBox({
 
   return (
     <section
-      onFocus={warmTurnstile}
+      onFocus={() => warmTurnstile(turnstileHostRef.current)}
       className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-6"
     >
       <div

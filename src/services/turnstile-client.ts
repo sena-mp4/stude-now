@@ -15,13 +15,17 @@ const TURNSTILE_SITE_KEY = (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "").tr
 const TURNSTILE_SCRIPT_SRC =
   "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 const TURNSTILE_SCRIPT_TIMEOUT_MS = 8000;
-const TURNSTILE_EXECUTE_TIMEOUT_MS = 10000;
+const TURNSTILE_DEFAULT_TIMEOUT_MS = 15000;
+const TURNSTILE_INTERACTIVE_TIMEOUT_MS = 60000;
 
 let widgetId: string | null = null;
 let hostElement: HTMLElement | null = null;
 let ownsHostElement = false;
-let warmAttempted = false;
-let scriptFailed = false;
+let warmInFlight = false;
+let lifecycleGeneration = 0;
+let readyToken: string | null = null;
+let isInteractive = false;
+let widgetState: "idle" | "solving" | "ready" | "consumed" = "idle";
 let pendingExecution: {
   resolve: (token: string | undefined) => void;
   timer: number;
@@ -101,21 +105,21 @@ export async function ensureTurnstileScript(): Promise<TurnstileInstance | null>
   if (typeof window === "undefined" || !TURNSTILE_SITE_KEY) return null;
   if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
   if (window.turnstile) {
-    scriptFailed = false;
     return window.turnstile;
   }
-  if (scriptFailed) return null;
 
   const existing = document.querySelector<HTMLScriptElement>(
     `script[src="${TURNSTILE_SCRIPT_SRC}"]`,
   );
   if (existing?.dataset.turnstileFailed === "1") {
-    scriptFailed = true;
-    return null;
-  }
-  if (existing?.dataset.turnstileLoaded === "1") {
+    existing.parentNode?.removeChild(existing);
+  } else if (existing?.dataset.turnstileLoaded === "1") {
     return window.turnstile ?? null;
   }
+
+  const activeExisting = document.querySelector<HTMLScriptElement>(
+    `script[src="${TURNSTILE_SCRIPT_SRC}"]`,
+  );
 
   return await new Promise<TurnstileInstance | null>((resolve) => {
     let settled = false;
@@ -130,22 +134,20 @@ export async function ensureTurnstileScript(): Promise<TurnstileInstance | null>
       finish(window.turnstile ?? null);
     }, TURNSTILE_SCRIPT_TIMEOUT_MS);
 
-    if (existing) {
-      existing.addEventListener(
+    if (activeExisting) {
+      activeExisting.addEventListener(
         "load",
         () => {
-          existing.dataset.turnstileLoaded = "1";
-          delete existing.dataset.turnstileFailed;
-          scriptFailed = false;
+          activeExisting.dataset.turnstileLoaded = "1";
+          delete activeExisting.dataset.turnstileFailed;
           finish(window.turnstile ?? null);
         },
         { once: true },
       );
-      existing.addEventListener(
+      activeExisting.addEventListener(
         "error",
         () => {
-          existing.dataset.turnstileFailed = "1";
-          scriptFailed = true;
+          activeExisting.dataset.turnstileFailed = "1";
           finish(null);
         },
         { once: true },
@@ -160,30 +162,98 @@ export async function ensureTurnstileScript(): Promise<TurnstileInstance | null>
     script.onload = () => {
       script.dataset.turnstileLoaded = "1";
       delete script.dataset.turnstileFailed;
-      scriptFailed = false;
       finish(window.turnstile ?? null);
     };
     script.onerror = () => {
       script.dataset.turnstileFailed = "1";
-      scriptFailed = true;
       finish(null);
     };
     document.head.appendChild(script);
   });
 }
 
-export function warmTurnstile(): void {
+function renderWidget(api: TurnstileInstance, host: HTMLElement): string {
+  return api.render(host, {
+    sitekey: TURNSTILE_SITE_KEY,
+    action: "generate",
+    execution: "render",
+    appearance: "interaction-only",
+    "refresh-expired": "auto",
+    callback: (token: string) => {
+      isInteractive = false;
+      if (pendingExecution) {
+        readyToken = null;
+        widgetState = "consumed";
+        settlePendingExecution(token || undefined);
+      } else {
+        readyToken = token || null;
+        widgetState = token ? "ready" : "idle";
+      }
+    },
+    "before-interactive-callback": () => {
+      isInteractive = true;
+      if (pendingExecution && typeof window !== "undefined") {
+        window.clearTimeout(pendingExecution.timer);
+        pendingExecution.timer = window.setTimeout(() => {
+          isInteractive = false;
+          widgetState = "idle";
+          settlePendingExecution(undefined);
+        }, TURNSTILE_INTERACTIVE_TIMEOUT_MS);
+      }
+    },
+    "after-interactive-callback": () => {
+      isInteractive = false;
+    },
+    "expired-callback": () => {
+      readyToken = null;
+      isInteractive = false;
+      widgetState = "solving";
+    },
+    "error-callback": () => {
+      readyToken = null;
+      isInteractive = false;
+      widgetState = "idle";
+      removeWidgetInstance();
+      settlePendingExecution(undefined);
+    },
+  });
+}
+
+export function warmTurnstile(container?: HTMLElement | null): void {
   if (typeof window === "undefined") return;
   if (
-    warmAttempted ||
     !TURNSTILE_SITE_KEY ||
     (typeof navigator !== "undefined" && navigator.onLine === false)
   ) {
     return;
   }
-  warmAttempted = true;
-  scriptFailed = false;
-  void ensureTurnstileScript();
+  if (widgetId && (!container || hostElement === container)) {
+    return;
+  }
+  if (warmInFlight) return;
+  warmInFlight = true;
+  const gen = lifecycleGeneration;
+  void ensureTurnstileScript()
+    .then((api) => {
+      if (!api || gen !== lifecycleGeneration) return;
+      if (widgetId && (!container || hostElement === container)) return;
+      const canAttach = container ? container.isConnected : Boolean(hostElement?.isConnected);
+      if (!canAttach) return;
+      const host = ensureWidgetHost(container);
+      if (!host) return;
+      try {
+        readyToken = null;
+        isInteractive = false;
+        widgetState = "solving";
+        widgetId = renderWidget(api, host);
+      } catch {
+        widgetState = "idle";
+        removeWidgetInstance();
+      }
+    })
+    .finally(() => {
+      warmInFlight = false;
+    });
 }
 
 export async function obtainTurnstileToken(
@@ -192,54 +262,70 @@ export async function obtainTurnstileToken(
   if (typeof window === "undefined" || !TURNSTILE_SITE_KEY) return undefined;
   if (typeof navigator !== "undefined" && navigator.onLine === false) return undefined;
 
+  if (readyToken) {
+    const tok = readyToken;
+    readyToken = null;
+    widgetState = "consumed";
+    return tok;
+  }
+
+  const gen = lifecycleGeneration;
   const api = await ensureTurnstileScript();
+  if (!api || gen !== lifecycleGeneration) return undefined;
+  if (container && !container.isConnected) return undefined;
+
   const host = ensureWidgetHost(container);
-  if (!api || !host) return undefined;
+  if (!host) return undefined;
+
+  if (readyToken) {
+    const tok = readyToken;
+    readyToken = null;
+    widgetState = "consumed";
+    return tok;
+  }
 
   if (pendingExecution) {
     settlePendingExecution(undefined);
   }
 
   return await new Promise<string | undefined>((resolve) => {
+    const timeoutMs = isInteractive
+      ? TURNSTILE_INTERACTIVE_TIMEOUT_MS
+      : TURNSTILE_DEFAULT_TIMEOUT_MS;
     const timer = window.setTimeout(() => {
+      isInteractive = false;
+      widgetState = "idle";
       settlePendingExecution(undefined);
-    }, TURNSTILE_EXECUTE_TIMEOUT_MS);
+    }, timeoutMs);
 
     pendingExecution = { resolve, timer };
 
     try {
       if (!widgetId) {
-        widgetId = api.render(host, {
-          sitekey: TURNSTILE_SITE_KEY,
-          action: "generate",
-          execution: "execute",
-          appearance: "interaction-only",
-          callback: (token: string) => {
-            settlePendingExecution(token || undefined);
-          },
-          "error-callback": () => {
-            settlePendingExecution(undefined);
-          },
-          "expired-callback": () => {
-            settlePendingExecution(undefined);
-          },
-        });
-      } else {
+        widgetState = "solving";
+        widgetId = renderWidget(api, host);
+      } else if (widgetState === "consumed" || widgetState === "idle") {
+        widgetState = "solving";
+        isInteractive = false;
         api.reset(widgetId);
       }
-      api.execute(widgetId);
     } catch {
+      widgetState = "idle";
+      removeWidgetInstance();
       settlePendingExecution(undefined);
     }
   });
 }
 
 export function resetTurnstile(): void {
+  readyToken = null;
+  isInteractive = false;
   if (!widgetId || typeof window === "undefined" || !window.turnstile) return;
   try {
     window.turnstile.reset(widgetId);
+    widgetState = "solving";
   } catch {
-    // ignore reset errors
+    widgetState = "idle";
   }
 }
 
@@ -247,6 +333,11 @@ export function teardownTurnstile(container?: HTMLElement | null): void {
   if (container && hostElement && container !== hostElement) {
     return;
   }
+  lifecycleGeneration += 1;
+  readyToken = null;
+  isInteractive = false;
+  widgetState = "idle";
+  warmInFlight = false;
   settlePendingExecution(undefined);
   removeWidgetInstance();
   if (ownsHostElement && hostElement?.parentNode) {
