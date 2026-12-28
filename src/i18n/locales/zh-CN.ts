@@ -328,7 +328,7 @@ export const zhCN: TranslationDict = {
         name: "半年方案",
         cadenceLabel: "每 6 个月",
         monthlyEquivalent: "R$ 11.65/月",
-        usdMonthlyEquivalent: "$3.32/月",
+        usdMonthlyEquivalent: "$4.15/月",
         features: [
           "每月 50 份新资料",
           "无限间隔重复与错题本",
@@ -347,7 +347,7 @@ export const zhCN: TranslationDict = {
         name: "年度方案",
         cadenceLabel: "每 12 个月",
         monthlyEquivalent: "R$ 9.99/月",
-        usdMonthlyEquivalent: "$2.91/月",
+        usdMonthlyEquivalent: "$3.33/月",
         badge: "月均最划算",
         features: [
           "全年畅享半年方案全部权益",

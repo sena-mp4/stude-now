@@ -328,7 +328,7 @@ export const ja: TranslationDict = {
         name: "6ヶ月プラン",
         cadenceLabel: "6ヶ月間",
         monthlyEquivalent: "R$ 11.65/月",
-        usdMonthlyEquivalent: "$3.32/月",
+        usdMonthlyEquivalent: "$4.15/月",
         features: [
           "毎月50件の新規教材",
           "無制限の間隔反復＆ミス復習キュー",
@@ -347,7 +347,7 @@ export const ja: TranslationDict = {
         name: "年間プラン",
         cadenceLabel: "12ヶ月間",
         monthlyEquivalent: "R$ 9.99/月",
-        usdMonthlyEquivalent: "$2.91/月",
+        usdMonthlyEquivalent: "$3.33/月",
         badge: "月額最安",
         features: [
           "6ヶ月プランの全機能を1年間",

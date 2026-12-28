@@ -23,7 +23,7 @@ const GenerateBodySchema = z
     area: z.enum(AREA_IDS).optional().default("psicologia"),
     locale: z.enum(SUPPORTED_LOCALES).optional().default("pt-BR"),
     wave: z.union([z.literal(1), z.literal(2)]),
-    text: z.string().max(40000).optional(),
+    text: z.string().max(120000).optional(),
     inline: z
       .object({
         mime: z
@@ -141,7 +141,9 @@ export async function handleGenerateRequest(
     };
   }
 
-  const sanitizedText = parsed.data.text ? sanitizeText(parsed.data.text) : undefined;
+  const sanitizedText = parsed.data.text
+    ? sanitizeText(parsed.data.text).slice(0, 40000)
+    : undefined;
   const contentHash = parsed.data.contentHash.toLowerCase();
   const { generationId, area, locale, wave, inline } = parsed.data;
   const cacheHash = locale === "pt-BR" ? contentHash : `${contentHash}:${locale}`;

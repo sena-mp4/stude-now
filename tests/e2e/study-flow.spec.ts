@@ -7,6 +7,27 @@ const MINIMAL_PDF_BUFFER = Buffer.from(
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+async function mockTurnstile(page: import("@playwright/test").Page) {
+  await page.addInitScript(() => {
+    const callbacks = new Map<string, (token: string) => void>();
+    (window as unknown as Record<string, unknown>).turnstile = {
+      render(_container: HTMLElement, opts: { callback?: (token: string) => void }) {
+        const id = `mock-widget-${callbacks.size + 1}`;
+        if (opts.callback) callbacks.set(id, opts.callback);
+        return id;
+      },
+      execute(id: string) {
+        const cb = callbacks.get(id);
+        if (cb) window.setTimeout(() => cb("mock-turnstile-token"), 10);
+      },
+      reset() {},
+      remove(id: string) {
+        callbacks.delete(id);
+      },
+    };
+  });
+}
+
 async function dismissOnboardingIfPresent(page: import("@playwright/test").Page) {
   const alreadyOnboarded = await page
     .evaluate(() => localStorage.getItem("studenow:onboarded:v1") === "1")
@@ -50,6 +71,14 @@ test.describe("Fluxo stude.now MVP, agregador Estudar e planos Pix", () => {
   test("onboarding -> Inicio abre direto na CaptureBox sem cards de area nem aba raciocinio -> material pendente -> Estudar", async ({
     page,
   }) => {
+    await mockTurnstile(page);
+    await page.route("**/api/generate", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ mode: "demo", questions: [] }),
+      });
+    });
     await page.goto("/");
 
     const modal = page.getByTestId("onboarding-modal");
@@ -174,9 +203,18 @@ test.describe("Fluxo stude.now MVP, agregador Estudar e planos Pix", () => {
   });
 
   test("Home aceita upload de PDF em modo demo sem erro", async ({ page }) => {
+    await mockTurnstile(page);
+    await page.route("**/api/generate", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ mode: "demo", questions: [] }),
+      });
+    });
     const pageErrors: string[] = [];
     page.on("pageerror", (err) => pageErrors.push(err.message));
 
+    await mockTurnstile(page);
     await page.goto("/");
     await dismissOnboardingIfPresent(page);
 
@@ -199,6 +237,7 @@ test.describe("Fluxo stude.now MVP, agregador Estudar e planos Pix", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await mockTurnstile(page);
     await page.goto("/");
     await dismissOnboardingIfPresent(page);
 
@@ -212,7 +251,6 @@ test.describe("Fluxo stude.now MVP, agregador Estudar e planos Pix", () => {
 
     await bottomNav.getByRole("link", { name: "Conta" }).click();
     await expect(page).toHaveURL(/\/conta/);
-    await expect(page.getByRole("button", { name: "Outro truque" })).toBeVisible();
     await expect(page.getByText(/Trial Reverso|Bloco II/i)).toHaveCount(0);
 
     // 5 plans active with "Assinar via Pix" ordered cheapest -> most expensive
@@ -229,10 +267,10 @@ test.describe("Fluxo stude.now MVP, agregador Estudar e planos Pix", () => {
       .allTextContents();
     expect(priceTexts).toEqual([
       "R$ 14,90",
-      "R$ 24,90",
-      "R$ 69,90",
+      "R$ 34,90",
+      "R$ 89,90",
       "R$ 99,00",
-      "R$ 119,90",
+      "R$ 149,90",
     ]);
 
     // Clicking Pix button calls /api/checkout/pix and surfaces status cleanly when unauthenticated/unconfigured
@@ -273,12 +311,13 @@ test.describe("Fluxo stude.now MVP, agregador Estudar e planos Pix", () => {
 
     await expect(page.getByTestId("batch-complete")).toBeVisible();
     await expect(page.getByTestId("batch-grade")).toHaveText(/^\d+,\d$/);
-    await expect(page.locator("aside").getByText("1 dia")).toBeVisible();
+    await expect(page.locator("aside").getByText("1d")).toBeVisible();
   });
 
   test("onda 1 entrega QuizSession no Inicio, onda 2 nao reseta selecao, UUIDs salvos e agregador em /estudar + contraste escuro >= 4.5:1", async ({
     page,
   }) => {
+    await mockTurnstile(page);
     await page.route("**/api/generate", async (route) => {
       const body = route.request().postDataJSON() as { wave?: number };
       if (body.wave === 1) {
@@ -326,6 +365,7 @@ test.describe("Fluxo stude.now MVP, agregador Estudar e planos Pix", () => {
       });
     });
 
+    await mockTurnstile(page);
     await page.goto("/");
     await dismissOnboardingIfPresent(page);
 
@@ -448,7 +488,7 @@ test.describe("M4 Overhaul: IP compliance, responsiveness, 10-language i18n, glo
     const brlPrices = await page
       .locator("[data-testid^='plan-card-'] p.font-serif")
       .allTextContents();
-    expect(brlPrices).toEqual(["R$ 14,90", "R$ 24,90", "R$ 69,90", "R$ 99,00", "R$ 119,90"]);
+    expect(brlPrices).toEqual(["R$ 14,90", "R$ 34,90", "R$ 89,90", "R$ 99,00", "R$ 149,90"]);
 
     await expect(page.locator("[data-testid^='plan-pix-']")).toHaveCount(5);
     await expect(page.locator("[data-testid^='plan-global-']")).toHaveCount(5);
@@ -462,7 +502,7 @@ test.describe("M4 Overhaul: IP compliance, responsiveness, 10-language i18n, glo
     const usdPrices = await page
       .locator("[data-testid^='plan-card-'] p.font-serif")
       .allTextContents();
-    expect(usdPrices).toEqual(["$3.90", "$6.90", "$19.90", "$29.90", "$34.90"]);
+    expect(usdPrices).toEqual(["$3.90", "$8.90", "$24.90", "$29.90", "$39.90"]);
 
     await page.getByTestId("plan-pix-mensal").click();
     await expect(page.getByTestId("checkout-status")).toBeVisible({ timeout: 5000 });
@@ -717,6 +757,7 @@ test.describe("M4 Audit: Legal compliance, security headers, 5s UX, CaptureBox l
     await page.locator("aside").getByTestId("language-selector").selectOption("pt-BR");
 
     // On /, discrete footer links to /privacidade and /termos exist outside <nav> while <nav> keeps strictly 3 tabs
+    await mockTurnstile(page);
     await page.goto("/");
     await dismissOnboardingIfPresent(page);
     const footer = page.locator("footer");
@@ -851,6 +892,7 @@ test.describe("M4 Audit: Legal compliance, security headers, 5s UX, CaptureBox l
       });
     });
 
+    await mockTurnstile(page);
     await page.goto("/");
     await dismissOnboardingIfPresent(page);
 

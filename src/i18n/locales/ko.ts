@@ -328,7 +328,7 @@ export const ko: TranslationDict = {
         name: "6개월",
         cadenceLabel: "6개월마다",
         monthlyEquivalent: "R$ 11.65/월",
-        usdMonthlyEquivalent: "$3.32/월",
+        usdMonthlyEquivalent: "$4.15/월",
         features: [
           "매월 새 자료 50개",
           "무제한 간격 반복 및 오답 노트",
@@ -347,7 +347,7 @@ export const ko: TranslationDict = {
         name: "연간",
         cadenceLabel: "12개월마다",
         monthlyEquivalent: "R$ 9.99/월",
-        usdMonthlyEquivalent: "$2.91/월",
+        usdMonthlyEquivalent: "$3.33/월",
         badge: "월 최저가",
         features: [
           "6개월 플랜의 모든 혜택을 1년 내내",

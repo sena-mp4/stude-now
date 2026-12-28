@@ -1,5 +1,5 @@
 {
-  "name": "estudo-sistema-cron",
+  "name": "stude-now-cron",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-26",
   "triggers": {
@@ -11,6 +11,6 @@
     "NEXT_PUBLIC_SUPABASE_URL": "https://mmjyhdtdzzmpewzwublh.supabase.co",
     "NEXT_PUBLIC_VAPID_PUBLIC_KEY": "BMOV0_SWwvpPzyOONvFTtAqoMwG5MBMw8aU_5a4kDHesOovTXAlu1kOWxEHrDi_AwulE2ks7Nj_saUWIx4jFeBc",
     "RESEND_FROM_EMAIL": "stude.now <onboarding@resend.dev>",
-    "NEXT_PUBLIC_APP_URL": "https://estudo-sistema.estudo-sistema.workers.dev"
+    "NEXT_PUBLIC_APP_URL": "https://stude-now.estudo-sistema.workers.dev"
   }
 }

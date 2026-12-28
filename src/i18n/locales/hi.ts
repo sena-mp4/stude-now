@@ -328,7 +328,7 @@ export const hi: TranslationDict = {
         name: "छमाही",
         cadenceLabel: "6 महीनों के लिए",
         monthlyEquivalent: "R$ 11.65/माह",
-        usdMonthlyEquivalent: "$3.32/माह",
+        usdMonthlyEquivalent: "$4.15/माह",
         features: [
           "प्रति माह 50 नई सामग्री",
           "असीमित स्पेस्ड रिपीटिशन और त्रुटि कतार",
@@ -347,7 +347,7 @@ export const hi: TranslationDict = {
         name: "वार्षिक",
         cadenceLabel: "12 महीनों के लिए",
         monthlyEquivalent: "R$ 9.99/माह",
-        usdMonthlyEquivalent: "$2.91/माह",
+        usdMonthlyEquivalent: "$3.33/माह",
         badge: "सबसे कम मासिक दर",
         features: [
           "पूरे साल छमाही प्लान की सभी सुविधाएं",

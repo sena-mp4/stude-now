@@ -327,7 +327,7 @@ export const fr: TranslationDict = {
       semestral: {
         name: "Semestriel",
         cadenceLabel: "pour 6 mois",
-        monthlyEquivalent: "R$ 11,65/mois",
+        monthlyEquivalent: "R$ 14,98/mois",
         usdMonthlyEquivalent: "3,32 $/mois",
         features: [
           "50 nouveaux supports par mois",
@@ -346,7 +346,7 @@ export const fr: TranslationDict = {
       anual: {
         name: "Annuel",
         cadenceLabel: "pour 12 mois",
-        monthlyEquivalent: "R$ 9,99/mois",
+        monthlyEquivalent: "R$ 12,49/mois",
         usdMonthlyEquivalent: "2,91 $/mois",
         badge: "Tarif mensuel le plus bas",
         features: [

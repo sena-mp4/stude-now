@@ -305,7 +305,7 @@ describe("Global checkout handler & webhooks", () => {
     expect(String(url)).toBe("https://api.stripe.com/v1/checkout/sessions");
     const form = new URLSearchParams(String(init?.body ?? ""));
     expect(form.get("line_items[0][price_data][currency]")).toBe("usd");
-    expect(form.get("line_items[0][price_data][unit_amount]")).toBe("690");
+    expect(form.get("line_items[0][price_data][unit_amount]")).toBe("890");
     expect(form.get("client_reference_id")).toBe(`${USER_ID}:mensal`);
     expect(recordPendingPayment).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -313,7 +313,7 @@ describe("Global checkout handler & webhooks", () => {
         externalId: "stripe:cs_test_123",
         userId: USER_ID,
         planId: "mensal",
-        amountCents: 690,
+        amountCents: 890,
       }),
     );
   });
@@ -361,7 +361,7 @@ describe("Global checkout handler & webhooks", () => {
         externalId: "polar:chk_polar_123",
         userId: USER_ID,
         planId: "semestral",
-        amountCents: 1990,
+        amountCents: 2490,
       }),
     );
   });
@@ -429,7 +429,7 @@ describe("Global checkout handler & webhooks", () => {
           id: "cs_valid_1",
           payment_status: "paid",
           currency: "usd",
-          amount_total: 690,
+          amount_total: 890,
           metadata: { user_id: USER_ID, plan_id: "mensal", locale: "fr" },
           customer_details: { email: "claire@sorbonne.fr" },
         },
@@ -452,14 +452,14 @@ describe("Global checkout handler & webhooks", () => {
         externalId: "stripe:cs_valid_1",
         userId: USER_ID,
         planId: "mensal",
-        amountCents: 690,
+        amountCents: 890,
         durationDays: 30,
       }),
     );
     expect(sendConfirmationEmail).toHaveBeenCalledWith(
       expect.objectContaining({
         to: "claire@sorbonne.fr",
-        amountLabel: "$6.90",
+        amountLabel: "$8.90",
         locale: "fr",
       }),
     );
@@ -574,7 +574,7 @@ describe("Global checkout handler & webhooks", () => {
           id: "cs_empty_email",
           payment_status: "paid",
           currency: "usd",
-          amount_total: 690,
+          amount_total: 890,
           metadata: { user_id: USER_ID, plan_id: "mensal", locale: "en" },
           customer_email: "",
           customer_details: { email: "" },

@@ -327,7 +327,7 @@ export const de: TranslationDict = {
       semestral: {
         name: "Halbjährlich",
         cadenceLabel: "für 6 Monate",
-        monthlyEquivalent: "R$ 11,65/Monat",
+        monthlyEquivalent: "R$ 14,98/Monat",
         usdMonthlyEquivalent: "3,32 $/Monat",
         features: [
           "50 neue Materialien pro Monat",
@@ -346,7 +346,7 @@ export const de: TranslationDict = {
       anual: {
         name: "Jährlich",
         cadenceLabel: "für 12 Monate",
-        monthlyEquivalent: "R$ 9,99/Monat",
+        monthlyEquivalent: "R$ 12,49/Monat",
         usdMonthlyEquivalent: "2,91 $/Monat",
         badge: "Günstigster Monatspreis",
         features: [

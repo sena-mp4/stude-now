@@ -328,7 +328,7 @@ export const en: TranslationDict = {
         name: "Semester",
         cadenceLabel: "for 6 months",
         monthlyEquivalent: "R$ 11.65/mo",
-        usdMonthlyEquivalent: "$3.32/mo",
+        usdMonthlyEquivalent: "$4.15/mo",
         features: [
           "50 new materials per month",
           "Unlimited spaced repetition & mistake queue",
@@ -347,7 +347,7 @@ export const en: TranslationDict = {
         name: "Annual",
         cadenceLabel: "for 12 months",
         monthlyEquivalent: "R$ 9.99/mo",
-        usdMonthlyEquivalent: "$2.91/mo",
+        usdMonthlyEquivalent: "$3.33/mo",
         badge: "Lowest monthly rate",
         features: [
           "Everything in Semester all year",

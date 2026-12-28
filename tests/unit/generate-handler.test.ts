@@ -316,4 +316,36 @@ describe("handleGenerateRequest", () => {
       expect(prompt).toContain("has_latex");
     }
   });
+
+  it("aceita texto longo de PDF (50.000 chars) truncando com seguranca no servidor", async () => {
+    const consumeCredit = vi.fn(async () => true);
+    let sentText = "";
+    const generate = vi.fn(async (input: { text?: string }) => {
+      sentText = input.text ?? "";
+      return [makeQuestion(1), makeQuestion(2)];
+    });
+    const longPdfText = "A".repeat(50_000);
+
+    const res = await handleGenerateRequest(
+      {
+        generationId: GEN_ID,
+        contentHash: VALID_HASH,
+        area: "psicologia",
+        wave: 1,
+        text: longPdfText,
+      },
+      null,
+      baseDeps({
+        hasGemini: true,
+        hasSupabase: true,
+        consumeCredit,
+        generate,
+      }),
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.body.mode).toBe("live");
+    expect(consumeCredit).toHaveBeenCalledTimes(1);
+    expect(sentText.length).toBeLessThanOrEqual(40_000);
+  });
 });

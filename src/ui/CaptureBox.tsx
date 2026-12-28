@@ -36,7 +36,17 @@ declare global {
 const TURNSTILE_SITE_KEY = (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "").trim();
 const TURNSTILE_SCRIPT_SRC =
   "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-const TURNSTILE_TIMEOUT_MS = 1200;
+const TURNSTILE_SCRIPT_TIMEOUT_MS = 8000;
+const TURNSTILE_EXECUTE_TIMEOUT_MS = 10000;
+const MAX_CAPTURE_TEXT_CHARS = 38000;
+
+function trimCaptureText(raw: string): string {
+  const trimmed = raw.trim();
+  if (trimmed.length <= MAX_CAPTURE_TEXT_CHARS) return trimmed;
+  const cut = trimmed.slice(0, MAX_CAPTURE_TEXT_CHARS);
+  const lastSpace = cut.lastIndexOf(" ");
+  return (lastSpace > MAX_CAPTURE_TEXT_CHARS - 200 ? cut.slice(0, lastSpace) : cut).trim();
+}
 
 interface CaptureBoxProps {
   area?: AreaId;
@@ -134,11 +144,8 @@ export function CaptureBox({
       };
 
       const timer = window.setTimeout(() => {
-        if (!window.turnstile) {
-          turnstileScriptFailedRef.current = true;
-        }
         finish(window.turnstile ?? null);
-      }, TURNSTILE_TIMEOUT_MS);
+      }, TURNSTILE_SCRIPT_TIMEOUT_MS);
 
       if (existing) {
         existing.addEventListener(
@@ -191,8 +198,13 @@ export function CaptureBox({
       return;
     }
     turnstileWarmAttemptedRef.current = true;
+    turnstileScriptFailedRef.current = false;
     void ensureTurnstileScript();
   }, [ensureTurnstileScript]);
+
+  useEffect(() => {
+    warmTurnstile();
+  }, [warmTurnstile]);
 
   const obtainTurnstileToken = useCallback(async (): Promise<string | undefined> => {
     if (!TURNSTILE_SITE_KEY) return undefined;
@@ -212,7 +224,7 @@ export function CaptureBox({
         resolve(token);
       };
 
-      const timer = window.setTimeout(() => finish(undefined), TURNSTILE_TIMEOUT_MS);
+      const timer = window.setTimeout(() => finish(undefined), TURNSTILE_EXECUTE_TIMEOUT_MS);
       turnstileCallbacksRef.current = { resolve: finish };
 
       try {
@@ -268,6 +280,16 @@ export function CaptureBox({
 
     try {
       const turnstileToken1 = await obtainTurnstileToken();
+      if (
+        TURNSTILE_SITE_KEY &&
+        (typeof navigator === "undefined" || navigator.onLine !== false) &&
+        !turnstileToken1
+      ) {
+        setStatus(
+          "Não foi possível validar a verificação anti-bot. Recarregue a página ou desative o bloqueador de anúncios.",
+        );
+        return false;
+      }
       const res1 = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -425,7 +447,7 @@ export function CaptureBox({
   }
 
   async function handleNoteSubmit() {
-    const trimmed = note.trim();
+    const trimmed = trimCaptureText(note);
     if (!trimmed) return;
     playSfx("tap", loadLocalState().soundEnabled);
     const hash = await sha256Hex(trimmed);
@@ -447,7 +469,8 @@ export function CaptureBox({
     setLoaderStep(0);
     setStatus(t.capture.readingPdfStatus);
     try {
-      const text = await extractPdfText(file);
+      const rawText = await extractPdfText(file);
+      const text = trimCaptureText(rawText);
       if (!text || text.length < MIN_PDF_TEXT_CHARS) {
         setStatus(t.capture.scannedPdfError);
         setBusy(false);
@@ -703,7 +726,7 @@ export function CaptureBox({
       )}
 
       {TURNSTILE_SITE_KEY && (
-        <div ref={turnstileHostRef} className="sr-only" aria-hidden="true" />
+        <div ref={turnstileHostRef} className="h-0 overflow-hidden" aria-hidden="true" />
       )}
 
       {status && (

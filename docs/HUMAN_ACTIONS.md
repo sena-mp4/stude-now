@@ -37,16 +37,16 @@ O checkout Pix (`POST /api/checkout/pix`) e o webhook (`POST /api/webhooks/merca
 1. Acesse `https://www.mercadopago.com.br/developers/panel/app` e abra o app `stude.now`.
 2. Em **Credenciais de produção**, copie o **Access Token** (`MERCADOPAGO_ACCESS_TOKEN`).
 3. Em **Webhooks → Modo de produção**, configure:
-   - **URL do Webhook:** `https://estudo-sistema.estudo-sistema.workers.dev/api/webhooks/mercadopago`
+   - **URL do Webhook:** `https://stude-now.estudo-sistema.workers.dev/api/webhooks/mercadopago`
    - **Eventos:** `Pagamentos`
    - **Assinatura secreta:** copie para `MERCADOPAGO_WEBHOOK_SECRET`.
-4. Após injetar os segredos no passo 4 abaixo, faça **1 teste real de Pix** (ex.: plano `Semana de Prova` de `R$ 14,90`) em `https://estudo-sistema.estudo-sistema.workers.dev/conta` para validar compensação, ativação automática do plano no Supabase e envio do e-mail de confirmação via Resend.
+4. Após injetar os segredos no passo 4 abaixo, faça **1 teste real de Pix** (ex.: plano `Semana de Prova` de `R$ 14,90`) em `https://stude-now.estudo-sistema.workers.dev/conta` para validar compensação, ativação automática do plano no Supabase e envio do e-mail de confirmação via Resend.
 
 ---
 
 ## 4. Cloudflare Workers — Injeção de Segredos
 
-Injete os segredos nos Workers publicados (`estudo-sistema` na raiz e `estudo-sistema-cron` em `workers/cron/`):
+Injete os segredos nos Workers publicados (`stude-now` na raiz e `stude-now-cron` em `workers/cron/`):
 
 ```powershell
 # 1. Worker principal (raiz do repositorio)
@@ -92,7 +92,7 @@ Nenhuma mensagem externa, e-mail de marketing ou postagem social foi disparada a
 
 1. **Revisão de rascunhos:** revise os roteiros, carrosséis, respostas de comentário-chave (`PROVA`, `ESTUDO`, `TURMA`), abordagem de permuta para micro-influenciadores e proposta de 50% recorrente para representantes em `docs/marketing/scripts-and-distribution.md` e `marketing/automations/`.
 2. **Contas de distribuição (FitFolio + Ziggur):** crie/autorize manualmente as contas de persona no TikTok e Instagram, execute o aquecimento manual de **20 min/dia** antes de postar e mantenha **zero interação cruzada** entre contas.
-3. **Aprovação opcional de Precificação Fase B:** os preços atuais (`R$ 14,90` → `R$ 119,90`) permanecem ativos em `src/config/plans.ts`. Se desejar testar a ancoragem estilo Ziggur + FitFolio (`R$ 34,90` Mensal · `R$ 89,90` Semestral · `R$ 149,90` Anual), aprove explicitamente a aplicação do diff documentado na Seção 2.2 de `docs/marketing/scripts-and-distribution.md`.
+3. **Aprovação opcional de Precificação Fase B:** preços Fase B aplicados em `src/config/plans.ts` (`R$ 14,90` → `R$ 34,90` Mensal · `R$ 89,90` Semestral · `R$ 99,00` Turma · `R$ 149,90` Anual; USD `$3.90` → `$8.90` · `$24.90` · `$29.90` · `$39.90`).
 
 ---
 
@@ -102,9 +102,9 @@ Nenhuma mensagem externa, e-mail de marketing ou postagem social foi disparada a
 
 ### Opção A — Polar.sh Starter (Recomendada para Founder no Brasil — $0/mês, MoR cuida de VAT/impostos globais)
 1. Crie conta gratuita em `https://polar.sh/` (plano Starter, **$0/mês**).
-2. Crie os 5 produtos equivalentes aos planos do `stude.now` (`boost` `$3.90`, `mensal` `$6.90`, `semestral` `$19.90`, `turma` `$29.90`, `anual` `$34.90`) e copie seus `product_id`.
+2. Crie os 5 produtos equivalentes aos planos do `stude.now` (`boost` `$3.90`, `mensal` `$8.90`, `semestral` `$24.90`, `turma` `$29.90`, `anual` `$39.90`) e copie seus `product_id`.
 3. Gere um Organization Access Token (`POLAR_ACCESS_TOKEN`) e configure um Webhook apontando para:
-   - `https://estudo-sistema.estudo-sistema.workers.dev/api/webhooks/polar`
+   - `https://stude-now.estudo-sistema.workers.dev/api/webhooks/polar`
    - Eventos: `order.paid`, `checkout.updated`
    - Copie o segredo (`POLAR_WEBHOOK_SECRET`).
 4. Injete no Worker principal (sem imprimir valores nem commitar em `.env.local` no Git):
@@ -119,7 +119,7 @@ npx wrangler secret put POLAR_PRODUCT_MAP_JSON
 ### Opção B — Stripe Checkout ($0/mês de setup, cartões globais + Apple/Google Pay)
 1. Caso já possua conta Stripe habilitada, obtenha sua `STRIPE_SECRET_KEY` (`sk_live_...` / `sk_test_...`).
 2. Configure o Webhook apontando para:
-   - `https://estudo-sistema.estudo-sistema.workers.dev/api/webhooks/stripe`
+   - `https://stude-now.estudo-sistema.workers.dev/api/webhooks/stripe`
    - Evento: `checkout.session.completed`
    - Copie o Signing Secret (`STRIPE_WEBHOOK_SECRET`).
 3. Injete no Worker principal:

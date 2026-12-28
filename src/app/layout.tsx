@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL || "https://estudo-sistema.estudo-sistema.workers.dev",
+    process.env.NEXT_PUBLIC_APP_URL || "https://stude-now.estudo-sistema.workers.dev",
   ),
   title: "stude.now — Estude com seu material",
   description:

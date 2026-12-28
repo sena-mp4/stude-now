@@ -3,4 +3,4 @@ Allow: /
 Disallow: /api/
 Disallow: /auth/
 
-Sitemap: https://estudo-sistema.estudo-sistema.workers.dev/sitemap.xml
+Sitemap: https://stude-now.estudo-sistema.workers.dev/sitemap.xml

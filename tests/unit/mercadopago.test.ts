@@ -106,7 +106,7 @@ describe("Mercado Pago Pix checkout & webhook", () => {
     };
     expect(sent.items[0]).toMatchObject({
       id: "mensal",
-      unit_price: 24.9,
+      unit_price: 34.9,
       currency_id: "BRL",
     });
     expect(sent.notification_url).toBe(
