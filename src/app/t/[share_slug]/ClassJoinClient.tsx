@@ -69,16 +69,16 @@ export function ClassJoinClient({ shareSlug, serverClass, appUrl }: ClassJoinCli
 
   if (!title) {
     return (
-      <section className="space-y-4 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-6 text-center shadow-[var(--shadow-card)]">
-        <h1 className="text-2xl font-extrabold text-[var(--ink)]">
+      <section className="notebook-card space-y-4 rounded-2xl p-6 text-center">
+        <h1 className="font-serif text-2xl font-medium tracking-[-0.015em] text-[var(--ink)]">
           {t.classJoin.notFoundTitle}
         </h1>
-        <p className="text-sm font-medium text-[var(--ink-muted)]">
+        <p className="text-sm text-[var(--ink-muted)]">
           {tr(t.classJoin.notFoundDesc, { slug: `/t/${shareSlug}` })}
         </p>
         <Link
           href="/"
-          className="tactile-btn inline-flex min-h-[46px] items-center justify-center rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-5 text-sm font-extrabold text-white"
+          className="tactile-btn btn-primary-sheen inline-flex min-h-[44px] items-center justify-center rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-5 text-sm font-medium text-white hover:opacity-95"
         >
           {t.classJoin.backHome}
         </Link>
@@ -87,14 +87,14 @@ export function ClassJoinClient({ shareSlug, serverClass, appUrl }: ClassJoinCli
   }
 
   return (
-    <section className="space-y-5 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)]">
+    <section className="notebook-card space-y-5 rounded-2xl p-6">
       <div className="space-y-1.5">
-        <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[var(--cobalt-ink)]">
+        <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--ink-muted)]">
           <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{tr(t.classJoin.classLinkLabel, { slug: shareSlug })}</span>
         </span>
-        <h1 className="text-3xl font-black text-[var(--ink)]">{title}</h1>
-        <p className="text-sm font-medium text-[var(--ink-muted)]">
+        <h1 className="font-serif text-3xl font-medium tracking-[-0.02em] text-[var(--ink)]">{title}</h1>
+        <p className="text-sm text-[var(--ink-muted)]">
           {serverClass
             ? tr(t.classJoin.membersParticipating, { count: serverClass.memberCount })
             : t.classJoin.localClassView}
@@ -106,7 +106,7 @@ export function ClassJoinClient({ shareSlug, serverClass, appUrl }: ClassJoinCli
           type="button"
           disabled={joining}
           onClick={handleJoin}
-          className="tactile-btn flex min-h-[48px] w-full items-center justify-center rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 text-sm font-extrabold text-white disabled:opacity-50"
+          className="tactile-btn btn-primary-sheen flex min-h-[48px] w-full items-center justify-center rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 text-sm font-medium text-white hover:opacity-95 disabled:opacity-50"
         >
           {joining ? t.classJoin.joiningClass : t.classJoin.joinClass}
         </button>
@@ -115,22 +115,22 @@ export function ClassJoinClient({ shareSlug, serverClass, appUrl }: ClassJoinCli
           href={whatsappHref}
           target="_blank"
           rel="noreferrer"
-          className="tactile-btn flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-[var(--cobalt)] border-b-[var(--cobalt-dark)] bg-[var(--cobalt-soft)] px-4 text-sm font-extrabold text-[var(--cobalt-ink)]"
+          className="tactile-btn flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-[var(--line)] bg-[var(--paper)] px-4 text-sm font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)]"
         >
-          <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <MessageCircle className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
           <span>{t.classJoin.shareWhatsapp}</span>
         </a>
 
         <Link
           href="/estudar"
-          className="tactile-btn flex min-h-[44px] w-full items-center justify-center rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] px-4 text-sm font-extrabold text-[var(--ink)]"
+          className="tactile-btn flex min-h-[44px] w-full items-center justify-center rounded-xl border-[var(--line)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--ink-soft)] hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
         >
           {t.classJoin.doTwoMinReview}
         </Link>
       </div>
 
       {joinStatus && (
-        <p className="rounded-2xl bg-[var(--paper)] px-3.5 py-2.5 text-xs font-semibold text-[var(--ink-muted)]">
+        <p className="rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3.5 py-2.5 text-xs font-medium text-[var(--ink-soft)]">
           {joinStatus}
         </p>
       )}

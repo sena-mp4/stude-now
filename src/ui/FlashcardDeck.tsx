@@ -253,8 +253,14 @@ export function FlashcardDeck({
         }}
         data-testid="flashcard-surface"
         aria-pressed={flipped}
-        className="flex min-h-[260px] w-full cursor-pointer flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-left transition-colors hover:border-[var(--line-strong)] sm:min-h-[300px]"
+        className="notebook-card relative flex min-h-[260px] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl p-6 text-left transition-colors hover:border-[var(--line-strong)] sm:min-h-[300px]"
       >
+        {flipped && (
+          <span
+            className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[var(--emerald)]/70"
+            aria-hidden="true"
+          />
+        )}
         <div className="flex w-full items-center justify-between gap-2">
           <span className="max-w-[75%] truncate font-mono text-xs text-[var(--ink-muted)]">
             {flipped ? t.quiz.correctFeedback : current.title_tag}
@@ -264,12 +270,12 @@ export function FlashcardDeck({
 
         <div className="my-4 w-full overflow-x-auto">
           {!flipped ? (
-            <p className="font-serif text-xl font-medium leading-relaxed text-[var(--ink)]">
+            <p className="font-serif text-2xl font-normal leading-[1.38] tracking-[-0.01em] text-[var(--ink)]">
               <MathText text={current.stem} enableLatex={current.has_latex} />
             </p>
           ) : (
             <div className="space-y-3">
-              <p className="text-base font-semibold leading-snug text-[var(--emerald-ink)] sm:text-lg">
+              <p className="text-base font-medium leading-snug text-[var(--emerald-ink)] sm:text-lg">
                 <MathText text={answerText} enableLatex={current.has_latex} />
               </p>
               <p className="text-sm leading-relaxed text-[var(--ink-soft)]">
@@ -286,7 +292,11 @@ export function FlashcardDeck({
           )}
         </div>
 
-        <div className="h-2" aria-hidden="true" />
+        <div className="flex items-center justify-end">
+          <kbd className="kbd-cap hidden sm:inline-flex" aria-hidden="true">
+            Space
+          </kbd>
+        </div>
       </div>
 
       {/* Reuse FsrsButtons when flipped */}

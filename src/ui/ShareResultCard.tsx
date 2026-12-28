@@ -85,12 +85,12 @@ export function ShareResultCard({
     if (!ctx) return;
 
     // Warm paper background
-    ctx.fillStyle = "#FBF8F1";
+    ctx.fillStyle = "#F7F4EE";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     // Outer card border
-    ctx.strokeStyle = "#158A43";
-    ctx.lineWidth = 6;
+    ctx.strokeStyle = "#15803D";
+    ctx.lineWidth = 4;
     ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
 
     // Brand header
@@ -138,18 +138,18 @@ export function ShareResultCard({
   }
 
   return (
-    <div className="mx-auto max-w-sm space-y-2 rounded-2xl border-2 border-[var(--line)] bg-[var(--surface)]/90 p-3">
+    <div className="mx-auto max-w-sm space-y-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3">
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <button
           type="button"
           onClick={handleCopySummary}
           data-testid="share-copy-btn"
-          className="tactile-btn flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] px-3 text-xs font-bold text-[var(--ink)]"
+          className="tactile-btn flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)]"
         >
           {copiedSummary ? (
             <Check className="h-3.5 w-3.5 text-[var(--emerald-ink)]" aria-hidden="true" />
           ) : (
-            <Copy className="h-3.5 w-3.5 text-[var(--cobalt)]" aria-hidden="true" />
+            <Copy className="h-3.5 w-3.5 text-[var(--ink-muted)]" aria-hidden="true" />
           )}
           <span className="truncate">{t.quiz.shareResult}</span>
         </button>
@@ -158,15 +158,15 @@ export function ShareResultCard({
           type="button"
           onClick={handleDownloadCard}
           data-testid="share-download-btn"
-          className="tactile-btn flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-[var(--cobalt)] border-b-[var(--cobalt-dark)] bg-[var(--cobalt-soft)] px-3 text-xs font-bold text-[var(--cobalt-ink)]"
+          className="tactile-btn flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)]"
         >
-          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+          <Download className="h-3.5 w-3.5 text-[var(--ink-muted)]" aria-hidden="true" />
           <span className="truncate">PNG</span>
         </button>
       </div>
 
       {feedback && (
-        <p className="text-center text-[11px] font-bold text-[var(--emerald-ink)]">
+        <p className="text-center text-xs font-medium text-[var(--emerald-ink)]">
           {feedback}
         </p>
       )}

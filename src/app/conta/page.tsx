@@ -449,31 +449,31 @@ export default function ContaPage() {
 
       <div className="mx-auto w-full max-w-4xl space-y-6">
         {/* Top Student Profile */}
-        <section className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+        <section className="notebook-card space-y-4 rounded-2xl p-5">
           <StreakBadge
             count={state?.streak.count ?? 0}
             freezeAvailable={state?.streak.freezeAvailable ?? true}
           />
 
           <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3 text-center">
-              <p className="font-mono text-xl font-semibold tabular-nums text-[var(--ink)]">{answeredToday}</p>
-              <p className="text-xs text-[var(--ink-muted)]">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3.5 text-center">
+              <p className="font-mono text-2xl font-medium tabular-nums text-[var(--ink)]">{answeredToday}</p>
+              <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
                 {t.account.doneToday}
               </p>
             </div>
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3 text-center">
-              <p className="font-mono text-xl font-semibold tabular-nums text-[var(--ink)]">{savedQuestions}</p>
-              <p className="text-xs text-[var(--ink-muted)]">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3.5 text-center">
+              <p className="font-mono text-2xl font-medium tabular-nums text-[var(--ink)]">{savedQuestions}</p>
+              <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
                 {t.account.fromYourMaterial}
               </p>
             </div>
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3 text-center">
-              <p className="inline-flex items-center justify-center gap-1 font-mono text-xl font-semibold tabular-nums text-[var(--amber-ink)]">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3.5 text-center">
+              <p className="inline-flex items-center justify-center gap-1.5 font-mono text-2xl font-medium tabular-nums text-[var(--amber-ink)]">
                 <PixelBoltIcon className="h-4 w-4 shrink-0" />
                 {xpTotal}
               </p>
-              <p className="text-xs text-[var(--ink-muted)]">
+              <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
                 {tr(t.common.levelLabel, { level: levelInfo.level })}
               </p>
             </div>
@@ -481,7 +481,7 @@ export default function ContaPage() {
         </section>
 
         {/* Preferences: Language, Sound & Daily Goal */}
-        <section className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+        <section className="notebook-card space-y-4 rounded-2xl p-5">
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <p className="text-xs font-medium text-[var(--ink-muted)]">
@@ -498,7 +498,7 @@ export default function ContaPage() {
                 type="button"
                 onClick={handleToggleSound}
                 data-testid="sound-toggle-btn"
-                className="tactile-btn flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-medium text-[var(--ink)] hover:bg-[var(--paper-elevated)]"
+                className="tactile-btn flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)]"
               >
                 {soundEnabled ? (
                   <Volume2 className="h-4 w-4 shrink-0 text-[var(--emerald-ink)]" aria-hidden="true" />
@@ -525,8 +525,8 @@ export default function ContaPage() {
                     data-testid={`daily-goal-${goal}`}
                     className={`tactile-btn min-h-[44px] rounded-xl px-2 text-xs ${
                       active
-                        ? "border-[var(--cobalt)] bg-[var(--cobalt-soft)] font-semibold text-[var(--cobalt-ink)]"
-                        : "border-[var(--line)] bg-[var(--paper)] font-medium text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                        ? "border-[var(--emerald)] bg-[var(--emerald-soft)] font-medium text-[var(--emerald-ink)]"
+                        : "border-[var(--line)] bg-[var(--paper)] font-normal text-[var(--ink-soft)] hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
                     }`}
                   >
                     {tr(t.account.dailyGoalOption, { count: goal })}
@@ -542,18 +542,18 @@ export default function ContaPage() {
           <button
             type="button"
             onClick={handleEnablePush}
-            className="tactile-btn flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-[var(--amber)]/50 bg-[var(--amber-soft)] px-4 py-2.5 text-sm font-medium text-[var(--ink)]"
+            className="tactile-btn flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)]"
           >
-            <PixelBellIcon className="h-5 w-5 shrink-0" />
+            <PixelBellIcon className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" />
             <span>{t.account.reminders}</span>
           </button>
 
           <button
             type="button"
             onClick={handleExportAnki}
-            className="tactile-btn flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] hover:bg-[var(--paper)]"
+            className="tactile-btn flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)]"
           >
-            <PixelDownloadIcon className="h-4 w-4 shrink-0 text-[var(--cobalt)]" />
+            <PixelDownloadIcon className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" />
             <span>{t.account.exportAnki}</span>
           </button>
 
@@ -563,9 +563,9 @@ export default function ContaPage() {
               playSfx("tap", soundEnabled);
               setShowOnboarding(true);
             }}
-            className="tactile-btn flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] hover:bg-[var(--paper)]"
+            className="tactile-btn flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)]"
           >
-            <HelpCircle className="h-4 w-4 shrink-0 text-[var(--emerald-ink)]" aria-hidden="true" />
+            <HelpCircle className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
             <span>{t.account.viewQuickGuide}</span>
           </button>
         </section>
@@ -577,13 +577,13 @@ export default function ContaPage() {
         )}
 
         {/* Plans: Strictly Cheapest -> Most Expensive */}
-        <section className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6">
+        <section className="notebook-card space-y-4 rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0 flex-1 space-y-1">
-              <h2 className="text-xl font-semibold text-[var(--ink)]">
+              <h2 className="font-serif text-2xl font-medium tracking-[-0.015em] text-[var(--ink)]">
                 {t.account.plansHeading}
               </h2>
-              <p className="text-xs text-[var(--ink-muted)]">
+              <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
                 {t.account.softWallSummary}
               </p>
               <p
@@ -599,7 +599,7 @@ export default function ContaPage() {
                 data-testid="account-plan-status"
                 className="rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3.5 py-2 text-left sm:text-right"
               >
-                <p className="text-xs font-semibold text-[var(--ink)]">{planSummary.label}</p>
+                <p className="text-xs font-medium text-[var(--ink)]">{planSummary.label}</p>
                 <p className="text-xs text-[var(--ink-muted)]">
                   {planSummary.detail}
                   {userEmail ? ` · ${userEmail}` : ""}
@@ -641,6 +641,7 @@ export default function ContaPage() {
             {PLANS.map((plan) => {
               const localized = t.account.plans[plan.id];
               const isCurrentPlan = planSummary?.activePlanId === plan.id;
+              const isFeatured = plan.id === "anual";
               const isLoadingPix = loadingPlanKey === `pix:${plan.id}`;
               const isLoadingGlobal = loadingPlanKey === `global:${plan.id}`;
               const priceText = isPtBr ? plan.priceLabel : plan.usdPriceLabel;
@@ -657,6 +658,12 @@ export default function ContaPage() {
                 ? t.account.openingCheckout
                 : t.account.payGlobalCard;
 
+              const primaryCtaClass = isFeatured
+                ? "tactile-btn btn-primary-sheen min-h-[44px] w-full rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-3 text-xs font-medium text-white hover:opacity-95 disabled:opacity-60"
+                : "tactile-btn min-h-[44px] w-full rounded-xl border-[var(--ink)] bg-[var(--ink)] px-3 text-xs font-medium text-[var(--paper)] hover:opacity-90 disabled:opacity-60";
+              const secondaryCtaClass =
+                "tactile-btn min-h-[44px] w-full rounded-xl border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)] disabled:opacity-60";
+
               const pixButton = (
                 <button
                   type="button"
@@ -664,11 +671,7 @@ export default function ContaPage() {
                   onClick={() => handleSubscribePix(plan.id)}
                   data-testid={`plan-pix-${plan.id}`}
                   aria-label={`${localized.name} — ${pixLabel}`}
-                  className={
-                    isPtBr
-                      ? "tactile-btn min-h-[44px] w-full rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-3 text-xs font-semibold text-white disabled:opacity-60"
-                      : "tactile-btn min-h-[44px] w-full rounded-xl border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] disabled:opacity-60"
-                  }
+                  className={isPtBr ? primaryCtaClass : secondaryCtaClass}
                 >
                   {pixLabel}
                 </button>
@@ -681,11 +684,9 @@ export default function ContaPage() {
                   onClick={() => handleSubscribeGlobal(plan.id)}
                   data-testid={`plan-global-${plan.id}`}
                   aria-label={`${localized.name} — ${globalLabel}`}
-                  className={
-                    isPtBr
-                      ? "tactile-btn flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] disabled:opacity-60"
-                      : "tactile-btn flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-3 text-xs font-semibold text-white disabled:opacity-60"
-                  }
+                  className={`flex items-center justify-center gap-1.5 ${
+                    isPtBr ? secondaryCtaClass : primaryCtaClass
+                  }`}
                 >
                   <CreditCard className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>{globalLabel}</span>
@@ -696,15 +697,21 @@ export default function ContaPage() {
                 <div
                   key={plan.id}
                   data-testid={`plan-card-${plan.id}`}
-                  className={`flex flex-col justify-between rounded-2xl border p-4 ${
-                    isCurrentPlan
-                      ? "border-[var(--emerald)] bg-[var(--emerald-soft)]/25"
+                  className={`relative flex flex-col justify-between overflow-hidden rounded-2xl border p-4 ${
+                    isCurrentPlan || isFeatured
+                      ? "border-[var(--emerald)]/50 bg-[var(--emerald-soft)]/30"
                       : "border-[var(--line)] bg-[var(--paper)]"
                   }`}
                 >
+                  {(isCurrentPlan || isFeatured) && (
+                    <span
+                      className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[var(--emerald)]/70"
+                      aria-hidden="true"
+                    />
+                  )}
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-semibold text-[var(--ink)]">
+                      <h3 className="text-sm font-medium text-[var(--ink)]">
                         {localized.name}
                       </h3>
                       {isCurrentPlan ? (
@@ -719,7 +726,7 @@ export default function ContaPage() {
                         )
                       )}
                     </div>
-                    <p className="font-serif text-3xl font-semibold tabular-nums text-[var(--ink)]">
+                    <p className="font-serif text-3xl font-normal tracking-[-0.02em] tabular-nums text-[var(--ink)]">
                       {priceText}
                     </p>
                     <p className="text-xs text-[var(--ink-muted)]">
@@ -765,17 +772,17 @@ export default function ContaPage() {
         {/* Privacy & Terms Card + JSON Portability */}
         <section
           data-testid="account-privacy-terms-card"
-          className="space-y-3 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]"
+          className="notebook-card space-y-3 rounded-2xl p-5"
         >
           <div className="space-y-1">
-            <h2 className="flex items-center gap-2 text-base font-extrabold text-[var(--ink)]">
-              <ShieldCheck className="h-5 w-5 shrink-0 text-[var(--emerald-ink)]" aria-hidden="true" />
+            <h2 className="flex items-center gap-2 text-base font-medium text-[var(--ink)]">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--emerald-ink)]" aria-hidden="true" />
               <span>{t.account.privacyTermsTitle}</span>
             </h2>
             <p className="text-xs leading-relaxed text-[var(--ink-soft)]">
               {t.account.privacyTermsDesc}
             </p>
-            <p className="font-mono text-[11px] font-semibold text-[var(--ink-muted)]">
+            <p className="font-mono text-xs text-[var(--ink-muted)]">
               {tr(t.account.storageSummaryActive, {
                 materials: state?.materials.length ?? 0,
                 push: pushSubscribed ? t.common.active : t.common.inactive,
@@ -787,18 +794,18 @@ export default function ContaPage() {
             <Link
               href="/privacidade"
               data-testid="link-privacidade"
-              className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] px-3.5 text-xs font-extrabold text-[var(--ink)]"
+              className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--line)] bg-[var(--paper)] px-3.5 text-xs font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)]"
             >
-              <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--cobalt)]" aria-hidden="true" />
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
               <span>{t.account.privacyLinkLabel}</span>
             </Link>
 
             <Link
               href="/termos"
               data-testid="link-termos"
-              className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] px-3.5 text-xs font-extrabold text-[var(--ink)]"
+              className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--line)] bg-[var(--paper)] px-3.5 text-xs font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)]"
             >
-              <FileText className="h-4 w-4 shrink-0 text-[var(--cobalt)]" aria-hidden="true" />
+              <FileText className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
               <span>{t.account.termsLinkLabel}</span>
             </Link>
 
@@ -806,15 +813,15 @@ export default function ContaPage() {
               type="button"
               onClick={handleExportJson}
               data-testid="export-json-btn"
-              className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--cobalt)] border-b-[var(--cobalt-dark)] bg-[var(--cobalt-soft)] px-3.5 text-xs font-extrabold text-[var(--cobalt-ink)]"
+              className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--line)] bg-[var(--paper)] px-3.5 text-xs font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)]"
             >
-              <FileJson className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <FileJson className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
               <span>{t.account.exportJson}</span>
             </button>
           </div>
 
           {exportJsonMessage && (
-            <p className="text-xs font-bold text-[var(--emerald-ink)]" data-testid="export-json-status">
+            <p className="text-xs font-medium text-[var(--emerald-ink)]" data-testid="export-json-status">
               {exportJsonMessage}
             </p>
           )}
@@ -826,14 +833,14 @@ export default function ContaPage() {
             <button
               type="button"
               onClick={() => setShowDeletePrivacy(true)}
-              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-bold text-[var(--ink-muted)] underline underline-offset-4 hover:text-[var(--coral-ink)]"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-medium text-[var(--ink-muted)] underline underline-offset-4 hover:text-[var(--coral-ink)]"
             >
               <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{t.account.deleteAccountTrigger}</span>
             </button>
           ) : (
-            <div className="animate-drawer-up mx-auto max-w-lg space-y-3 rounded-3xl border-2 border-[var(--coral)] bg-[var(--coral-soft)] p-5 text-left">
-              <p className="text-sm font-extrabold text-[var(--ink)]">
+            <div className="animate-drawer-up mx-auto max-w-lg space-y-3 rounded-2xl border border-[var(--coral)]/40 bg-[var(--coral-soft)] p-5 text-left">
+              <p className="text-sm font-semibold text-[var(--ink)]">
                 {t.account.deletePrivacyTitle}
               </p>
               <p className="text-xs leading-relaxed text-[var(--ink-soft)]">
@@ -843,14 +850,14 @@ export default function ContaPage() {
                 <button
                   type="button"
                   onClick={handleDeleteAccount}
-                  className="tactile-btn min-h-[44px] rounded-xl border-[var(--coral-dark)] bg-[var(--coral)] px-4 text-xs font-extrabold text-white"
+                  className="tactile-btn min-h-[44px] rounded-xl border-[var(--coral-dark)] bg-[var(--coral)] px-4 text-xs font-medium text-white hover:opacity-95"
                 >
                   {t.account.confirmDelete}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowDeletePrivacy(false)}
-                  className="tactile-btn min-h-[44px] rounded-xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-4 text-xs font-extrabold text-[var(--ink)]"
+                  className="tactile-btn min-h-[44px] rounded-xl border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-medium text-[var(--ink)] hover:border-[var(--line-strong)]"
                 >
                   {t.common.cancel}
                 </button>
@@ -859,7 +866,7 @@ export default function ContaPage() {
           )}
 
           {deleteStatus && (
-            <p className="text-xs font-bold text-[var(--ink)]">{deleteStatus}</p>
+            <p className="text-xs font-medium text-[var(--ink)]">{deleteStatus}</p>
           )}
         </section>
       </div>

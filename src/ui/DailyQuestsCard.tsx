@@ -19,12 +19,12 @@ export function DailyQuestsCard({ quests }: DailyQuestsCardProps) {
 
   return (
     <section
-      className="space-y-3 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]"
+      className="notebook-card space-y-3 rounded-2xl p-5"
       data-testid="daily-quests-card"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="flex items-center gap-2 text-base font-extrabold text-[var(--ink)]">
-          <PixelTargetIcon className="h-4 w-4 text-[var(--amber-dark)]" />
+        <span className="flex items-center gap-2 text-base font-medium text-[var(--ink)]">
+          <PixelTargetIcon className="h-4 w-4 text-[var(--amber-ink)]" />
           <span>{t.study.dailyQuestsTitle}</span>
         </span>
       </div>
@@ -36,32 +36,32 @@ export function DailyQuestsCard({ quests }: DailyQuestsCardProps) {
           return (
             <li
               key={quest.id}
-              className={`rounded-2xl border-2 p-3 transition-colors ${
+              className={`rounded-xl border p-3 transition-colors ${
                 quest.completed
-                  ? "border-[var(--emerald)] bg-[var(--emerald-soft)]/60"
+                  ? "border-[var(--emerald)]/40 bg-[var(--emerald-soft)]"
                   : "border-[var(--line)] bg-[var(--paper)]"
               }`}
             >
-              <div className="flex items-center justify-between gap-2 text-xs font-bold">
+              <div className="flex items-center justify-between gap-2 text-xs font-medium">
                 <span className="min-w-0 flex-1 text-[var(--ink)]">
                   {titleById[quest.id]}
                 </span>
                 {quest.completed ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--emerald-soft)] px-2 py-0.5 text-[11px] font-extrabold text-[var(--emerald-ink)]">
+                  <span className="inline-flex shrink-0 items-center gap-1 font-medium text-[var(--emerald-ink)]">
                     <PixelCheckIcon className="h-3.5 w-3.5" />
                     {t.gamification.quests.doneBadge}
                   </span>
                 ) : (
-                  <span className="shrink-0 rounded-full bg-[var(--amber-soft)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--amber-ink)]">
+                  <span className="shrink-0 font-mono tabular-nums text-[var(--amber-ink)]">
                     {tr(t.gamification.quests.xpReward, { xp: quest.xpReward })}
                   </span>
                 )}
               </div>
 
               <div className="mt-2 flex items-center gap-2.5">
-                <div className="relative h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--line)]">
+                <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--paper-elevated)]">
                   <div
-                    className="h-full rounded-full transition-all duration-300"
+                    className="h-full rounded-full transition-[width] duration-300"
                     style={{
                       width: `${Math.max(quest.progress > 0 ? 12 : 0, percent)}%`,
                       backgroundColor: quest.completed
@@ -70,7 +70,7 @@ export function DailyQuestsCard({ quests }: DailyQuestsCardProps) {
                     }}
                   />
                 </div>
-                <span className="shrink-0 font-mono text-[11px] font-bold text-[var(--ink-muted)]">
+                <span className="shrink-0 font-mono text-xs tabular-nums text-[var(--ink-muted)]">
                   {quest.progress}/{quest.target}
                 </span>
               </div>

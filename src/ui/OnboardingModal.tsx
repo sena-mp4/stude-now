@@ -119,7 +119,7 @@ export function OnboardingModal({ forceOpen = false, onCloseExternal }: Onboardi
         </div>
 
         <div className="mt-4 space-y-2 text-center">
-          <h2 id="onboarding-title" className="text-xl font-semibold text-[var(--ink)]">
+          <h2 id="onboarding-title" className="font-serif text-2xl font-medium tracking-[-0.015em] text-[var(--ink)]">
             {currentStep.title}
           </h2>
           <p className="text-sm leading-relaxed text-[var(--ink-soft)]">
@@ -135,7 +135,7 @@ export function OnboardingModal({ forceOpen = false, onCloseExternal }: Onboardi
                 playSfx("tap", loadLocalState().soundEnabled);
                 setStep((s) => s - 1);
               }}
-              className="tactile-btn min-h-[44px] flex-1 rounded-xl border-[var(--line)] bg-[var(--paper)] px-4 text-sm font-medium text-[var(--ink)]"
+              className="tactile-btn min-h-[44px] flex-1 rounded-xl border-[var(--line)] bg-[var(--paper)] px-4 text-sm font-medium text-[var(--ink)] hover:border-[var(--line-strong)]"
             >
               {t.onboarding.back}
             </button>
@@ -152,7 +152,7 @@ export function OnboardingModal({ forceOpen = false, onCloseExternal }: Onboardi
               }
             }}
             data-testid="onboarding-next"
-            className="tactile-btn min-h-[44px] flex-1 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 text-sm font-semibold text-white"
+            className="tactile-btn btn-primary-sheen min-h-[44px] flex-1 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 text-sm font-medium text-white hover:opacity-95"
           >
             {isLast ? t.onboarding.start : t.onboarding.next}
           </button>

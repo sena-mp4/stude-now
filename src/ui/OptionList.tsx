@@ -28,28 +28,28 @@ export function OptionList({
   const { t } = useI18n();
 
   return (
-    <div className="space-y-3" role="radiogroup" aria-label={t.quiz.optionsAria}>
+    <div className="space-y-2.5" role="radiogroup" aria-label={t.quiz.optionsAria}>
       {options.map((opt, idx) => {
         const isSelected = selectedIndex === idx;
         const isCorrect = idx === correctIndex;
         const isWrongSelected = revealed && isSelected && !isCorrect;
 
         let cardClass =
-          "border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--ink-soft)]";
+          "border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-[var(--paper)]";
         let badgeClass =
           "border-[var(--line-strong)] bg-[var(--paper)] text-[var(--ink-soft)]";
 
         if (!revealed && isSelected) {
           cardClass =
-            "border-[var(--cobalt-accent)] border-b-[var(--cobalt-dark)] bg-[var(--cobalt-soft)] text-[var(--ink)]";
-          badgeClass = "border-[var(--cobalt-dark)] bg-[var(--cobalt)] text-white";
+            "border-[var(--emerald)] bg-[var(--emerald-soft)] text-[var(--ink)]";
+          badgeClass = "border-[var(--emerald-dark)] bg-[var(--emerald)] text-white";
         } else if (revealed && isCorrect) {
           cardClass =
-            "border-[var(--emerald)] border-b-[var(--emerald-dark)] bg-[var(--emerald-soft)] text-[var(--ink)]";
+            "border-[var(--emerald)] bg-[var(--emerald-soft)] text-[var(--ink)]";
           badgeClass = "border-[var(--emerald-dark)] bg-[var(--emerald)] text-white";
         } else if (isWrongSelected) {
           cardClass =
-            "animate-card-shake border-[var(--coral)] border-b-[var(--coral-dark)] bg-[var(--coral-soft)] text-[var(--ink)]";
+            "animate-card-shake border-[var(--coral)] bg-[var(--coral-soft)] text-[var(--ink)]";
           badgeClass = "border-[var(--coral-dark)] bg-[var(--coral)] text-white";
         }
 
@@ -64,24 +64,19 @@ export function OptionList({
             }}
             data-testid={`option-${idx}`}
             aria-pressed={isSelected}
-            className={`tactile-btn flex min-h-[60px] w-full items-center gap-3.5 rounded-2xl px-4 py-3.5 text-left text-[15px] font-semibold leading-snug sm:gap-4 sm:px-5 sm:py-4 sm:text-base disabled:cursor-default ${cardClass}`}
+            className={`tactile-btn flex min-h-[56px] w-full items-center gap-3.5 rounded-xl px-4 py-3.5 text-left text-[15px] font-normal leading-snug sm:gap-4 sm:px-5 disabled:cursor-default ${cardClass}`}
           >
             <span
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 font-mono text-xs font-extrabold transition-transform ${
-                !revealed && isSelected ? "scale-105" : ""
-              } ${badgeClass}`}
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-medium transition-colors ${badgeClass}`}
             >
               {LETTERS[idx]}
             </span>
             <span className="min-w-0 flex-1 overflow-x-auto break-words">
               <MathText text={opt} enableLatex={hasLatex} />
             </span>
-            <span
-              className="hidden shrink-0 rounded-lg border border-[var(--line)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[var(--ink-muted)] sm:inline-flex"
-              aria-hidden="true"
-            >
+            <kbd className="kbd-cap hidden shrink-0 sm:inline-flex" aria-hidden="true">
               {idx + 1}
-            </span>
+            </kbd>
             {revealed && isCorrect && (
               <span aria-label={t.quiz.correctAria} className="shrink-0 text-[var(--emerald-ink)]">
                 <PixelCheckIcon className="h-5 w-5" />

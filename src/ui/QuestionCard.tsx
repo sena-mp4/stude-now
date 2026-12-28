@@ -86,13 +86,13 @@ export function QuestionCard({
 
   return (
     <article className="space-y-4">
-      <div className="space-y-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6">
+      <div className="notebook-card space-y-4 rounded-2xl p-5 sm:p-7">
         <span className="block font-mono text-xs text-[var(--ink-muted)]">
           {question.title_tag}
         </span>
 
         <h2
-          className="font-serif text-[20px] font-medium leading-[1.4] text-[var(--ink)] sm:text-[23px]"
+          className="font-serif text-[21px] font-normal leading-[1.38] tracking-[-0.01em] text-[var(--ink)] sm:text-[25px]"
           data-testid="question-stem"
         >
           <MathText text={question.stem} enableLatex={question.has_latex} />
@@ -123,7 +123,11 @@ export function QuestionCard({
             if (selectedIndex !== null) submitAnswer(selectedIndex);
           }}
           data-testid="confirm-answer"
-          className="tactile-btn flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:border-[var(--line)] disabled:bg-[var(--paper-elevated)] disabled:text-[var(--ink-muted)]"
+          className={`tactile-btn flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium ${
+            selectedIndex !== null
+              ? "btn-primary-sheen border-[var(--emerald-dark)] bg-[var(--emerald)] text-white hover:opacity-95"
+              : "cursor-not-allowed border-[var(--line)] bg-[var(--paper-elevated)] text-[var(--ink-muted)]"
+          }`}
         >
           <PixelCheckIcon className="h-4 w-4" />
           <span>{t.quiz.confirm}</span>
@@ -132,7 +136,7 @@ export function QuestionCard({
 
       {revealed && (
         <div
-          className="animate-drawer-up space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5"
+          className="animate-drawer-up notebook-card space-y-4 rounded-2xl p-5"
           data-testid="answer-feedback"
         >
           <div
@@ -142,7 +146,7 @@ export function QuestionCard({
           >
             <div className="flex items-center justify-between gap-2">
               <p
-                className={`font-semibold ${
+                className={`font-medium ${
                   isCorrect ? "text-[var(--emerald-ink)]" : "text-[var(--coral-ink)]"
                 }`}
               >

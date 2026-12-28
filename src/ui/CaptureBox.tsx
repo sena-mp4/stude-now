@@ -57,6 +57,7 @@ export function CaptureBox({
   const [busy, setBusy] = useState(false);
   const [loaderStep, setLoaderStep] = useState<0 | 1>(0);
   const [recording, setRecording] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const recorderRef = useRef<{
     stop: () => Promise<{ mime: string; base64: string; blob: Blob }>;
@@ -460,14 +461,21 @@ export function CaptureBox({
   }
 
   const loaderTitle = loaderStep === 0 ? t.capture.loaderReading : t.capture.loaderBuilding;
+  const noteLength = note.trim().length;
+  const noteReady = noteLength >= 25;
+  const noteProgress = Math.min(100, Math.round((noteLength / 25) * 100));
 
   return (
     <section
       onFocus={() => warmTurnstile(turnstileHostRef.current)}
-      className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-6"
+      className="notebook-card relative overflow-hidden space-y-4 rounded-2xl p-5 sm:p-6"
     >
+      <span
+        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[var(--emerald)]/60"
+        aria-hidden="true"
+      />
       <div
-        className="grid grid-cols-2 gap-1.5 rounded-xl bg-[var(--paper-elevated)] p-1 sm:grid-cols-4"
+        className="grid grid-cols-2 gap-1 rounded-xl border border-[var(--line)] bg-[var(--paper)] p-1 sm:grid-cols-4"
         role="tablist"
         aria-label={t.capture.materialTypeAria}
       >
@@ -491,13 +499,14 @@ export function CaptureBox({
                 playSfx("tap", loadLocalState().soundEnabled);
                 if (mode !== id) {
                   setStatus(null);
+                  setDragging(false);
                 }
                 setMode(id);
               }}
-              className={`flex min-h-[44px] min-w-0 items-center justify-center gap-2 rounded-lg px-2 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+              className={`flex min-h-[44px] min-w-0 items-center justify-center gap-2 rounded-lg border px-2 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                 active
-                  ? "bg-[var(--surface)] font-semibold text-[var(--ink)] shadow-[var(--shadow-paper)]"
-                  : "font-medium text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                  ? "border-[var(--line)] bg-[var(--surface-raised)] font-medium text-[var(--ink)] shadow-[var(--shadow-paper)]"
+                  : "border-transparent font-normal text-[var(--ink-muted)] hover:text-[var(--ink)]"
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -519,7 +528,7 @@ export function CaptureBox({
             aria-hidden="true"
           />
           <div className="space-y-1">
-            <p className="text-sm font-semibold text-[var(--ink)]">{loaderTitle}</p>
+            <p className="text-sm font-medium text-[var(--ink)]">{loaderTitle}</p>
             <p className="text-xs text-[var(--ink-soft)]">{t.capture.loaderHint}</p>
           </div>
         </div>
@@ -530,23 +539,55 @@ export function CaptureBox({
               <textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                rows={6}
+                onKeyDown={(e) => {
+                  if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !busy && noteReady) {
+                    e.preventDefault();
+                    void handleNoteSubmit();
+                  }
+                }}
+                rows={7}
                 placeholder={t.capture.notePlaceholder}
-                className="w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3.5 text-[15px] leading-relaxed text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--emerald)] focus:outline-none"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] p-4 text-[15px] leading-relaxed text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--emerald)] focus:outline-none"
               />
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-xs tabular-nums text-[var(--ink-muted)]">
-                  {note.trim().length > 0
-                    ? tr(t.capture.charCount, { count: note.trim().length })
-                    : t.capture.minChars}
-                </span>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="font-mono text-xs tabular-nums text-[var(--ink-muted)]">
+                    {noteLength > 0
+                      ? tr(t.capture.charCount, { count: noteLength })
+                      : t.capture.minChars}
+                  </span>
+                  {noteLength > 0 && !noteReady && (
+                    <span
+                      className="h-1 w-14 overflow-hidden rounded-full bg-[var(--paper-elevated)]"
+                      aria-hidden="true"
+                    >
+                      <span
+                        className="block h-full rounded-full bg-[var(--emerald)] transition-[width] duration-150"
+                        style={{ width: `${noteProgress}%` }}
+                      />
+                    </span>
+                  )}
+                </div>
                 <button
                   type="button"
-                  disabled={busy || note.trim().length < 25}
+                  disabled={busy || !noteReady}
                   onClick={handleNoteSubmit}
-                  className="tactile-btn flex min-h-[44px] w-full items-center justify-center rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-5 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:border-[var(--line)] disabled:bg-[var(--paper-elevated)] disabled:text-[var(--ink-muted)] sm:w-auto"
+                  aria-label={t.capture.createQuestions}
+                  className={`tactile-btn flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-5 py-2 text-sm font-medium sm:w-auto ${
+                    noteReady
+                      ? "btn-primary-sheen border-[var(--emerald-dark)] bg-[var(--emerald)] text-white hover:opacity-95"
+                      : "cursor-not-allowed border-[var(--line)] bg-[var(--paper-elevated)] text-[var(--ink-muted)]"
+                  }`}
                 >
-                  {t.capture.createQuestions}
+                  <span>{t.capture.createQuestions}</span>
+                  {noteReady && (
+                    <kbd
+                      aria-hidden="true"
+                      className="kbd-cap hidden border-white/25 bg-white/10 text-white/90 shadow-none sm:inline-flex"
+                    >
+                      Ctrl↵
+                    </kbd>
+                  )}
                 </button>
               </div>
             </div>
@@ -555,9 +596,24 @@ export function CaptureBox({
           {mode === "pdf" && (
             <label
               onClick={() => playSfx("tap", loadLocalState().soundEnabled)}
-              className="flex min-h-[132px] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--line-strong)] bg-[var(--paper)] px-4 py-6 text-center transition-colors hover:border-[var(--emerald)] focus-within:border-[var(--emerald)] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--emerald)]"
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                const file = e.dataTransfer.files?.[0];
+                if (file) void handlePdfFile(file);
+              }}
+              className={`group flex min-h-[148px] cursor-pointer flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed px-4 py-7 text-center transition-colors focus-within:border-[var(--emerald)] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--emerald)] ${
+                dragging
+                  ? "border-[var(--emerald)] bg-[var(--emerald-soft)]/50"
+                  : "border-[var(--line-strong)] bg-[var(--paper)] hover:border-[var(--emerald)] hover:bg-[var(--emerald-soft)]/30"
+              }`}
             >
-              <PixelPdfIcon className="h-7 w-7 text-[var(--emerald-ink)]" />
+              <PixelPdfIcon className="h-7 w-7 text-[var(--ink-soft)] transition-colors group-hover:text-[var(--emerald-ink)]" />
               <span className="text-sm font-medium text-[var(--ink)]">{t.capture.choosePdf}</span>
               <input
                 type="file"
@@ -576,9 +632,24 @@ export function CaptureBox({
           {mode === "foto" && (
             <label
               onClick={() => playSfx("tap", loadLocalState().soundEnabled)}
-              className="flex min-h-[132px] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--line-strong)] bg-[var(--paper)] px-4 py-6 text-center transition-colors hover:border-[var(--cobalt)] focus-within:border-[var(--cobalt)] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--cobalt)]"
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                const file = e.dataTransfer.files?.[0];
+                if (file) void handleImageFile(file);
+              }}
+              className={`group flex min-h-[148px] cursor-pointer flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed px-4 py-7 text-center transition-colors focus-within:border-[var(--emerald)] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--emerald)] ${
+                dragging
+                  ? "border-[var(--emerald)] bg-[var(--emerald-soft)]/50"
+                  : "border-[var(--line-strong)] bg-[var(--paper)] hover:border-[var(--emerald)] hover:bg-[var(--emerald-soft)]/30"
+              }`}
             >
-              <PixelCameraIcon className="h-7 w-7 text-[var(--cobalt-ink)]" />
+              <PixelCameraIcon className="h-7 w-7 text-[var(--ink-soft)] transition-colors group-hover:text-[var(--emerald-ink)]" />
               <span className="text-sm font-medium text-[var(--ink)]">{t.capture.photoPrompt}</span>
               <input
                 type="file"
@@ -599,7 +670,7 @@ export function CaptureBox({
               {audioLocked ? (
                 <a
                   href="/conta#plans"
-                  className="flex min-h-[52px] w-full items-center justify-center rounded-xl border border-dashed border-[var(--line-strong)] bg-[var(--paper)] px-4 py-3 text-center text-xs font-medium text-[var(--cobalt-ink)] hover:border-[var(--cobalt)]"
+                  className="flex min-h-[52px] w-full items-center justify-center rounded-xl border border-dashed border-[var(--line-strong)] bg-[var(--paper)] px-4 py-3 text-center text-xs font-medium text-[var(--ink-soft)] hover:border-[var(--emerald)] hover:text-[var(--ink)]"
                 >
                   {t.capture.audioLocked}
                 </a>
@@ -608,20 +679,24 @@ export function CaptureBox({
                   type="button"
                   disabled={busy}
                   onClick={handleAudioToggle}
-                  className={`tactile-btn flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-xl px-4 py-3 text-sm font-semibold ${
+                  className={`tactile-btn flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-xl px-4 py-3 text-sm font-medium ${
                     recording
                       ? "border-[var(--coral)] bg-[var(--coral-soft)] text-[var(--coral-ink)]"
-                      : "border-[var(--line)] bg-[var(--paper)] text-[var(--ink)] hover:bg-[var(--paper-elevated)]"
+                      : "border-[var(--line)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)]"
                   }`}
                 >
                   {recording ? (
                     <>
-                      <PixelStopIcon className="h-5 w-5" />
+                      <span
+                        className="h-2 w-2 rounded-full bg-[var(--coral)]"
+                        aria-hidden="true"
+                      />
+                      <PixelStopIcon className="h-4 w-4" />
                       <span>{t.capture.stopRecording}</span>
                     </>
                   ) : (
                     <>
-                      <PixelMicIcon className="h-5 w-5 text-[var(--coral)]" />
+                      <PixelMicIcon className="h-5 w-5 text-[var(--coral-ink)]" />
                       <span>{t.capture.recordAudio}</span>
                     </>
                   )}
@@ -638,7 +713,7 @@ export function CaptureBox({
 
       {status && (
         <p
-          className="rounded-xl bg-[var(--paper-elevated)] px-3.5 py-2.5 text-xs font-medium text-[var(--ink-soft)]"
+          className="rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3.5 py-2.5 text-xs font-medium text-[var(--ink-soft)]"
           data-testid="capture-status"
         >
           {status}

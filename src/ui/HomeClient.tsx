@@ -501,12 +501,14 @@ export function HomeClient() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6">
-      <header className="space-y-1.5">
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
+    <div className="mx-auto w-full max-w-[660px] space-y-6 lg:pt-10">
+      <header className="space-y-2">
+        <h1 className="font-serif text-3xl font-medium leading-[1.12] tracking-[-0.02em] text-[var(--ink)] sm:text-[38px]">
           {t.home.title}
         </h1>
-        <p className="text-sm text-[var(--ink-soft)]">{t.home.subtitle}</p>
+        <p className="max-w-xl text-[15px] leading-relaxed text-[var(--ink-soft)]">
+          {t.home.subtitle}
+        </p>
       </header>
 
       <CaptureBox
@@ -519,27 +521,27 @@ export function HomeClient() {
 
       {pendingNotice && (
         <section
-          className="animate-drawer-up space-y-3 rounded-2xl border border-[var(--amber)]/50 bg-[var(--amber-soft)]/50 p-4 sm:p-5"
+          className="animate-drawer-up space-y-3 rounded-r-2xl border-y border-r border-[var(--line)] border-l-2 border-l-[var(--amber)] bg-[var(--surface)] p-4 sm:p-5"
           data-testid="home-pending-card"
         >
-          <p className="text-sm font-semibold text-[var(--ink)]">
+          <p className="text-sm font-medium text-[var(--ink)]">
             {tr(t.home.materialSavedTitle, { label: pendingNotice.label })}
           </p>
-          <p className="text-xs text-[var(--ink-soft)]">
+          <p className="text-xs leading-relaxed text-[var(--ink-soft)]">
             {t.home.materialSavedDesc}
           </p>
           <div className="flex flex-wrap gap-2">
             <Link
               href="/estudar"
               data-testid="home-go-estudar"
-              className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 text-xs font-semibold text-white"
+              className="tactile-btn btn-primary-sheen inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 text-xs font-medium text-white"
             >
               <span>{t.home.goToStudy}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               href="/estudar?praticar=1"
-              className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-medium text-[var(--ink)] hover:bg-[var(--paper-elevated)]"
+              className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--line)] bg-[var(--paper)] px-4 text-xs font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)]"
             >
               <span>{t.home.practiceExamples}</span>
             </Link>
@@ -551,13 +553,13 @@ export function HomeClient() {
         <div className="flex justify-center">
           <Link
             href="/estudar"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-sm font-medium text-[var(--emerald-ink)] hover:underline"
+            className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)]"
           >
-            <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <BookOpen className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
             <span>
               {tr(t.home.savedMaterialsCount, { count: savedMaterialsCount })}
             </span>
-            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 shrink-0 text-[var(--emerald-ink)]" aria-hidden="true" />
           </Link>
         </div>
       )}

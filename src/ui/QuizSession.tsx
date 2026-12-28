@@ -375,9 +375,13 @@ export function QuizSession({
 
       {completed && (
         <section
-          className="relative space-y-5 overflow-hidden rounded-2xl border border-[var(--emerald)]/40 bg-[var(--surface)] p-6 text-center sm:p-8"
+          className="notebook-card relative space-y-5 overflow-hidden rounded-2xl p-6 text-center sm:p-8"
           data-testid="batch-complete"
         >
+          <span
+            className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[var(--emerald)]/70"
+            aria-hidden="true"
+          />
           <CelebrationBurst active />
 
           <div className="flex flex-col items-center gap-2">
@@ -387,12 +391,12 @@ export function QuizSession({
             </p>
           </div>
 
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <span className="block text-xs text-[var(--ink-muted)]">
               {t.quiz.yourGrade}
             </span>
             <span
-              className="block font-serif text-5xl font-semibold tabular-nums text-[var(--ink)]"
+              className="block font-serif text-6xl font-normal leading-none tracking-[-0.03em] tabular-nums text-[var(--ink)]"
               data-testid="batch-grade"
             >
               {gradeScore}
@@ -425,7 +429,7 @@ export function QuizSession({
               <p
                 role="status"
                 data-testid="restart-status"
-                className="rounded-xl bg-[var(--paper-elevated)] px-3.5 py-2.5 text-xs font-medium text-[var(--ink-soft)]"
+                className="rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3.5 py-2.5 text-xs font-medium text-[var(--ink-soft)]"
               >
                 {restartStatus}
               </p>
@@ -451,7 +455,7 @@ export function QuizSession({
                   answeredIdsRef.current = [];
                 }
               }}
-              className="tactile-btn flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 py-2 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-60"
+              className="tactile-btn btn-primary-sheen flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 py-2 text-sm font-medium text-white hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <RotateCcw
                 className={isRestarting ? "h-4 w-4 animate-spin" : "h-4 w-4"}
@@ -470,7 +474,7 @@ export function QuizSession({
                   playSfx("tap", state.soundEnabled);
                   onExit();
                 }}
-                className="tactile-btn flex min-h-[48px] w-full items-center justify-center rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-4 py-2 text-sm font-extrabold text-[var(--ink)]"
+                className="tactile-btn flex min-h-[44px] w-full items-center justify-center rounded-xl border-[var(--line)] bg-[var(--paper)] px-4 py-2 text-sm font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)]"
               >
                 {resolvedExitLabel}
               </button>

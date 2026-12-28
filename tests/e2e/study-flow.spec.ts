@@ -11,16 +11,26 @@ async function mockTurnstile(page: import("@playwright/test").Page) {
   await page.addInitScript(() => {
     const callbacks = new Map<string, (token: string) => void>();
     (window as unknown as Record<string, unknown>).turnstile = {
-      render(_container: HTMLElement, opts: { callback?: (token: string) => void }) {
+      render(
+        _container: HTMLElement,
+        opts: { execution?: string; callback?: (token: string) => void },
+      ) {
         const id = `mock-widget-${callbacks.size + 1}`;
         if (opts.callback) callbacks.set(id, opts.callback);
+        if (opts.execution !== "execute" && opts.callback) {
+          const cb = opts.callback;
+          window.setTimeout(() => cb("mock-turnstile-token"), 10);
+        }
         return id;
       },
       execute(id: string) {
         const cb = callbacks.get(id);
         if (cb) window.setTimeout(() => cb("mock-turnstile-token"), 10);
       },
-      reset() {},
+      reset(id: string) {
+        const cb = callbacks.get(id);
+        if (cb) window.setTimeout(() => cb("mock-turnstile-token"), 10);
+      },
       remove(id: string) {
         callbacks.delete(id);
       },

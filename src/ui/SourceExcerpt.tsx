@@ -14,10 +14,10 @@ export function SourceExcerpt({ excerpt, sourceLabel, hasLatex = false }: Source
 
   return (
     <aside
-      className="rounded-2xl border-2 border-dashed border-[var(--amber)] bg-[var(--amber-soft)]/70 px-4 py-3.5"
+      className="rounded-r-xl border-y border-r border-[var(--line)] border-l-2 border-l-[var(--amber)] bg-[var(--paper)] px-4 py-3.5"
       data-testid="source-excerpt"
     >
-      <p className="text-xs font-extrabold text-[var(--amber-ink)]">
+      <p className="text-xs font-medium text-[var(--ink-muted)]">
         {t.quiz.inMaterial}
         {sourceLabel ? ` · ${sourceLabel}` : ""}
       </p>

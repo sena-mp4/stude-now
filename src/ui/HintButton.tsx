@@ -22,21 +22,21 @@ export function HintButton({ hint, hasLatex = false, locked = false }: HintButto
   }
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2.5 pt-1">
       <button
         type="button"
         onClick={() => {
           playSfx("tap", loadLocalState().soundEnabled);
           setOpen((v) => !v);
         }}
-        className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-[var(--amber)] border-b-[var(--amber-dark)] bg-[var(--amber-soft)] px-4 py-2 text-sm font-extrabold text-[var(--amber-ink)]"
+        className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--paper)] px-3.5 py-2 text-xs font-medium text-[var(--ink-soft)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
       >
-        <PixelHintIcon className="h-5 w-5 shrink-0" />
+        <PixelHintIcon className="h-4 w-4 shrink-0 text-[var(--amber-ink)]" />
         <span>{open ? t.quiz.hideHint : t.quiz.showHint}</span>
       </button>
 
       {open && (
-        <div className="animate-drawer-up rounded-2xl border-2 border-dashed border-[var(--amber)] bg-[var(--amber-soft)]/70 px-4 py-3 text-sm leading-relaxed text-[var(--ink)]">
+        <div className="animate-drawer-up rounded-r-xl border-y border-r border-[var(--line)] border-l-2 border-l-[var(--amber)] bg-[var(--paper)] px-4 py-3 text-sm leading-relaxed text-[var(--ink)]">
           <MathText text={hint} enableLatex={hasLatex} />
         </div>
       )}

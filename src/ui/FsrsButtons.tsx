@@ -46,7 +46,7 @@ export function FsrsButtons({ previewDates, now, onRate, disabled = false }: Fsr
         {t.quiz.howWasRecall}
       </p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {ITEMS.map((item) => {
+        {ITEMS.map((item, idx) => {
           const due = previewDates?.[item.key];
           const delta = due ? formatDueDelta(due, refNow, locale) : "…";
           return (
@@ -56,9 +56,15 @@ export function FsrsButtons({ previewDates, now, onRate, disabled = false }: Fsr
               disabled={disabled || !previewDates}
               onClick={() => onRate(item.key)}
               data-testid={`fsrs-${item.key}`}
-              className={`tactile-btn flex min-h-[56px] min-w-0 flex-col items-center justify-center rounded-xl px-2 py-2 text-center disabled:opacity-50 ${item.classes}`}
+              className={`tactile-btn relative flex min-h-[56px] min-w-0 flex-col items-center justify-center rounded-xl px-2 py-2 text-center disabled:opacity-50 ${item.classes}`}
             >
-              <span className="max-w-full truncate text-sm font-semibold">
+              <kbd
+                className="kbd-cap absolute top-1.5 right-1.5 hidden text-[10px] sm:inline-flex"
+                aria-hidden="true"
+              >
+                {idx + 1}
+              </kbd>
+              <span className="max-w-full truncate text-sm font-medium">
                 {t.quiz.fsrs[item.key]}
               </span>
               <span className="font-mono text-xs tabular-nums opacity-80">{delta}</span>

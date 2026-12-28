@@ -103,11 +103,11 @@ export function AppShell({ children }: AppShellProps) {
       {!suppressAutoOnboarding && <OnboardingModal />}
 
       {/* Desktop Sidebar (left navigation rail with strictly 3 nav tabs) */}
-      <aside className="hidden w-[236px] shrink-0 border-r border-[var(--line)] bg-[var(--surface)] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-between lg:px-4 lg:py-5">
+      <aside className="hidden w-[244px] shrink-0 border-r border-[var(--line)] bg-[var(--sidebar)] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-between lg:px-4 lg:py-5">
         <div className="space-y-6">
           <Link
             href="/"
-            className="flex min-h-[44px] items-center gap-2.5 px-2 font-serif text-xl font-semibold tracking-tight text-[var(--ink)]"
+            className="flex min-h-[44px] items-center gap-2.5 px-2 font-serif text-[19px] font-medium tracking-[-0.015em] text-[var(--ink)]"
           >
             <PixelBrandIcon className="h-7 w-7 shrink-0" />
             <span>{t.common.brandName}</span>
@@ -123,12 +123,18 @@ export function AppShell({ children }: AppShellProps) {
                   href={href}
                   aria-current={active ? "page" : undefined}
                   onClick={() => playSfx("tap", hud.soundEnabled)}
-                  className={`flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm transition-colors ${
+                  className={`relative flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm transition-colors ${
                     active
-                      ? "bg-[var(--cobalt-soft)] font-semibold text-[var(--cobalt-ink)]"
-                      : "font-medium text-[var(--ink-soft)] hover:bg-[var(--paper)] hover:text-[var(--ink)]"
+                      ? "border border-[var(--line)] bg-[var(--surface-raised)] font-medium text-[var(--ink)]"
+                      : "border border-transparent font-normal text-[var(--ink-soft)] hover:bg-[var(--surface)] hover:text-[var(--ink)]"
                   }`}
                 >
+                  {active && (
+                    <span
+                      className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-[var(--emerald-bright)]"
+                      aria-hidden="true"
+                    />
+                  )}
                   <NavIcon itemKey={key} active={active} />
                   <span className="truncate">{label}</span>
                 </Link>
@@ -138,7 +144,7 @@ export function AppShell({ children }: AppShellProps) {
         </div>
 
         <div className="space-y-2 border-t border-[var(--line)] pt-4">
-          <div className="flex items-center justify-between px-2 font-mono text-xs tabular-nums text-[var(--ink-soft)]">
+          <div className="flex items-center justify-between px-2 font-mono text-xs tabular-nums text-[var(--ink-muted)]">
             <span className="inline-flex items-center gap-1.5">
               <PixelFlameIcon active={hud.count > 0} className="h-4 w-4 shrink-0" />
               <span>{hud.count}d</span>
@@ -157,7 +163,7 @@ export function AppShell({ children }: AppShellProps) {
             type="button"
             onClick={toggleSound}
             aria-label={t.common.soundToggleAria}
-            className="tactile-btn flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] hover:bg-[var(--paper)]"
+            className="tactile-btn flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border-[var(--line)] bg-[var(--surface)]/70 px-3 text-xs font-normal text-[var(--ink-soft)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)] hover:text-[var(--ink)]"
           >
             {hud.soundEnabled ? (
               <PixelVolumeOnIcon className="h-4 w-4 shrink-0 text-[var(--emerald-ink)]" />
@@ -176,10 +182,10 @@ export function AppShell({ children }: AppShellProps) {
       {/* Main Column */}
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
         {/* Mobile Slim Sticky Top Bar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:px-4 lg:hidden">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--sidebar)] px-3 py-2 sm:px-4 lg:hidden">
           <Link
             href="/"
-            className="flex min-h-[44px] min-w-0 items-center gap-2 font-serif text-lg font-semibold tracking-tight text-[var(--ink)]"
+            className="flex min-h-[44px] min-w-0 items-center gap-2 font-serif text-lg font-medium tracking-[-0.015em] text-[var(--ink)]"
           >
             <PixelBrandIcon className="h-6 w-6 shrink-0" />
             <span className="truncate">{t.common.brandName}</span>
@@ -231,7 +237,7 @@ export function AppShell({ children }: AppShellProps) {
         {/* Mobile Bottom Tab Bar — Strictly 3 Tabs */}
         <nav
           aria-label={t.nav.bottomAria}
-          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-[var(--line)] bg-[var(--surface)] px-2 pb-[env(safe-area-inset-bottom)] lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-[var(--line)] bg-[var(--sidebar)] px-2 pb-[env(safe-area-inset-bottom)] lg:hidden"
         >
           {NAV_ITEMS.map(({ href, key, match }) => {
             const active = match(pathname);
@@ -244,13 +250,13 @@ export function AppShell({ children }: AppShellProps) {
                 onClick={() => playSfx("tap", hud.soundEnabled)}
                 className={`relative flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-1 py-2 text-xs transition-colors ${
                   active
-                    ? "font-semibold text-[var(--cobalt-ink)]"
-                    : "font-medium text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                    ? "font-medium text-[var(--ink)]"
+                    : "font-normal text-[var(--ink-muted)] hover:text-[var(--ink)]"
                 }`}
               >
                 {active && (
                   <span
-                    className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-[var(--cobalt-ink)]"
+                    className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-[var(--emerald-bright)]"
                     aria-hidden="true"
                   />
                 )}

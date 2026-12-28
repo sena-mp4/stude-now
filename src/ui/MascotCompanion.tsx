@@ -161,7 +161,7 @@ export function MascotCompanion({
 
       {speech && (
         <div
-          className="relative rounded-2xl border-2 border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-xs font-bold leading-snug text-[var(--ink)] shadow-[var(--shadow-paper)] sm:text-sm"
+          className="relative rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-xs font-medium leading-snug text-[var(--ink)] shadow-[var(--shadow-paper)] sm:text-sm"
           role="status"
         >
           {speech}

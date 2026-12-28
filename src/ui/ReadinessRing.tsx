@@ -7,7 +7,7 @@ interface ReadinessRingProps {
 }
 
 export function ReadinessRing({ percent, label, size = 72 }: ReadinessRingProps) {
-  const stroke = size >= 64 ? 6.5 : 5;
+  const stroke = size >= 64 ? 5.5 : 4.5;
   const radius = (size - stroke - 4) / 2;
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.min(1, Math.max(0, percent));
@@ -15,7 +15,7 @@ export function ReadinessRing({ percent, label, size = 72 }: ReadinessRingProps)
   const displayPercent = Math.round(clamped * 100);
 
   return (
-    <div className="flex min-w-0 items-center gap-3">
+    <div className="flex min-w-0 items-center gap-3.5">
       <div className="relative shrink-0" style={{ width: size, height: size }}>
         <svg
           width={size}
@@ -46,7 +46,7 @@ export function ReadinessRing({ percent, label, size = 72 }: ReadinessRingProps)
           />
         </svg>
         <span
-          className={`pointer-events-none absolute inset-0 flex items-center justify-center font-mono font-bold text-[var(--ink)] ${
+          className={`pointer-events-none absolute inset-0 flex items-center justify-center font-mono font-medium tabular-nums text-[var(--ink)] ${
             size >= 64 ? "text-sm" : "text-xs"
           }`}
         >
@@ -55,7 +55,7 @@ export function ReadinessRing({ percent, label, size = 72 }: ReadinessRingProps)
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-extrabold leading-snug text-[var(--ink)] sm:text-sm">
+        <p className="text-sm font-medium leading-snug text-[var(--ink)]">
           {label}
         </p>
       </div>

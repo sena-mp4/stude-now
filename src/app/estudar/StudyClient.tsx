@@ -673,7 +673,7 @@ export function StudyClient({
       <div className="mx-auto w-full max-w-4xl space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-1">
-            <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
+            <h1 className="font-serif text-3xl font-medium leading-[1.15] tracking-[-0.02em] text-[var(--ink)] sm:text-[36px]">
               {t.study.title}
             </h1>
             <p className="text-sm text-[var(--ink-soft)]">{t.study.subtitle}</p>
@@ -681,9 +681,9 @@ export function StudyClient({
 
           <Link
             href="/"
-            className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 text-sm font-semibold text-white"
+            className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--line-strong)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-raised)]"
           >
-            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <Plus className="h-4 w-4 shrink-0 text-[var(--emerald-ink)]" aria-hidden="true" />
             <span>{t.study.newMaterial}</span>
           </Link>
         </header>
@@ -693,14 +693,14 @@ export function StudyClient({
           <section className="space-y-3 lg:col-span-7" data-testid="materials-aggregate">
             {materialEntries.length === 0 ? (
               <div
-                className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6"
+                className="notebook-card space-y-4 rounded-2xl p-6"
                 data-testid="estudar-empty"
               >
-                <div className="space-y-1">
-                  <h2 className="text-lg font-semibold text-[var(--ink)]">
+                <div className="space-y-1.5">
+                  <h2 className="text-base font-medium text-[var(--ink)]">
                     {t.study.emptyTitle}
                   </h2>
-                  <p className="text-sm text-[var(--ink-soft)]">
+                  <p className="text-sm leading-relaxed text-[var(--ink-soft)]">
                     {t.study.emptyDesc}
                   </p>
                 </div>
@@ -708,7 +708,7 @@ export function StudyClient({
                 <div className="flex flex-wrap gap-2.5">
                   <Link
                     href="/"
-                    className="tactile-btn inline-flex min-h-[44px] items-center justify-center rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-5 text-sm font-semibold text-white"
+                    className="tactile-btn inline-flex min-h-[44px] items-center justify-center rounded-xl border-[var(--ink)] bg-[var(--ink)] px-5 text-sm font-medium text-[var(--paper)] hover:opacity-90"
                   >
                     {t.study.sendFirstMaterial}
                   </Link>
@@ -717,9 +717,9 @@ export function StudyClient({
                     onClick={startDemoPractice}
                     data-testid="start-demo-quiz-btn"
                     aria-label={`${t.study.practiceExamples} — ${t.study.emptyTitle}`}
-                    className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--line)] bg-[var(--paper)] px-4 text-sm font-medium text-[var(--ink)] hover:bg-[var(--paper-elevated)]"
+                    className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-[var(--line)] bg-[var(--paper)] px-4 text-sm font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)]"
                   >
-                    <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <Play className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
                     <span>{t.study.practiceExamples}</span>
                   </button>
                 </div>
@@ -729,11 +729,11 @@ export function StudyClient({
                 <article
                   key={material.id}
                   data-testid={`material-card-${material.id}`}
-                  className="space-y-2.5 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5"
+                  className="notebook-card space-y-2.5 rounded-2xl p-5 transition-colors hover:border-[var(--line-strong)]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0 flex-1 space-y-1">
-                      <h2 className="truncate text-base font-semibold text-[var(--ink)]">
+                      <h2 className="truncate text-base font-medium text-[var(--ink)]">
                         {material.label}
                       </h2>
                       <p className="flex flex-wrap items-center gap-1.5 font-mono text-xs tabular-nums text-[var(--ink-muted)]">
@@ -744,7 +744,7 @@ export function StudyClient({
                         {dueCount > 0 && (
                           <>
                             <span>·</span>
-                            <span className="text-[var(--cobalt-ink)]">
+                            <span className="text-[var(--emerald-ink)]">
                               {tr(t.study.dueCountBadge, { count: dueCount })}
                             </span>
                           </>
@@ -765,7 +765,7 @@ export function StudyClient({
                         type="button"
                         onClick={() => startBatch(questions, `mat-${material.id}`, false, material.id)}
                         data-testid={`respond-material-${material.id}`}
-                        className="tactile-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 text-xs font-semibold text-white"
+                        className="tactile-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-[var(--ink)] bg-[var(--ink)] px-4 text-xs font-medium text-[var(--paper)] hover:opacity-90"
                       >
                         <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
                         <span>{tr(t.study.respondBatch, { count: questions.length })}</span>
@@ -774,7 +774,7 @@ export function StudyClient({
                   </div>
 
                   {material.status === "pending" && material.pendingReason && (
-                    <p className="rounded-xl bg-[var(--amber-soft)]/50 px-3 py-2 text-xs text-[var(--amber-ink)]">
+                    <p className="rounded-xl border border-[var(--amber)]/25 bg-[var(--amber-soft)] px-3 py-2 text-xs text-[var(--amber-ink)]">
                       {material.pendingReason}
                     </p>
                   )}
@@ -785,8 +785,8 @@ export function StudyClient({
 
           {/* Right column: Readiness + Global Review + Tools */}
           <aside className="order-first space-y-4 lg:order-last lg:col-span-5">
-            <div className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
-              <div className="flex items-center gap-2 text-base font-semibold text-[var(--ink)]">
+            <div className="notebook-card space-y-4 rounded-2xl p-5">
+              <div className="flex items-center gap-2 text-base font-medium text-[var(--ink)]">
                 <Layers className="h-4 w-4 text-[var(--emerald-ink)]" aria-hidden="true" />
                 <span>{t.study.yourReviewTitle}</span>
               </div>
@@ -795,7 +795,7 @@ export function StudyClient({
 
               <div className="space-y-2.5 pt-1">
                 <div
-                  className="grid grid-cols-2 gap-1 rounded-xl bg-[var(--paper-elevated)] p-1"
+                  className="grid grid-cols-2 gap-1 rounded-xl border border-[var(--line)] bg-[var(--paper)] p-1"
                   role="group"
                   aria-label={t.study.yourReviewTitle}
                 >
@@ -806,10 +806,10 @@ export function StudyClient({
                       playSfx("tap", loadLocalState().soundEnabled);
                       setStudyMode("quiz");
                     }}
-                    className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-3 text-xs transition-colors ${
+                    className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border px-3 text-xs transition-colors ${
                       studyMode === "quiz"
-                        ? "bg-[var(--surface)] font-semibold text-[var(--ink)] shadow-[var(--shadow-paper)]"
-                        : "font-medium text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                        ? "border-[var(--line)] bg-[var(--surface-raised)] font-medium text-[var(--ink)] shadow-[var(--shadow-paper)]"
+                        : "border-transparent font-normal text-[var(--ink-muted)] hover:text-[var(--ink)]"
                     }`}
                   >
                     <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
@@ -823,10 +823,10 @@ export function StudyClient({
                       playSfx("tap", loadLocalState().soundEnabled);
                       setStudyMode("flashcards");
                     }}
-                    className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-3 text-xs transition-colors ${
+                    className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border px-3 text-xs transition-colors ${
                       studyMode === "flashcards"
-                        ? "bg-[var(--surface)] font-semibold text-[var(--ink)] shadow-[var(--shadow-paper)]"
-                        : "font-medium text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                        ? "border-[var(--line)] bg-[var(--surface-raised)] font-medium text-[var(--ink)] shadow-[var(--shadow-paper)]"
+                        : "border-transparent font-normal text-[var(--ink-muted)] hover:text-[var(--ink)]"
                     }`}
                   >
                     <PixelCardsIcon className="h-3.5 w-3.5 shrink-0" />
@@ -839,7 +839,7 @@ export function StudyClient({
                     type="button"
                     onClick={() => startBatch(dueQueue.slice(0, 10), "review-all")}
                     data-testid="start-quiz-btn"
-                    className="tactile-btn flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-5 py-2.5 text-sm font-semibold text-white"
+                    className="tactile-btn btn-primary-sheen flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-5 py-2.5 text-sm font-medium text-white hover:opacity-95"
                   >
                     <Play className="h-4 w-4 shrink-0 fill-current" aria-hidden="true" />
                     <span>{tr(t.study.reviewAll, { count: dueQueue.length })}</span>
@@ -850,7 +850,7 @@ export function StudyClient({
                     onClick={startDemoPractice}
                     data-testid="start-quiz-btn"
                     aria-label={`${t.study.practiceExamples} — ${t.study.yourReviewTitle}`}
-                    className="tactile-btn flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-5 py-2.5 text-sm font-semibold text-white"
+                    className="tactile-btn btn-primary-sheen flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-5 py-2.5 text-sm font-medium text-white hover:opacity-95"
                   >
                     <Play className="h-4 w-4 shrink-0 fill-current" aria-hidden="true" />
                     <span>{t.study.practiceExamples}</span>
@@ -885,14 +885,14 @@ export function StudyClient({
             </div>
 
             {/* Optional exam date & turma link */}
-            <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4">
+            <div className="notebook-card rounded-2xl p-4">
               <button
                 type="button"
                 onClick={() => setShowFolderTools((v) => !v)}
                 className="flex min-h-[44px] w-full items-center justify-between gap-2 px-1 text-left text-sm font-medium text-[var(--ink)]"
               >
                 <span className="flex items-center gap-2">
-                  <CalendarDays className="h-4 w-4 shrink-0 text-[var(--cobalt)]" aria-hidden="true" />
+                  <CalendarDays className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
                   <span>{t.study.examAndClassToggle}</span>
                 </span>
                 <ChevronDown
@@ -904,11 +904,11 @@ export function StudyClient({
               </button>
 
               {showFolderTools && (
-                <div className="mt-3 space-y-4 border-t-2 border-[var(--line)] pt-4">
+                <div className="mt-3 space-y-4 border-t border-[var(--line)] pt-4">
                   {activeClass && (
                     <div className="space-y-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-extrabold text-[var(--ink)]">
+                        <span className="text-xs font-medium text-[var(--ink)]">
                           {(activeClass.id === "turma-local" || activeClass.id === "local-psico-1") &&
                           activeClass.title === "Minha turma"
                             ? t.study.defaultClassTitle
@@ -916,20 +916,20 @@ export function StudyClient({
                         </span>
                         <Link
                           href={`/t/${activeClass.shareSlug}`}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-[var(--cobalt)] bg-[var(--cobalt-soft)] px-3 text-xs font-extrabold text-[var(--cobalt-ink)]"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)]"
                         >
-                          <Share2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <Share2 className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
                           <span>{t.study.shareClass}</span>
                         </Link>
                       </div>
 
-                      <label className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[var(--ink-soft)]">
+                      <label className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-soft)]">
                         <span>{tr(t.study.examLabelPrefix, { label: activeClass.examLabel })}</span>
                         <input
                           type="date"
                           value={activeClass.examDate ?? ""}
                           onChange={(e) => handleExamDateChange(activeClass.id, e.target.value)}
-                          className="min-h-[44px] rounded-xl border-2 border-[var(--line)] bg-[var(--paper)] px-2.5 text-xs text-[var(--ink)]"
+                          className="min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--paper)] px-2.5 text-xs text-[var(--ink)] focus:border-[var(--emerald)] focus:outline-none"
                         />
                       </label>
                     </div>
@@ -944,18 +944,18 @@ export function StudyClient({
                       value={newClassTitle}
                       onChange={(e) => setNewClassTitle(e.target.value)}
                       placeholder={t.study.newClassPlaceholder}
-                      className="min-h-[44px] w-full rounded-xl border-2 border-[var(--line)] bg-[var(--paper)] px-3 text-xs text-[var(--ink)]"
+                      className="min-h-[44px] w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--emerald)] focus:outline-none"
                     />
                     <div className="flex gap-2">
                       <input
                         type="date"
                         value={newClassDate}
                         onChange={(e) => setNewClassDate(e.target.value)}
-                        className="min-h-[44px] min-w-0 flex-1 rounded-xl border-2 border-[var(--line)] bg-[var(--paper)] px-2.5 text-xs text-[var(--ink)]"
+                        className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-2.5 text-xs text-[var(--ink)] focus:border-[var(--emerald)] focus:outline-none"
                       />
                       <button
                         type="submit"
-                        className="tactile-btn inline-flex min-h-[44px] items-center gap-1 rounded-xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] px-3 text-xs font-extrabold text-[var(--ink)]"
+                        className="tactile-btn inline-flex min-h-[44px] items-center gap-1 rounded-xl border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)]"
                       >
                         <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>{t.study.saveClass}</span>

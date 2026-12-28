@@ -22,11 +22,11 @@ export function LanguageSelector({ compact = false, className = "" }: LanguageSe
 
   return (
     <label
-      className={`tactile-btn flex min-h-[44px] min-w-0 items-center gap-2 rounded-xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-3 text-xs font-bold text-[var(--ink)] ${
+      className={`tactile-btn flex min-h-[44px] min-w-0 items-center gap-2 rounded-xl border-[var(--line)] bg-[var(--surface)]/70 px-3 text-xs font-normal text-[var(--ink-soft)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)] hover:text-[var(--ink)] ${
         compact ? "w-full" : ""
       } ${className}`}
     >
-      <PixelGlobeIcon className="h-4 w-4 shrink-0 text-[var(--cobalt)]" />
+      <PixelGlobeIcon className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" />
       {!compact && (
         <span className="sr-only">{t.common.languageLabel}</span>
       )}
@@ -35,7 +35,7 @@ export function LanguageSelector({ compact = false, className = "" }: LanguageSe
         value={locale}
         onChange={(e) => handleChange(e.target.value as Locale)}
         data-testid="language-selector"
-        className="min-h-[40px] min-w-0 flex-1 cursor-pointer bg-transparent pr-1 text-xs font-bold text-[var(--ink)] focus:outline-none"
+        className="min-h-[40px] min-w-0 flex-1 cursor-pointer bg-transparent pr-1 text-xs font-normal text-[var(--ink)] focus:outline-none"
       >
         {SUPPORTED_LOCALES.map((code) => (
           <option key={code} value={code} className="bg-[var(--surface)] text-[var(--ink)]">

@@ -51,8 +51,8 @@ export function ThemeToggle({ showLabel = false }: ThemeToggleProps) {
       type="button"
       onClick={toggle}
       aria-label={theme === "light" ? t.theme.activateDark : t.theme.activateLight}
-      className={`tactile-btn flex min-h-[44px] items-center justify-center rounded-xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--ink-soft)] ${
-        showLabel ? "w-full gap-2.5 px-3 text-xs font-bold" : "min-w-[44px] px-2"
+      className={`tactile-btn flex min-h-[44px] items-center justify-center rounded-xl border-[var(--line)] bg-[var(--surface)]/70 text-[var(--ink-soft)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)] hover:text-[var(--ink)] ${
+        showLabel ? "w-full gap-2 px-3 text-xs font-normal" : "min-w-[44px] px-2"
       }`}
     >
       {theme === "light" ? (
