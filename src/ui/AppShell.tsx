@@ -1,6 +1,5 @@
 "use client";
 
-import { Volume2, VolumeX, Zap } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -11,11 +10,14 @@ import { LanguageSelector } from "./LanguageSelector";
 import { MascotCompanion } from "./MascotCompanion";
 import { OnboardingModal } from "./OnboardingModal";
 import {
-  SketchBrandIcon,
-  SketchNavAccount,
-  SketchNavHome,
-  SketchNavStudy,
-} from "./SketchIcons";
+  PixelAccountIcon,
+  PixelBoltIcon,
+  PixelBrandIcon,
+  PixelHomeIcon,
+  PixelStudyIcon,
+  PixelVolumeOffIcon,
+  PixelVolumeOnIcon,
+} from "./PixelIcons";
 import { StreakBadge } from "./StreakBadge";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -44,9 +46,9 @@ const NAV_ITEMS: readonly NavItem[] = [
 ];
 
 function NavIcon({ itemKey, active }: { itemKey: NavItem["key"]; active: boolean }) {
-  if (itemKey === "home") return <SketchNavHome active={active} className="h-6 w-6 shrink-0" />;
-  if (itemKey === "study") return <SketchNavStudy active={active} className="h-6 w-6 shrink-0" />;
-  return <SketchNavAccount active={active} className="h-6 w-6 shrink-0" />;
+  if (itemKey === "home") return <PixelHomeIcon active={active} className="h-6 w-6 shrink-0" />;
+  if (itemKey === "study") return <PixelStudyIcon active={active} className="h-6 w-6 shrink-0" />;
+  return <PixelAccountIcon active={active} className="h-6 w-6 shrink-0" />;
 }
 
 interface AppShellProps {
@@ -109,7 +111,7 @@ export function AppShell({ children }: AppShellProps) {
             className="flex min-h-[44px] items-center justify-between gap-2 px-2 font-serif text-2xl font-bold tracking-tight text-[var(--ink)]"
           >
             <span className="flex items-center gap-2.5">
-              <SketchBrandIcon className="h-8 w-8 shrink-0" />
+              <PixelBrandIcon className="h-8 w-8 shrink-0" />
               <span>{t.common.brandName}</span>
             </span>
             <MascotCompanion mood="idle" size="sm" />
@@ -147,7 +149,7 @@ export function AppShell({ children }: AppShellProps) {
               freezeAvailable={hud.freezeAvailable}
             />
             <span className="inline-flex min-h-[34px] items-center gap-1 rounded-full border-2 border-[var(--amber)] bg-[var(--amber-soft)] px-2.5 py-0.5 font-mono text-xs font-extrabold text-[var(--amber-ink)]">
-              <Zap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <PixelBoltIcon className="h-3.5 w-3.5 shrink-0" />
               <span>
                 {hud.xp} {t.common.xpUnit}
               </span>
@@ -163,9 +165,9 @@ export function AppShell({ children }: AppShellProps) {
             className="tactile-btn flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-3 text-xs font-bold text-[var(--ink)]"
           >
             {hud.soundEnabled ? (
-              <Volume2 className="h-4 w-4 shrink-0 text-[var(--emerald-ink)]" aria-hidden="true" />
+              <PixelVolumeOnIcon className="h-4 w-4 shrink-0 text-[var(--emerald-ink)]" />
             ) : (
-              <VolumeX className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
+              <PixelVolumeOffIcon className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" />
             )}
             <span className="truncate">
               {hud.soundEnabled ? t.common.soundOn : t.common.soundOff}
@@ -184,7 +186,7 @@ export function AppShell({ children }: AppShellProps) {
             href="/"
             className="flex min-h-[44px] min-w-0 items-center gap-2 font-serif text-lg font-bold tracking-tight text-[var(--ink)] sm:text-xl"
           >
-            <SketchBrandIcon className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
+            <PixelBrandIcon className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
             <span className="truncate">{t.common.brandName}</span>
           </Link>
 
@@ -195,7 +197,7 @@ export function AppShell({ children }: AppShellProps) {
               freezeAvailable={hud.freezeAvailable}
             />
             <span className="hidden items-center gap-1 rounded-full border-2 border-[var(--amber)] bg-[var(--amber-soft)] px-2.5 py-0.5 font-mono text-xs font-extrabold text-[var(--amber-ink)] min-[360px]:inline-flex">
-              <Zap className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <PixelBoltIcon className="h-3.5 w-3.5 shrink-0" />
               <span>{hud.xp}</span>
             </span>
             <ThemeToggle />

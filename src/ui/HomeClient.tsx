@@ -324,7 +324,7 @@ export function HomeClient() {
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-xs font-extrabold text-[var(--emerald-ink)] hover:underline"
           >
             <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="whitespace-nowrap">
+            <span className="break-words">
               {tr(t.home.savedMaterialsCount, { count: savedMaterialsCount })}
             </span>
           </Link>

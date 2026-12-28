@@ -5,7 +5,7 @@ import { useI18n } from "@/i18n/context";
 import { loadLocalState } from "@/services/local-store";
 import { playSfx } from "@/services/sfx";
 import { MascotCompanion } from "./MascotCompanion";
-import { SketchCheckIcon, SketchFlameIcon } from "./SketchIcons";
+import { PixelCheckIcon, PixelFlameIcon } from "./PixelIcons";
 
 const ONBOARDING_KEY = "studenow:onboarded:v1";
 
@@ -118,9 +118,9 @@ export function OnboardingModal({ forceOpen = false, onCloseExternal }: Onboardi
         >
           {currentStyle.icon === "mascot" && <MascotCompanion mood="cheering" size="lg" />}
           {currentStyle.icon === "check" && (
-            <SketchCheckIcon className="h-10 w-10 text-[var(--cobalt-ink)] sm:h-11 sm:w-11" />
+            <PixelCheckIcon className="h-10 w-10 text-[var(--cobalt-ink)] sm:h-11 sm:w-11" />
           )}
-          {currentStyle.icon === "flame" && <SketchFlameIcon active className="h-11 w-11 sm:h-12 sm:w-12" />}
+          {currentStyle.icon === "flame" && <PixelFlameIcon active className="h-11 w-11 sm:h-12 sm:w-12" />}
         </div>
 
         <div className="mt-4 space-y-2 text-center sm:mt-5">

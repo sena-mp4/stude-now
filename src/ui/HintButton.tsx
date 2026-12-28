@@ -5,7 +5,7 @@ import { useI18n } from "@/i18n/context";
 import { loadLocalState } from "@/services/local-store";
 import { playSfx } from "@/services/sfx";
 import { MathText } from "./MathText";
-import { SketchHintIcon } from "./SketchIcons";
+import { PixelHintIcon } from "./PixelIcons";
 
 interface HintButtonProps {
   hint: string;
@@ -31,7 +31,7 @@ export function HintButton({ hint, hasLatex = false, locked = false }: HintButto
         }}
         className="tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-[var(--amber)] border-b-[var(--amber-dark)] bg-[var(--amber-soft)] px-4 py-2 text-sm font-extrabold text-[var(--amber-ink)]"
       >
-        <SketchHintIcon className="h-5 w-5 shrink-0" />
+        <PixelHintIcon className="h-5 w-5 shrink-0" />
         <span>{open ? t.quiz.hideHint : t.quiz.showHint}</span>
       </button>
 

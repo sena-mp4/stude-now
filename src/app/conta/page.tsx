@@ -3,16 +3,13 @@
 import {
   CheckCircle2,
   CreditCard,
-  Download,
   FileJson,
   FileText,
   HelpCircle,
   ShieldCheck,
-  Sparkles,
   Trash2,
   Volume2,
   VolumeX,
-  Zap,
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -36,7 +33,7 @@ import { getSupabaseBrowser } from "@/services/supabase-browser";
 import { AppShell } from "@/ui/AppShell";
 import { LanguageSelector } from "@/ui/LanguageSelector";
 import { OnboardingModal } from "@/ui/OnboardingModal";
-import { SketchBellIcon } from "@/ui/SketchIcons";
+import { PixelBellIcon, PixelBoltIcon, PixelDownloadIcon, PixelSparkIcon } from "@/ui/PixelIcons";
 import { StreakBadge } from "@/ui/StreakBadge";
 
 const MS_PER_DAY = 86_400_000;
@@ -477,7 +474,7 @@ export default function ContaPage() {
               </div>
               <div className="rounded-2xl border-2 border-[var(--amber)] bg-[var(--amber-soft)]/70 p-3 text-center">
                 <p className="inline-flex items-center justify-center gap-1 font-mono text-xl font-extrabold text-[var(--amber-ink)]">
-                  <Zap className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <PixelBoltIcon className="h-4 w-4 shrink-0" />
                   {xpTotal}
                 </p>
                 <p className="text-[11px] font-bold text-[var(--amber-ink)]">
@@ -490,7 +487,7 @@ export default function ContaPage() {
           <div className="flex flex-col justify-between gap-4 rounded-3xl border-2 border-[var(--plum)] bg-[var(--plum-soft)] p-5 shadow-[var(--shadow-card)]">
             <div className="space-y-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface)] px-3 py-1 text-xs font-extrabold text-[var(--plum-ink)]">
-                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <PixelSparkIcon className="h-3.5 w-3.5 shrink-0" />
                 {trick.title}
               </span>
               <p className="font-serif text-lg leading-snug text-[var(--ink)]">
@@ -575,7 +572,7 @@ export default function ContaPage() {
             onClick={handleEnablePush}
             className="tactile-btn flex min-h-[58px] items-center justify-center gap-2.5 rounded-2xl border-[var(--amber)] border-b-[var(--amber-dark)] bg-[var(--amber-soft)] px-4 py-3 text-sm font-extrabold text-[var(--ink)]"
           >
-            <SketchBellIcon className="h-6 w-6 shrink-0" />
+            <PixelBellIcon className="h-6 w-6 shrink-0" />
             <span>{t.account.reminders}</span>
           </button>
 
@@ -584,7 +581,7 @@ export default function ContaPage() {
             onClick={handleExportAnki}
             className="tactile-btn flex min-h-[58px] items-center justify-center gap-2 rounded-2xl border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--surface)] px-4 py-3 text-sm font-extrabold text-[var(--ink)]"
           >
-            <Download className="h-5 w-5 shrink-0 text-[var(--cobalt)]" aria-hidden="true" />
+            <PixelDownloadIcon className="h-5 w-5 shrink-0 text-[var(--cobalt)]" />
             <span>{t.account.exportAnki}</span>
           </button>
 
@@ -628,7 +625,7 @@ export default function ContaPage() {
             {planSummary && (
               <div
                 data-testid="account-plan-status"
-                className="rounded-2xl border-2 border-[var(--line)] bg-[var(--paper)] px-3.5 py-2 text-right"
+                className="rounded-2xl border-2 border-[var(--line)] bg-[var(--paper)] px-3.5 py-2 text-left sm:text-right"
               >
                 <p className="text-xs font-extrabold text-[var(--ink)]">{planSummary.label}</p>
                 <p className="text-[11px] font-medium text-[var(--ink-muted)]">

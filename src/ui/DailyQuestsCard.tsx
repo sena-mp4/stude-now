@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Target } from "lucide-react";
+import { PixelCheckIcon, PixelTargetIcon } from "./PixelIcons";
 import type { DailyQuest } from "@/domain/gamification";
 import { useI18n } from "@/i18n/context";
 
@@ -24,7 +24,7 @@ export function DailyQuestsCard({ quests }: DailyQuestsCardProps) {
     >
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-2 text-base font-extrabold text-[var(--ink)]">
-          <Target className="h-4 w-4 text-[var(--amber-dark)]" aria-hidden="true" />
+          <PixelTargetIcon className="h-4 w-4 text-[var(--amber-dark)]" />
           <span>{t.study.dailyQuestsTitle}</span>
         </span>
       </div>
@@ -48,7 +48,7 @@ export function DailyQuestsCard({ quests }: DailyQuestsCardProps) {
                 </span>
                 {quest.completed ? (
                   <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--emerald-soft)] px-2 py-0.5 text-[11px] font-extrabold text-[var(--emerald-ink)]">
-                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <PixelCheckIcon className="h-3.5 w-3.5" />
                     {t.gamification.quests.doneBadge}
                   </span>
                 ) : (

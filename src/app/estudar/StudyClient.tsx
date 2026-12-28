@@ -34,6 +34,8 @@ import { playSfx } from "@/services/sfx";
 import { fetchRemoteStudyData } from "@/services/sync";
 import { AppShell } from "@/ui/AppShell";
 import { DailyQuestsCard } from "@/ui/DailyQuestsCard";
+import { FlashcardDeck } from "@/ui/FlashcardDeck";
+import { PixelCardsIcon } from "@/ui/PixelIcons";
 import { QuizSession } from "@/ui/QuizSession";
 import { ReadinessRing } from "@/ui/ReadinessRing";
 
@@ -70,6 +72,7 @@ export function StudyClient({
   const { locale, t, tr } = useI18n();
   const [state, setState] = useState<LocalAppState | null>(null);
   const [activeSession, setActiveSession] = useState<ActiveQuizSession | null>(null);
+  const [studyMode, setStudyMode] = useState<"quiz" | "flashcards">("quiz");
   const [showFolderTools, setShowFolderTools] = useState(false);
   const [newClassTitle, setNewClassTitle] = useState("");
   const [newClassDate, setNewClassDate] = useState("");
@@ -346,25 +349,34 @@ export function StudyClient({
   if (state && activeSession) {
     return (
       <AppShell>
-        <QuizSession
-          queue={activeSession.queue}
-          state={state}
-          onStateChange={updateState}
-          sessionKey={activeSession.key}
-          hintsLocked={entitlements ? !entitlements.hints : false}
-          examDate={activeClass?.examDate}
-          examLabel={activeClass?.examLabel ?? "P1"}
-          errorsOnly={activeSession.errorsOnly}
-          onExit={() => setActiveSession(null)}
-          exitLabel={t.study.backToStudy}
-          onRestart={() =>
-            startBatch(
-              activeSession.queue,
-              activeSession.errorsOnly ? "errors" : "review",
-              activeSession.errorsOnly,
-            )
-          }
-        />
+        {studyMode === "flashcards" ? (
+          <FlashcardDeck
+            key={activeSession.key}
+            questions={activeSession.queue}
+            onExit={() => setActiveSession(null)}
+            exitLabel={t.study.backToStudy}
+          />
+        ) : (
+          <QuizSession
+            queue={activeSession.queue}
+            state={state}
+            onStateChange={updateState}
+            sessionKey={activeSession.key}
+            hintsLocked={entitlements ? !entitlements.hints : false}
+            examDate={activeClass?.examDate}
+            examLabel={activeClass?.examLabel ?? "P1"}
+            errorsOnly={activeSession.errorsOnly}
+            onExit={() => setActiveSession(null)}
+            exitLabel={t.study.backToStudy}
+            onRestart={() =>
+              startBatch(
+                activeSession.queue,
+                activeSession.errorsOnly ? "errors" : "review",
+                activeSession.errorsOnly,
+              )
+            }
+          />
+        )}
       </AppShell>
     );
   }
@@ -516,7 +528,7 @@ export function StudyClient({
           </section>
 
           {/* Right column: Readiness + Global Review + Daily Quests + Tools */}
-          <aside className="space-y-4 lg:col-span-5">
+          <aside className="order-first space-y-4 lg:order-last lg:col-span-5">
             <div className="space-y-4 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
               <div className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-2 text-lg font-extrabold text-[var(--ink)]">
@@ -533,6 +545,42 @@ export function StudyClient({
               <ReadinessRing percent={readiness.percent} label={readiness.label} size={74} />
 
               <div className="space-y-2.5 pt-1">
+                <div className="grid grid-cols-2 gap-2" role="group" aria-label={t.study.yourReviewTitle}>
+                  <button
+                    type="button"
+                    aria-pressed={studyMode === "quiz"}
+                    onClick={() => {
+                      playSfx("tap", loadLocalState().soundEnabled);
+                      setStudyMode("quiz");
+                    }}
+                    className={`tactile-btn flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl px-3 text-xs font-extrabold ${
+                      studyMode === "quiz"
+                        ? "border-[var(--emerald-bright)] border-b-[var(--emerald-dark)] bg-[var(--emerald-soft)] text-[var(--emerald-ink)]"
+                        : "border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] text-[var(--ink-soft)]"
+                    }`}
+                  >
+                    <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
+                    <span>Quiz</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={studyMode === "flashcards"}
+                    data-testid="study-mode-flashcards"
+                    onClick={() => {
+                      playSfx("tap", loadLocalState().soundEnabled);
+                      setStudyMode("flashcards");
+                    }}
+                    className={`tactile-btn flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl px-3 text-xs font-extrabold ${
+                      studyMode === "flashcards"
+                        ? "border-[var(--cobalt-accent)] border-b-[var(--cobalt-dark)] bg-[var(--cobalt-soft)] text-[var(--cobalt-ink)]"
+                        : "border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] text-[var(--ink-soft)]"
+                    }`}
+                  >
+                    <PixelCardsIcon className="h-3.5 w-3.5 shrink-0" />
+                    <span>Flashcards</span>
+                  </button>
+                </div>
+
                 {dueQueue.length > 0 ? (
                   <button
                     type="button"
@@ -619,7 +667,7 @@ export function StudyClient({
                         </Link>
                       </div>
 
-                      <label className="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--ink-soft)]">
+                      <label className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[var(--ink-soft)]">
                         <span>{tr(t.study.examLabelPrefix, { label: activeClass.examLabel })}</span>
                         <input
                           type="date"

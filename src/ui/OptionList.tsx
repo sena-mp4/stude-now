@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, X } from "lucide-react";
+import { PixelCheckIcon, PixelCrossIcon } from "./PixelIcons";
 import { useI18n } from "@/i18n/context";
 import { loadLocalState } from "@/services/local-store";
 import { playSfx } from "@/services/sfx";
@@ -73,7 +73,7 @@ export function OptionList({
             >
               {LETTERS[idx]}
             </span>
-            <span className="min-w-0 flex-1 break-words">
+            <span className="min-w-0 flex-1 overflow-x-auto break-words">
               <MathText text={opt} enableLatex={hasLatex} />
             </span>
             <span
@@ -83,16 +83,14 @@ export function OptionList({
               {idx + 1}
             </span>
             {revealed && isCorrect && (
-              <Check
-                className="h-5 w-5 shrink-0 text-[var(--emerald-ink)]"
-                aria-label={t.quiz.correctAria}
-              />
+              <span aria-label={t.quiz.correctAria} className="shrink-0 text-[var(--emerald-ink)]">
+                <PixelCheckIcon className="h-5 w-5" />
+              </span>
             )}
             {isWrongSelected && (
-              <X
-                className="h-5 w-5 shrink-0 text-[var(--coral-ink)]"
-                aria-label={t.quiz.incorrectAria}
-              />
+              <span aria-label={t.quiz.incorrectAria} className="shrink-0 text-[var(--coral-ink)]">
+                <PixelCrossIcon className="h-5 w-5" />
+              </span>
             )}
           </button>
         );

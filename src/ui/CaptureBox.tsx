@@ -1,6 +1,12 @@
 "use client";
 
-import { Camera, FileText, Mic, Square, Type } from "lucide-react";
+import {
+  PixelCameraIcon,
+  PixelMicIcon,
+  PixelNoteIcon,
+  PixelPdfIcon,
+  PixelStopIcon,
+} from "./PixelIcons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AreaId } from "@/config/areas";
 import type { StoredQuestion } from "@/domain/question";
@@ -535,16 +541,16 @@ export function CaptureBox({
       className="space-y-4 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-6"
     >
       <div
-        className="grid grid-cols-4 gap-2"
+        className="grid grid-cols-2 gap-2 sm:grid-cols-4"
         role="tablist"
         aria-label={t.capture.materialTypeAria}
       >
         {(
           [
-            { id: "nota", label: t.capture.tabs.nota, Icon: Type },
-            { id: "pdf", label: t.capture.tabs.pdf, Icon: FileText },
-            { id: "foto", label: t.capture.tabs.foto, Icon: Camera },
-            { id: "audio", label: t.capture.tabs.audio, Icon: Mic },
+            { id: "nota", label: t.capture.tabs.nota, Icon: PixelNoteIcon },
+            { id: "pdf", label: t.capture.tabs.pdf, Icon: PixelPdfIcon },
+            { id: "foto", label: t.capture.tabs.foto, Icon: PixelCameraIcon },
+            { id: "audio", label: t.capture.tabs.audio, Icon: PixelMicIcon },
           ] as const
         ).map(({ id, label, Icon }) => {
           const active = mode === id;
@@ -565,7 +571,7 @@ export function CaptureBox({
                   : "border-[var(--line)] border-b-[var(--line-strong)] bg-[var(--paper)] text-[var(--ink-soft)] hover:text-[var(--ink)]"
               }`}
             >
-              <Icon className="h-5 w-5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+              <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
               <span className="max-w-full truncate">{label}</span>
             </button>
           );
@@ -663,7 +669,7 @@ export function CaptureBox({
               onClick={() => playSfx("tap", loadLocalState().soundEnabled)}
               className="tactile-btn flex min-h-[124px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-dashed border-[var(--line-strong)] border-b-[var(--line-strong)] bg-[var(--paper)] px-4 py-6 text-center hover:border-[var(--cobalt-accent)] focus-within:border-[var(--cobalt-accent)] focus-within:outline focus-within:outline-2 focus-within:outline-[var(--cobalt-accent)]"
             >
-              <FileText className="h-8 w-8 text-[var(--emerald-ink)]" aria-hidden="true" />
+              <PixelPdfIcon className="h-8 w-8 text-[var(--emerald-ink)]" />
               <span className="text-sm font-extrabold text-[var(--ink)]">{t.capture.choosePdf}</span>
               <input
                 type="file"
@@ -684,12 +690,11 @@ export function CaptureBox({
               onClick={() => playSfx("tap", loadLocalState().soundEnabled)}
               className="tactile-btn flex min-h-[124px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-dashed border-[var(--line-strong)] border-b-[var(--line-strong)] bg-[var(--paper)] px-4 py-6 text-center hover:border-[var(--cobalt-accent)] focus-within:border-[var(--cobalt-accent)] focus-within:outline focus-within:outline-2 focus-within:outline-[var(--cobalt-accent)]"
             >
-              <Camera className="h-8 w-8 text-[var(--cobalt-ink)]" aria-hidden="true" />
+              <PixelCameraIcon className="h-8 w-8 text-[var(--cobalt-ink)]" />
               <span className="text-sm font-extrabold text-[var(--ink)]">{t.capture.photoPrompt}</span>
               <input
                 type="file"
                 accept="image/*"
-                capture="environment"
                 className="sr-only"
                 disabled={busy}
                 onChange={(e) => {
@@ -704,9 +709,12 @@ export function CaptureBox({
           {mode === "audio" && (
             <div className="space-y-2">
               {audioLocked ? (
-                <p className="rounded-2xl border-2 border-dashed border-[var(--line)] bg-[var(--paper)] px-4 py-4 text-center text-xs font-semibold text-[var(--ink-muted)]">
+                <a
+                  href="/conta#plans"
+                  className="tactile-btn flex min-h-[52px] w-full items-center justify-center rounded-2xl border-2 border-dashed border-[var(--line-strong)] bg-[var(--paper)] px-4 py-3 text-center text-xs font-extrabold text-[var(--cobalt-ink)] hover:border-[var(--cobalt-accent)]"
+                >
                   {t.capture.audioLocked}
-                </p>
+                </a>
               ) : (
                 <button
                   type="button"
@@ -720,12 +728,12 @@ export function CaptureBox({
                 >
                   {recording ? (
                     <>
-                      <Square className="h-5 w-5" aria-hidden="true" />
+                      <PixelStopIcon className="h-5 w-5" />
                       <span>{t.capture.stopRecording}</span>
                     </>
                   ) : (
                     <>
-                      <Mic className="h-5 w-5 text-[var(--coral)]" aria-hidden="true" />
+                      <PixelMicIcon className="h-5 w-5 text-[var(--coral)]" />
                       <span>{t.capture.recordAudio}</span>
                     </>
                   )}

@@ -1,8 +1,7 @@
 "use client";
 
-import { Snowflake } from "lucide-react";
 import { useI18n } from "@/i18n/context";
-import { SketchFlameIcon } from "./SketchIcons";
+import { PixelFlameIcon, PixelSnowflakeIcon } from "./PixelIcons";
 
 interface StreakBadgeProps {
   count: number;
@@ -24,7 +23,7 @@ export function StreakBadge({ count, freezeAvailable, compact = false }: StreakB
             : "border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)]"
         }`}
       >
-        <SketchFlameIcon active={active} className="h-4 w-4 shrink-0" />
+        <PixelFlameIcon active={active} className="h-4 w-4 shrink-0" />
         <span className="whitespace-nowrap">
           {count} {dayWord}
         </span>
@@ -41,11 +40,11 @@ export function StreakBadge({ count, freezeAvailable, compact = false }: StreakB
       }`}
     >
       <div className="flex items-center gap-2.5 text-base font-extrabold text-[var(--ink)]">
-        <SketchFlameIcon active={active} className="h-6 w-6 shrink-0" />
+        <PixelFlameIcon active={active} className="h-6 w-6 shrink-0" />
         <span>{tr(t.streak.daysInARow, { count, dayWord })}</span>
       </div>
       <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-soft)]">
-        <Snowflake className="h-3.5 w-3.5 shrink-0 text-[var(--cobalt)]" aria-hidden="true" />
+        <PixelSnowflakeIcon className="h-3.5 w-3.5 shrink-0 text-[var(--cobalt)]" />
         <span>{freezeAvailable ? t.streak.freezeReady : t.streak.freezeUsed}</span>
       </p>
     </div>

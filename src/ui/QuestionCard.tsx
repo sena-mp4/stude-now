@@ -11,7 +11,7 @@ import { HintButton } from "./HintButton";
 import { MascotCompanion } from "./MascotCompanion";
 import { MathText } from "./MathText";
 import { OptionList } from "./OptionList";
-import { SketchCheckIcon } from "./SketchIcons";
+import { PixelCheckIcon } from "./PixelIcons";
 import { SourceExcerpt } from "./SourceExcerpt";
 
 interface QuestionCardProps {
@@ -66,19 +66,29 @@ export function QuestionCard({
       if (!revealed && ev.key === "Enter" && selectedIndex !== null) {
         ev.preventDefault();
         submitAnswer(selectedIndex);
+        return;
+      }
+
+      if (revealed && previewDates && ev.key >= "1" && ev.key <= "4") {
+        const keys: FsrsRatingKey[] = ["errei", "dificil", "bom", "facil"];
+        const grade = keys[Number(ev.key) - 1];
+        if (grade) {
+          ev.preventDefault();
+          onRate(grade);
+        }
       }
     }
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [revealed, selectedIndex, submitAnswer]);
+  }, [onRate, previewDates, revealed, selectedIndex, submitAnswer]);
 
   const isCorrect = selectedIndex === question.correct_index;
 
   return (
     <article className="space-y-5">
       <div className="space-y-4 rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-7">
-        <span className="inline-block rounded-full bg-[var(--paper-elevated)] px-3 py-1 text-xs font-extrabold text-[var(--ink-soft)]">
+        <span className="inline-block max-w-full break-words rounded-full bg-[var(--paper-elevated)] px-3 py-1 text-xs font-extrabold text-[var(--ink-soft)]">
           {question.title_tag}
         </span>
 
@@ -116,7 +126,7 @@ export function QuestionCard({
           data-testid="confirm-answer"
           className="tactile-btn flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-2xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-6 py-3 text-base font-extrabold text-white disabled:cursor-not-allowed disabled:border-[var(--line)] disabled:bg-[var(--paper-elevated)] disabled:text-[var(--ink-muted)]"
         >
-          <SketchCheckIcon className="h-5 w-5" />
+          <PixelCheckIcon className="h-5 w-5" />
           <span>{t.quiz.confirm}</span>
         </button>
       )}

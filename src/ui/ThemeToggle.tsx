@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useI18n } from "@/i18n/context";
 import { loadLocalState } from "@/services/local-store";
 import { playSfx } from "@/services/sfx";
-import { SketchMoonIcon, SketchSunIcon } from "./SketchIcons";
+import { PixelMoonIcon, PixelSunIcon } from "./PixelIcons";
 
 const THEME_STORAGE_KEY = "caderno:theme";
 
@@ -56,9 +56,9 @@ export function ThemeToggle({ showLabel = false }: ThemeToggleProps) {
       }`}
     >
       {theme === "light" ? (
-        <SketchMoonIcon className="h-5 w-5 shrink-0" />
+        <PixelMoonIcon className="h-5 w-5 shrink-0" />
       ) : (
-        <SketchSunIcon className="h-5 w-5 shrink-0" />
+        <PixelSunIcon className="h-5 w-5 shrink-0" />
       )}
       {showLabel && (
         <span className="truncate">

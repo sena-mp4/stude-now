@@ -1,6 +1,12 @@
 "use client";
 
-import { ArrowLeft, Heart, RotateCcw, ShieldCheck, Zap } from "lucide-react";
+import {
+  PixelArrowLeftIcon,
+  PixelBoltIcon,
+  PixelHeartIcon,
+  PixelShieldIcon,
+} from "./PixelIcons";
+import { RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   deserializeCard,
@@ -293,8 +299,8 @@ export function QuizSession({
               }}
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2.5 text-xs font-extrabold text-[var(--ink-soft)] hover:bg-[var(--paper)] hover:text-[var(--ink)]"
             >
-              <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="max-w-[140px] truncate">{resolvedExitLabel}</span>
+              <PixelArrowLeftIcon className="h-4 w-4 shrink-0" />
+              <span className="truncate">{resolvedExitLabel}</span>
             </button>
           ) : (
             <span className="px-1 text-xs font-extrabold text-[var(--ink-soft)]">
@@ -317,10 +323,7 @@ export function QuizSession({
               title={t.quiz.heartsLabel}
               data-testid="focus-hearts"
             >
-              <Heart
-                className="animate-heart-pulse h-3.5 w-3.5 fill-current"
-                aria-hidden="true"
-              />
+              <PixelHeartIcon className="animate-heart-pulse h-3.5 w-3.5 shrink-0" />
               <span className="font-mono">{hearts}</span>
             </div>
           ) : (
@@ -328,13 +331,13 @@ export function QuizSession({
               className="inline-flex min-h-[36px] items-center gap-1 rounded-full border-2 border-[var(--cobalt)] bg-[var(--cobalt-soft)] px-2.5 py-1 text-[11px] font-extrabold text-[var(--cobalt-ink)]"
               data-testid="free-focus-badge"
             >
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{t.quiz.freeFocusMode}</span>
+              <PixelShieldIcon className="h-3.5 w-3.5 shrink-0" />
+              <span className="max-w-[120px] truncate sm:max-w-none">{t.quiz.freeFocusMode}</span>
             </div>
           )}
 
           <span className="inline-flex min-h-[36px] items-center gap-1 rounded-full border-2 border-[var(--amber)] bg-[var(--amber-soft)] px-2.5 py-1 font-mono text-xs font-extrabold text-[var(--amber-ink)]">
-            <Zap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <PixelBoltIcon className="h-3.5 w-3.5 shrink-0" />
             <span>+{sessionXp}</span>
           </span>
 
@@ -420,7 +423,7 @@ export function QuizSession({
           </div>
 
           {/* 3 Metric Mini-Cards */}
-          <div className="mx-auto grid max-w-md grid-cols-3 gap-2">
+          <div className="mx-auto grid max-w-md grid-cols-1 gap-2 min-[360px]:grid-cols-3">
             <div className="rounded-2xl border-2 border-[var(--amber)] bg-[var(--surface)] p-2.5">
               <p className="font-mono text-lg font-extrabold text-[var(--amber-ink)]">
                 +{sessionXp}

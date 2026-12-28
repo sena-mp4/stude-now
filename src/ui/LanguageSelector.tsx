@@ -1,6 +1,6 @@
 "use client";
 
-import { Globe } from "lucide-react";
+import { PixelGlobeIcon } from "./PixelIcons";
 import { LOCALE_META, SUPPORTED_LOCALES, type Locale } from "@/i18n";
 import { useI18n } from "@/i18n/context";
 import { loadLocalState } from "@/services/local-store";
@@ -26,7 +26,7 @@ export function LanguageSelector({ compact = false, className = "" }: LanguageSe
         compact ? "w-full" : ""
       } ${className}`}
     >
-      <Globe className="h-4 w-4 shrink-0 text-[var(--cobalt)]" aria-hidden="true" />
+      <PixelGlobeIcon className="h-4 w-4 shrink-0 text-[var(--cobalt)]" />
       {!compact && (
         <span className="sr-only">{t.common.languageLabel}</span>
       )}
