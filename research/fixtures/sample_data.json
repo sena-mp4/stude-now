@@ -1,0 +1,69 @@
+{
+  "pricing_markdown": {
+    "remnote": "# Pricing\nFree plan forever\nPro plan: $8/month billed annually\nPro Monthly: $10/month\nLife-long learner: $395 one-time\n",
+    "responde-ai": "# Planos\nPlano Mensal: R$ 49,90/mês\nPlano Anual: R$ 29,90/mês\nSemestral: R$ 37,90/mês\n"
+  },
+  "review_feeds": {
+    "quizlet-us": {
+      "feed": {
+        "entry": [
+          {
+            "id": {"label": "fx-rev-1"},
+            "im:rating": {"label": "2"},
+            "title": {"label": "Too expensive paywall"},
+            "content": {"label": "Wish there was a fair free trial. Paywall blocks study mode right before my exam and it is way too expensive."},
+            "im:version": {"label": "9.1.0"},
+            "updated": {"label": "2026-12-20T10:00:00-07:00"},
+            "author": {"name": {"label": "SHOULD_NOT_BE_STORED"}}
+          },
+          {
+            "id": {"label": "fx-rev-2"},
+            "im:rating": {"label": "1"},
+            "title": {"label": "Cannot export to Anki"},
+            "content": {"label": "App crashes on mobile and missing Anki CSV export plus spaced repetition before finals."},
+            "im:version": {"label": "9.1.0"},
+            "updated": {"label": "2026-12-21T11:00:00-07:00"}
+          },
+          {
+            "id": {"label": "fx-rev-3"},
+            "im:rating": {"label": "5"},
+            "title": {"label": "Solid app"},
+            "content": {"label": "Helps me review flashcards daily."},
+            "im:version": {"label": "9.1.0"},
+            "updated": {"label": "2026-12-22T12:00:00-07:00"}
+          }
+        ]
+      }
+    },
+    "passei-direto-br": {
+      "feed": {
+        "entry": [
+          {
+            "id": {"label": "fx-rev-4"},
+            "im:rating": {"label": "1"},
+            "title": {"label": "Muito caro e trava no celular"},
+            "content": {"label": "Não carrega o PDF da aula, demora demais e cobra assinatura cara antes de testar direito."},
+            "im:version": {"label": "10.2.0"},
+            "updated": {"label": "2026-12-23T09:00:00-07:00"}
+          },
+          {
+            "id": {"label": "fx-rev-5"},
+            "im:rating": {"label": "2"},
+            "title": {"label": "Queria revisar com a turma"},
+            "content": {"label": "Falta compartilhar flashcards com colegas da sala e exportar pro Anki."},
+            "im:version": {"label": "10.2.0"},
+            "updated": {"label": "2026-12-24T15:00:00-07:00"}
+          },
+          {
+            "id": {"label": "fx-rev-6"},
+            "im:rating": {"label": "3"},
+            "title": {"label": "Propaganda demais"},
+            "content": {"label": "Muitos anúncios e questões genéricas sem mostrar o trecho do material."},
+            "im:version": {"label": "10.2.0"},
+            "updated": {"label": "2026-12-25T16:00:00-07:00"}
+          }
+        ]
+      }
+    }
+  }
+}

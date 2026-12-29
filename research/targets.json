@@ -1,0 +1,205 @@
+{
+  "stude_now_plans_ref": "BR: R$ 14,90–R$ 149,90 | Global: $3.90–$39.90 | 17d trial livre",
+  "pricing_targets": [
+    {
+      "id": "remnote",
+      "name": "RemNote",
+      "market": "global",
+      "url": "https://www.remnote.com/pricing"
+    },
+    {
+      "id": "quizgecko",
+      "name": "Quizgecko",
+      "market": "global",
+      "url": "https://quizgecko.com/plans"
+    },
+    {
+      "id": "gizmo",
+      "name": "Gizmo",
+      "market": "global",
+      "url": "https://gizmo.ai/"
+    },
+    {
+      "id": "knowt",
+      "name": "Knowt",
+      "market": "global",
+      "url": "https://knowt.com/"
+    },
+    {
+      "id": "studyfetch",
+      "name": "StudyFetch",
+      "market": "global",
+      "url": "https://www.studyfetch.com/"
+    },
+    {
+      "id": "mindgrasp",
+      "name": "Mindgrasp",
+      "market": "global",
+      "url": "https://www.mindgrasp.ai/"
+    },
+    {
+      "id": "responde-ai",
+      "name": "Responde Aí",
+      "market": "br",
+      "url": "https://www.respondeai.com.br/planos"
+    },
+    {
+      "id": "estuda-com",
+      "name": "Estuda.com",
+      "market": "br",
+      "url": "https://app.estuda.com/planos"
+    }
+  ],
+  "review_targets": [
+    {
+      "id": "quizlet-us",
+      "name": "Quizlet",
+      "app_id": "546473125",
+      "country": "us",
+      "market": "global"
+    },
+    {
+      "id": "quizlet-br",
+      "name": "Quizlet BR",
+      "app_id": "546473125",
+      "country": "br",
+      "market": "br"
+    },
+    {
+      "id": "remnote-us",
+      "name": "RemNote",
+      "app_id": "1545429784",
+      "country": "us",
+      "market": "global"
+    },
+    {
+      "id": "knowt-us",
+      "name": "Knowt",
+      "app_id": "6463744184",
+      "country": "us",
+      "market": "global"
+    },
+    {
+      "id": "gizmo-us",
+      "name": "Gizmo",
+      "app_id": "1610516671",
+      "country": "us",
+      "market": "global"
+    },
+    {
+      "id": "ankimobile-us",
+      "name": "AnkiMobile",
+      "app_id": "373493387",
+      "country": "us",
+      "market": "global"
+    },
+    {
+      "id": "passei-direto-br",
+      "name": "Passei Direto",
+      "app_id": "734497233",
+      "country": "br",
+      "market": "br"
+    },
+    {
+      "id": "responde-ai-br",
+      "name": "Responde Aí",
+      "app_id": "1360368171",
+      "country": "br",
+      "market": "br"
+    },
+    {
+      "id": "qconcursos-br",
+      "name": "Qconcursos",
+      "app_id": "1470271696",
+      "country": "br",
+      "market": "br"
+    }
+  ],
+  "request_themes": [
+    {
+      "id": "pricing_paywall",
+      "label": "Paywall agressivo / preço / cancelamento",
+      "stude_angle": "Trial reverso de 17 dias sem cartão + Semana de Prova R$ 14,90 ($3.90) sem renovação automática.",
+      "keywords": [
+        "paywall", "expensive", "price", "pricing", "subscription", "charge", "charged",
+        "refund", "cancel", "cancelled", "billing", "money", "cost", "worth it", "free trial",
+        "caro", "preço", "preco", "cobrança", "cobranca", "cobrou", "assinatura", "cancelar",
+        "reembolso", "pagar", "pago", "limite", "bloqueado", "grana", "valor", "dinheiro"
+      ]
+    },
+    {
+      "id": "pdf_ai_quality",
+      "label": "Qualidade de PDF / slides / questões de IA",
+      "stude_angle": "Questões com trecho literal da fonte (source_excerpt) e justificativa da pegadinha.",
+      "keywords": [
+        "pdf", "slide", "slides", "document", "upload", "wrong answer", "inaccurate", "hallucinat",
+        "generic", "ai", "summary", "quiz", "question", "questions", "notes", "file",
+        "questão", "questao", "questões", "questoes", "gabarito", "errado", "errada", "resumo",
+        "arquivo", "material", "conteúdo", "conteudo", "prova", "exercício", "exercicio"
+      ]
+    },
+    {
+      "id": "spaced_repetition_fsrs",
+      "label": "Revisão espaçada / FSRS / retenção até a prova",
+      "stude_angle": "Agendamento nativo ts-fsrs + anel de prontidão com data da prova + lotes de 5 questões.",
+      "keywords": [
+        "spaced repetition", "fsrs", "flashcard", "flashcards", "forget", "memory", "review",
+        "exam", "midterm", "final", "streak", "study", "memoriz", "learn mode", "test mode",
+        "revisão", "revisao", "flashcard", "lembrar", "esquecer", "memória", "memoria",
+        "sequência", "sequencia", "disciplina", "estudar", "rotina", "retencao", "retenção"
+      ]
+    },
+    {
+      "id": "anki_export_sync",
+      "label": "Exportação Anki / sincronização / perda de dados",
+      "stude_angle": "Exportação CSV compatível com Anki grátis no navegador e dados salvos após soft wall.",
+      "keywords": [
+        "anki", "export", "csv", "import", "sync", "synced", "lost", "deleted", "backup",
+        "account", "progress", "deck", "decks",
+        "exportar", "importar", "sincroniza", "perdi", "sumiu", "apagou", "salva", "baralho"
+      ]
+    },
+    {
+      "id": "mobile_offline_perf",
+      "label": "Lentidão / travamentos / uso offline no celular",
+      "stude_angle": "PWA leve em Cloudflare Workers com resposta rápida e leitura limpa no celular.",
+      "keywords": [
+        "crash", "crashes", "crashing", "bug", "bugs", "glitch", "lag", "slow", "freeze",
+        "load", "loading", "offline", "broken", "stuck", "error", "update", "login",
+        "trava", "travando", "lento", "demora", "carrega", "erro", "bugou", "caiu",
+        "offline", "celular", "fechando", "abre", "funciona"
+      ]
+    },
+    {
+      "id": "ads_ux_friction",
+      "label": "Anúncios / cadastro obrigatório / UX confusa",
+      "stude_angle": "Regra dos 5 segundos sem login na capa, sem anúncios e estética editorial calma.",
+      "keywords": [
+        "ad", "ads", "pop up", "popup", "spam", "confusing", "cluttered", "interface", "ui",
+        "sign up", "signup", "forced", "annoying", "too many",
+        "anúncio", "anuncio", "propaganda", "confuso", "poluído", "poluido", "cadastro",
+        "propagandas", "chato", "complicado", "difícil de usar", "dificil de usar"
+      ]
+    },
+    {
+      "id": "audio_photo_capture",
+      "label": "Captura por áudio / foto de caderno / OCR",
+      "stude_angle": "CaptureBox única com foto comprimida em WebP, áudio curto, PDF e nota.",
+      "keywords": [
+        "audio", "record", "recording", "voice", "transcript", "photo", "picture", "camera",
+        "scan", "handwriting", "ocr", "image", "lecture", "whiteboard",
+        "áudio", "audio", "gravar", "gravação", "foto", "câmera", "camera", "caderno",
+        "lousa", "transcrição", "transcricao", "imagem", "aula"
+      ]
+    },
+    {
+      "id": "class_group_sharing",
+      "label": "Compartilhamento com turma / grupo de estudo",
+      "stude_angle": "Link /t/[share_slug] pronto para WhatsApp + cache SHA-256 compartilhado.",
+      "keywords": [
+        "share", "sharing", "group", "class", "classmate", "friends", "team", "collab",
+        "turma", "compartilhar", "grupo", "colega", "colegas", "sala", "amigos", "whatsapp"
+      ]
+    }
+  ]
+}

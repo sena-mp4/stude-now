@@ -1,0 +1,66 @@
+name: Research Monday Brief
+
+on:
+  schedule:
+    - cron: "0 10 * * 1" # Mondays 07:00 BRT (10:00 UTC)
+  workflow_dispatch:
+    inputs:
+      market:
+        description: "Market filter (all, global, br)"
+        required: false
+        default: "all"
+      with_gemini:
+        description: "Include optional Gemini executive synthesis"
+        type: boolean
+        required: false
+        default: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Restore research SQLite history
+        uses: actions/cache@v4
+        with:
+          path: research/output/research.db
+          key: research-db-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            research-db-${{ github.ref_name }}-
+
+      - name: Run research department pipeline
+        env:
+          PYTHONUTF8: "1"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: "gemini-3.5-flash-lite"
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_FROM_EMAIL: ${{ secrets.RESEND_FROM_EMAIL }}
+          RESEARCH_BRIEF_TO: ${{ secrets.RESEARCH_BRIEF_TO }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          ARGS="--market ${{ inputs.market || 'all' }}"
+          if [ "${{ inputs.with_gemini }}" = "true" ] && [ -n "$GEMINI_API_KEY" ]; then
+            ARGS="$ARGS --with-gemini"
+          fi
+          if [ -n "$RESEND_API_KEY" ] && [ -n "$RESEARCH_BRIEF_TO" ]; then
+            ARGS="$ARGS --send-email"
+          fi
+          uv run --project research python research/run_research.py $ARGS
+
+      - name: Upload Monday Brief artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: monday-brief-${{ github.run_id }}
+          path: |
+            research/output/briefs/*.md
+            research/output/runs/*.json
+          retention-days: 30

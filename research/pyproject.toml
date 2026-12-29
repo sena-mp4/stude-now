@@ -1,0 +1,9 @@
+[project]
+name = "stude-now-research"
+version = "0.1.0"
+description = "Read-only Research department automation for stude.now (pricing, reviews, requests, Monday Brief)"
+requires-python = ">=3.11"
+dependencies = [
+    "scrapling[rag]>=0.5.4",
+    "pydantic>=2.0",
+]

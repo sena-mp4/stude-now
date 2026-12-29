@@ -12,6 +12,8 @@
 /playwright-report
 /test-results
 /marketing/output
+/research/output
+/automations/output
 
 # env
 .env*
@@ -23,3 +25,6 @@
 *.log
 next-env.d.ts
 *.tsbuildinfo
+
+__pycache__/
+*.py[cod]

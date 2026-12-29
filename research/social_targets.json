@@ -1,0 +1,419 @@
+{
+  "project": "stude-now",
+  "market_note": "R$ 0 public social & market intelligence targets (zero PII, zero anti-bot bypass).",
+  "max_age_days_relevant": 365,
+  "max_dossier_bytes": 7800,
+  "x_accounts": [
+    {
+      "id": "x-remnote",
+      "name": "RemNote (X)",
+      "handle": "remnote",
+      "market": "global",
+      "status_ids": []
+    },
+    {
+      "id": "x-quizlet",
+      "name": "Quizlet (X)",
+      "handle": "quizlet",
+      "market": "global",
+      "status_ids": []
+    },
+    {
+      "id": "x-knowt",
+      "name": "Knowt (X)",
+      "handle": "getknowt",
+      "market": "global",
+      "status_ids": []
+    },
+    {
+      "id": "x-syndication-remnote",
+      "name": "RemNote (X syndication)",
+      "handle": "remnote",
+      "market": "global",
+      "method": "syndication"
+    }
+  ],
+  "hn_queries": [
+    {
+      "id": "hn-quizlet-alt",
+      "name": "HN: Quizlet alternatives",
+      "query": "quizlet alternative",
+      "mode": "search",
+      "tags": "(story,comment)",
+      "hits_per_page": 20,
+      "market": "global"
+    },
+    {
+      "id": "hn-quizlet-recent",
+      "name": "HN: Quizlet recent",
+      "query": "quizlet",
+      "mode": "search_by_date",
+      "tags": "(story,comment)",
+      "hits_per_page": 20,
+      "market": "global"
+    },
+    {
+      "id": "hn-flashcards-recent",
+      "name": "HN: Flashcards recent",
+      "query": "flashcards",
+      "mode": "search_by_date",
+      "tags": "(story,comment)",
+      "hits_per_page": 20,
+      "market": "global"
+    },
+    {
+      "id": "hn-spaced-rep-fsrs",
+      "name": "HN: Spaced repetition / FSRS",
+      "query": "fsrs flashcards",
+      "mode": "search",
+      "tags": "(story,comment)",
+      "hits_per_page": 15,
+      "market": "global"
+    },
+    {
+      "id": "hn-anki-paywall",
+      "name": "HN: Anki pain & alternatives",
+      "query": "anki alternative",
+      "mode": "search",
+      "tags": "(story,comment)",
+      "hits_per_page": 15,
+      "market": "global"
+    }
+  ],
+  "reddit_feeds": [
+    {
+      "id": "reddit-anki",
+      "name": "Reddit r/Anki",
+      "url": "https://www.reddit.com/r/Anki/new.json?limit=15",
+      "market": "global"
+    },
+    {
+      "id": "reddit-studytips",
+      "name": "Reddit r/studytips",
+      "url": "https://www.reddit.com/r/studytips/new.json?limit=15",
+      "market": "global"
+    },
+    {
+      "id": "reddit-enem",
+      "name": "Reddit r/enem",
+      "url": "https://www.reddit.com/r/enem/new.json?limit=15",
+      "market": "br"
+    }
+  ],
+  "producthunt_feeds": [
+    {
+      "id": "ph-education",
+      "name": "Product Hunt Education",
+      "url": "https://www.producthunt.com/feed?category=education",
+      "market": "global"
+    },
+    {
+      "id": "ph-all",
+      "name": "Product Hunt Latest",
+      "url": "https://www.producthunt.com/feed",
+      "market": "global"
+    }
+  ],
+  "discourse_forums": [
+    {
+      "id": "ankiweb-paywall",
+      "name": "AnkiWeb Forum (paywall/pricing)",
+      "base_url": "https://forums.ankiweb.net",
+      "query": "paywall",
+      "market": "global"
+    },
+    {
+      "id": "ankiweb-quizlet",
+      "name": "AnkiWeb Forum (quizlet/migration)",
+      "base_url": "https://forums.ankiweb.net",
+      "query": "quizlet",
+      "market": "global"
+    },
+    {
+      "id": "obsidian-flashcards",
+      "name": "Obsidian Forum (flashcards)",
+      "base_url": "https://forum.obsidian.md",
+      "query": "flashcards",
+      "market": "global"
+    }
+  ],
+  "devto_tags": [
+    {
+      "id": "devto-edtech",
+      "name": "DEV.to #edtech",
+      "tag": "edtech",
+      "per_page": 15,
+      "market": "global"
+    }
+  ],
+  "app_store_reviews": [
+    {
+      "id": "as-quizlet-us",
+      "name": "Quizlet",
+      "app_id": "546473125",
+      "country": "us",
+      "market": "global"
+    },
+    {
+      "id": "as-knowt-us",
+      "name": "Knowt",
+      "app_id": "6463744184",
+      "country": "us",
+      "market": "global"
+    },
+    {
+      "id": "as-passei-direto-br",
+      "name": "Passei Direto",
+      "app_id": "734497233",
+      "country": "br",
+      "market": "br"
+    },
+    {
+      "id": "as-quizlet-br",
+      "name": "Quizlet BR",
+      "app_id": "546473125",
+      "country": "br",
+      "market": "br"
+    }
+  ],
+  "relevance_terms": [
+    "quizlet",
+    "remnote",
+    "knowt",
+    "gizmo",
+    "ankimobile",
+    "ankihub",
+    "studyfetch",
+    "mindgrasp",
+    "passei direto",
+    "responde ai",
+    "responde aí",
+    "qconcursos",
+    "estuda.com",
+    "flashcard",
+    "flashcards",
+    "spaced repetition",
+    "revisão espaçada",
+    "revisao espacada",
+    "fsrs",
+    "anki",
+    "study app",
+    "app de estudo",
+    "enem",
+    "vestibular",
+    "concurso",
+    "exam prep",
+    "active recall",
+    "leitner",
+    "sm-2",
+    "pdf to quiz",
+    "quiz generator",
+    "study notes"
+  ],
+  "competitors": [
+    { "name": "Quizlet", "patterns": ["quizlet"] },
+    { "name": "Anki", "patterns": ["anki", "ankimobile", "ankihub", "ankiweb"] },
+    { "name": "RemNote", "patterns": ["remnote"] },
+    { "name": "Knowt", "patterns": ["knowt"] },
+    { "name": "Gizmo", "patterns": ["gizmo.ai", "gizmo app", "gizmo flashcard", "gizmo"] },
+    { "name": "StudyFetch", "patterns": ["studyfetch"] },
+    { "name": "Mindgrasp", "patterns": ["mindgrasp"] },
+    { "name": "Passei Direto", "patterns": ["passei direto"] },
+    { "name": "Responde Aí", "patterns": ["responde ai", "responde aí"] },
+    { "name": "Qconcursos", "patterns": ["qconcursos"] },
+    { "name": "Estuda.com", "patterns": ["estuda.com"] }
+  ],
+  "intent_keywords": [
+    "alternative",
+    "alternatives",
+    "alternativa",
+    "switch",
+    "switching",
+    "switched",
+    "migrate",
+    "migration",
+    "trocar",
+    "mudar",
+    "looking for",
+    "recommend",
+    "recommendation",
+    "procurando",
+    "indica",
+    "recomenda",
+    "replacing",
+    "replace",
+    "better than",
+    "melhor que",
+    "worth paying",
+    "not worth",
+    "vale a pena",
+    "não vale",
+    "nao vale",
+    "willing to pay",
+    "cancel",
+    "cancelled",
+    "canceling",
+    "cancelar",
+    "cancelei",
+    "refund",
+    "reembolso",
+    "leaving",
+    "quit",
+    "ditched",
+    "moved from",
+    "going back to",
+    "uninstall",
+    "desinstalei",
+    "fujam",
+    "unless you pay",
+    "have to pay",
+    "got pay",
+    "got to pay",
+    "vs ",
+    "show hn",
+    "export to anki",
+    "exportar pro anki",
+    "free trial"
+  ],
+  "pain_keywords": [
+    "paywall",
+    "paywalled",
+    "expensive",
+    "overpriced",
+    "price hike",
+    "pricing",
+    "subscription",
+    "subscription fatigue",
+    "charge",
+    "charged",
+    "money hungry",
+    "greedy",
+    "greed",
+    "scam",
+    "roubo",
+    "absurdo",
+    "caro",
+    "cobrança",
+    "cobranca",
+    "cobrou",
+    "limite",
+    "bloqueado",
+    "tranca",
+    "ads",
+    "ad",
+    "adds",
+    "popup",
+    "anúncio",
+    "anuncio",
+    "propaganda",
+    "crash",
+    "crashes",
+    "bug",
+    "buggy",
+    "glitchy",
+    "slow",
+    "trava",
+    "travando",
+    "lento",
+    "hallucinat",
+    "wrong answer",
+    "generic",
+    "gabarito errado",
+    "lost",
+    "deleted",
+    "sync",
+    "perdi",
+    "sumiu",
+    "apagou",
+    "cluttered",
+    "confusing",
+    "forced",
+    "cadastro",
+    "annoying",
+    "hate",
+    "terrible",
+    "horrível",
+    "horrivel",
+    "useless",
+    "sucks",
+    "cannibalized",
+    "locked",
+    "ruined",
+    "worst",
+    "lixo",
+    "frustrat",
+    "pain",
+    "missing",
+    "broken"
+  ],
+  "timing_keywords": [
+    "exam",
+    "exams",
+    "midterm",
+    "midterms",
+    "final",
+    "finals",
+    "sat",
+    "mcat",
+    "usmle",
+    "enem",
+    "vestibular",
+    "concurso",
+    "prova",
+    "provas",
+    "semana de prova",
+    "launch",
+    "launched",
+    "update",
+    "new update",
+    "atualização",
+    "atualizacao",
+    "2026",
+    "2027",
+    "semester",
+    "semestre",
+    "med school",
+    "faculdade",
+    "college",
+    "price increase",
+    "new pricing"
+  ],
+  "theme_rules": [
+    {
+      "id": "pricing_paywall",
+      "label": "Paywall agressivo / preço",
+      "stude_angle": "Trial reverso 17d sem cartão + Semana de Prova R$ 14,90 ($3.90) sem renovação automática.",
+      "keywords": ["paywall", "expensive", "price", "pricing", "subscription", "charge", "charged", "refund", "cancel", "caro", "cobrança", "cobranca", "cobrou", "reembolso", "pagar", "locked", "tranca", "cannibalized", "overpriced"]
+    },
+    {
+      "id": "anki_export_sync",
+      "label": "Exportação Anki / sync / perda de dados",
+      "stude_angle": "Exportação CSV compatível com Anki grátis no navegador e dados preservados após soft wall.",
+      "keywords": ["anki", "export", "csv", "import", "sync", "lost", "deleted", "backup", "migrate", "migration", "exportar", "perdi", "sumiu", "apagou"]
+    },
+    {
+      "id": "spaced_repetition_fsrs",
+      "label": "Revisão espaçada / FSRS",
+      "stude_angle": "Agendamento nativo ts-fsrs + anel de prontidão com data da prova.",
+      "keywords": ["fsrs", "spaced repetition", "flashcard", "flashcards", "active recall", "sm-2", "leitner", "forget", "retention", "revisão", "revisao", "lembrar"]
+    },
+    {
+      "id": "pdf_ai_quality",
+      "label": "Qualidade PDF / questões de IA",
+      "stude_angle": "Questões com trecho literal da fonte (source_excerpt) e justificativa da pegadinha.",
+      "keywords": ["pdf", "slide", "hallucinat", "wrong answer", "generic", "quiz generator", "pdf to quiz", "questão", "questao", "resumo", "gabarito", "ai"]
+    },
+    {
+      "id": "mobile_offline_perf",
+      "label": "Lentidão / bugs / mobile",
+      "stude_angle": "PWA leve em Cloudflare Workers com leitura limpa no celular.",
+      "keywords": ["crash", "bug", "buggy", "glitchy", "slow", "freeze", "offline", "mobile", "trava", "travando", "lento", "demora", "carrega"]
+    },
+    {
+      "id": "ads_ux_friction",
+      "label": "Anúncios / cadastro / UX confusa",
+      "stude_angle": "Regra dos 5 segundos sem login na capa, zero anúncios e estética editorial calma.",
+      "keywords": ["ad", "ads", "popup", "spam", "cluttered", "confusing", "sign up", "signup", "forced", "anúncio", "anuncio", "propaganda", "cadastro"]
+    }
+  ]
+}
