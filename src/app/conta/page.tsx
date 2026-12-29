@@ -25,6 +25,7 @@ import {
   type CommitmentTargetDays,
 } from "@/domain/commitment";
 import { computeLevel } from "@/domain/gamification";
+import { DEFAULT_REMINDER_PREFS, type ReminderPrefs } from "@/domain/retention";
 import { getEntitlements } from "@/domain/trial";
 import { useI18n } from "@/i18n/context";
 import { getLocalizedDemoQuestions } from "@/i18n/demo-bank";
@@ -335,6 +336,21 @@ export default function ContaPage() {
       }),
       tone: "success",
     });
+  }
+
+  function handleReminderPrefsChange(patch: Partial<ReminderPrefs>) {
+    const current = state ?? loadLocalState();
+    playSfx("tap", current.soundEnabled);
+    const nextState: LocalAppState = {
+      ...current,
+      reminderPrefs: {
+        ...DEFAULT_REMINDER_PREFS,
+        ...current.reminderPrefs,
+        ...patch,
+      },
+    };
+    setState(nextState);
+    saveLocalState(nextState);
   }
 
   async function handleVerifyPayment() {
@@ -731,6 +747,115 @@ export default function ContaPage() {
             {pushMessage}
           </p>
         )}
+
+        {/* Smart Reminders Preferences (local-first, zero cloud tracking) */}
+        <section
+          data-testid="smart-reminders-card"
+          className="notebook-card space-y-4 rounded-2xl p-5 sm:p-6"
+        >
+          <div className="space-y-1">
+            <h2 className="text-base font-medium text-[var(--ink)]">
+              {t.retention.prefsTitle}
+            </h2>
+            <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
+              {t.retention.prefsSubtitle}
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <label className="flex flex-wrap items-center justify-between gap-3 text-xs font-medium text-[var(--ink)]">
+              <span>{t.retention.preferredHourLabel}</span>
+              <select
+                data-testid="reminder-hour-select"
+                value={state?.reminderPrefs.reminderHour ?? DEFAULT_REMINDER_PREFS.reminderHour}
+                onChange={(e) =>
+                  handleReminderPrefsChange({
+                    reminderHour: Number(e.target.value),
+                  })
+                }
+                className="code-slashed min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 font-mono text-xs text-[var(--ink)] focus:border-[var(--emerald)] focus:outline-none"
+              >
+                {Array.from({ length: 15 }, (_, idx) => idx + 7).map((hour) => (
+                  <option key={hour} value={hour}>
+                    {String(hour).padStart(2, "0")}:00
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <div className="flex items-center justify-between gap-3 border-t border-[var(--line)] pt-3">
+              <span className="text-xs font-medium text-[var(--ink)]">
+                {t.retention.quietHoursLabel}
+              </span>
+              <button
+                type="button"
+                role="switch"
+                data-testid="quiet-hours-toggle"
+                aria-checked={
+                  state?.reminderPrefs.quietHoursEnabled ??
+                  DEFAULT_REMINDER_PREFS.quietHoursEnabled
+                }
+                onClick={() =>
+                  handleReminderPrefsChange({
+                    quietHoursEnabled: !(
+                      state?.reminderPrefs.quietHoursEnabled ??
+                      DEFAULT_REMINDER_PREFS.quietHoursEnabled
+                    ),
+                  })
+                }
+                className={`relative inline-flex min-h-[44px] min-w-[56px] shrink-0 items-center justify-center rounded-xl border px-2 transition-colors ${
+                  (state?.reminderPrefs.quietHoursEnabled ??
+                    DEFAULT_REMINDER_PREFS.quietHoursEnabled)
+                    ? "border-[var(--emerald)] bg-[var(--emerald-soft)] text-[var(--emerald-ink)]"
+                    : "border-[var(--line)] bg-[var(--paper)] text-[var(--ink-muted)]"
+                }`}
+              >
+                <span className="font-mono text-[11px] font-medium">
+                  {(state?.reminderPrefs.quietHoursEnabled ??
+                    DEFAULT_REMINDER_PREFS.quietHoursEnabled)
+                    ? t.common.active
+                    : t.common.inactive}
+                </span>
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 border-t border-[var(--line)] pt-3">
+              <span className="text-xs font-medium text-[var(--ink)]">
+                {t.retention.smartSchedulingLabel}
+              </span>
+              <button
+                type="button"
+                role="switch"
+                data-testid="smart-scheduling-toggle"
+                aria-checked={
+                  state?.reminderPrefs.smartScheduling ??
+                  DEFAULT_REMINDER_PREFS.smartScheduling
+                }
+                onClick={() =>
+                  handleReminderPrefsChange({
+                    smartScheduling: !(
+                      state?.reminderPrefs.smartScheduling ??
+                      DEFAULT_REMINDER_PREFS.smartScheduling
+                    ),
+                  })
+                }
+                className={`relative inline-flex min-h-[44px] min-w-[56px] shrink-0 items-center justify-center rounded-xl border px-2 transition-colors ${
+                  (state?.reminderPrefs.smartScheduling ??
+                    DEFAULT_REMINDER_PREFS.smartScheduling)
+                    ? "border-[var(--emerald)] bg-[var(--emerald-soft)] text-[var(--emerald-ink)]"
+                    : "border-[var(--line)] bg-[var(--paper)] text-[var(--ink-muted)]"
+                }`}
+              >
+                <span className="font-mono text-[11px] font-medium">
+                  {(state?.reminderPrefs.smartScheduling ??
+                    DEFAULT_REMINDER_PREFS.smartScheduling)
+                    ? t.common.active
+                    : t.common.inactive}
+                </span>
+              </button>
+            </div>
+          </div>
+        </section>
 
         {/* Plans: Strictly Cheapest -> Most Expensive */}
         <section className="notebook-card space-y-4 rounded-2xl p-5 sm:p-6">

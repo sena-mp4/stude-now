@@ -71,6 +71,12 @@ describe("i18n dictionaries (10 locales)", () => {
   it("contains all 10 expected locales in SUPPORTED_LOCALES, LOCALE_META, and DICTIONARIES", () => {
     expect(SUPPORTED_LOCALES).toEqual(EXPECTED_LOCALES);
     expect(DEFAULT_LOCALE).toBe("pt-BR");
+    expect(DICTIONARIES["pt-BR"].commitment.nextMilestoneSingular).toBe(
+      "Próximo marco: {days} dia",
+    );
+    expect(DICTIONARIES["en"].commitment.nextMilestoneSingular).toBe(
+      "Next milestone: {days} day",
+    );
     for (const locale of EXPECTED_LOCALES) {
       expect(DICTIONARIES[locale]).toBeDefined();
       expect(LOCALE_META[locale]).toBeDefined();

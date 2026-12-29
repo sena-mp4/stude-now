@@ -9,6 +9,11 @@ import {
   syncQuestsForDay,
   type DailyQuest,
 } from "@/domain/gamification";
+import {
+  DEFAULT_REMINDER_PREFS,
+  normalizeReminderPrefs,
+  type ReminderPrefs,
+} from "@/domain/retention";
 import type { StoredQuestion } from "@/domain/question";
 import type { SerializedCard } from "@/domain/fsrs";
 import { emptyStreakState, toDayKey, type StreakState } from "@/domain/streak";
@@ -86,6 +91,7 @@ export interface LocalAppState {
   soundEnabled: boolean;
   questsDate: string;
   quests: DailyQuest[];
+  reminderPrefs: ReminderPrefs;
 }
 
 export interface StorageLike {
@@ -131,6 +137,7 @@ export function createDefaultState(now: Date = new Date()): LocalAppState {
     soundEnabled: true,
     questsDate: toDayKey(now),
     quests: createDefaultQuests(now),
+    reminderPrefs: { ...DEFAULT_REMINDER_PREFS, studyHoursHistory: [] },
   };
 }
 
@@ -179,6 +186,7 @@ export function loadLocalState(
         : null;
     const soundEnabled =
       typeof parsed.soundEnabled === "boolean" ? parsed.soundEnabled : fallback.soundEnabled;
+    const reminderPrefs = normalizeReminderPrefs(parsed.reminderPrefs);
 
     return {
       ...fallback,
@@ -200,6 +208,7 @@ export function loadLocalState(
       soundEnabled,
       questsDate: syncedQuests.questsDate,
       quests: syncedQuests.quests,
+      reminderPrefs,
     };
   } catch {
     return fallback;

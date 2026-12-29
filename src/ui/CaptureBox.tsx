@@ -479,7 +479,7 @@ export function CaptureBox({
   return (
     <section
       onFocus={() => warmTurnstile(turnstileHostRef.current)}
-      className="notebook-card relative overflow-hidden space-y-4 rounded-2xl p-5 sm:p-6"
+      className="notebook-card relative isolate z-0 overflow-hidden space-y-4 rounded-2xl p-5 sm:p-6"
     >
       <span
         className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[var(--emerald)]/60"
@@ -556,9 +556,9 @@ export function CaptureBox({
                     void handleNoteSubmit();
                   }
                 }}
-                rows={7}
+                rows={5}
                 placeholder={t.capture.notePlaceholder}
-                className="w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] p-4 text-[15px] leading-relaxed text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--emerald)] focus:outline-none"
+                className="min-h-[132px] w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] p-4 text-[15px] leading-relaxed text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--emerald)] focus:outline-none sm:min-h-[184px]"
               />
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
@@ -719,7 +719,11 @@ export function CaptureBox({
       )}
 
       {isTurnstileEnabled() && (
-        <div ref={turnstileHostRef} className="flex justify-center empty:hidden" />
+        <div
+          ref={turnstileHostRef}
+          data-testid="turnstile-host"
+          className="relative z-0 flex w-full max-w-full justify-center overflow-hidden empty:hidden"
+        />
       )}
 
       {status && (

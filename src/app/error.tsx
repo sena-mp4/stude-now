@@ -17,7 +17,7 @@ export default function AppErrorBoundary({ error, reset }: ErrorBoundaryProps) {
   return (
     <main
       role="alert"
-      className="flex min-h-[100dvh] items-center justify-center bg-[var(--paper)] px-5 py-10 text-[var(--ink)]"
+      className="flex min-h-[100svh] items-center justify-center bg-[var(--paper)] px-5 py-10 text-[var(--ink)]"
     >
       <div className="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
         <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--coral-soft)] text-[var(--coral-ink)]">

@@ -1,6 +1,6 @@
 {
   "brand": "stude.now",
-  "appUrl": "https://estudo-sistema.estudo-sistema.workers.dev",
+  "appUrl": "https://stude-now.estudo-sistema.workers.dev",
   "personaAccounts": [
     { "id": "acc-01", "persona": "Rotina de Medicina / Ciclos Clínicos", "niche": "medicina", "platformPriority": ["tiktok", "instagram"] },
     { "id": "acc-02", "persona": "Calouro de Direito / OAB & P1", "niche": "direito", "platformPriority": ["tiktok", "instagram"] },
@@ -161,6 +161,32 @@
         "amber": "#E59008",
         "floodWord": "5 questões em 8s",
         "ctaLine": "testa grátis em stude.now"
+      }
+    },
+    {
+      "id": "var-05-tactical-recon-d3",
+      "template": "template-base.html",
+      "variables": {
+        "hookTop": "semana de prova · d-3",
+        "hookBottom": "80 páginas -> 0 pendentes",
+        "accent": "#158A43",
+        "paper": "#FBF8F1",
+        "ink": "#1F1D1A",
+        "floodWord": "4 fases: pdf -> revisão",
+        "ctaLine": "testa grátis no stude.now"
+      }
+    },
+    {
+      "id": "var-06-before-after-polish",
+      "template": "template-base.html",
+      "variables": {
+        "hookTop": "antes: reler 30 páginas",
+        "hookBottom": "depois: 5 questões na hora",
+        "accent": "#225DA0",
+        "paper": "#FBF8F1",
+        "ink": "#1F1D1A",
+        "floodWord": "compara em 30 segundos",
+        "ctaLine": "comenta PROVA pro link"
       }
     }
   ],
@@ -692,21 +718,21 @@
       "triggerPlatform": "Instagram / TikTok Comentários",
       "draftOnly": true,
       "replyPublic": "Te mandei o link direto no direct!",
-      "replyDm": "Oi! Aqui está o link direto do stude.now: https://estudo-sistema.estudo-sistema.workers.dev — dá pra colar um resumo, PDF ou foto da lousa e testar 5 questões na hora sem precisar criar conta antes."
+      "replyDm": "Oi! Aqui está o link direto do stude.now: https://stude-now.estudo-sistema.workers.dev — dá pra colar um resumo, PDF ou foto da lousa e testar 5 questões na hora sem precisar criar conta antes."
     },
     {
       "keyword": "ESTUDO",
       "triggerPlatform": "Instagram / TikTok Comentários",
       "draftOnly": true,
       "replyPublic": "Mandei no seu direct agora!",
-      "replyDm": "Oi! Esse é o link do stude.now que mostrei no vídeo: https://estudo-sistema.estudo-sistema.workers.dev — joga seu próximo PDF ou anotação lá e me conta quantas você acertou de primeira."
+      "replyDm": "Oi! Esse é o link do stude.now que mostrei no vídeo: https://stude-now.estudo-sistema.workers.dev — joga seu próximo PDF ou anotação lá e me conta quantas você acertou de primeira."
     },
     {
       "keyword": "TURMA",
       "triggerPlatform": "Instagram / TikTok Comentários",
       "draftOnly": true,
       "replyPublic": "Enviei os detalhes da turma no seu direct!",
-      "replyDm": "Oi! No plano Turma do stude.now você sobe o material uma vez e manda 1 link no WhatsApp pra até 50 alunos responderem as mesmas questões. Dá pra testar grátis por 17 dias em https://estudo-sistema.estudo-sistema.workers.dev/conta"
+      "replyDm": "Oi! No plano Turma do stude.now você sobe o material uma vez e manda 1 link no WhatsApp pra até 50 alunos responderem as mesmas questões. Dá pra testar grátis por 17 dias em https://stude-now.estudo-sistema.workers.dev/conta"
     }
   ]
 }

@@ -34,3 +34,24 @@ Sempre que o usuário enviar novos exemplos de design no chat ou pedir para refi
    - Regras base de CSS (`html`, `body`, `a`) sempre dentro de `@layer base` em `src/app/globals.css` para não sobrescrever utilitários Tailwind.
    - Mascote original **Brio** e ícones próprios (zero IP/ativos de terceiros).
 4. Registre abaixo, se útil, quais referências foram aplicadas ou descartadas e por quê.
+
+## Referências registradas (2026-12-29)
+
+### `motion-ui-duolingo-kinetic-ref1.mp4` (`@rocky_animates`)
+
+- **Especificações:** 21,50s, 576×1024, 30 fps (0,77 MB).
+- **Papel:** referência de motion para UI e vídeos curtos (HyperFrames).
+- **O que aproveitar:** pílula flutuante `GOAL REACHED` com rolagem de contador, nós de marco em sequência, flash em tela cheia verde-esmeralda com ícone de confirmação, card 3D de marco de sequência e indicador de digitação (`...`) se transformando em pilha de mensagens com efeito elástico.
+- **Limite de escopo:** o quadro de leaderboard serve apenas como referência de movimento. O `stude.now` v1 não tem ranking global.
+
+### `retention-smart-notifications-ref2.mp4` (`@angusthenontechnical`)
+
+- **Especificações:** 68,22s, 576×1024, 30 fps (6,98 MB).
+- **Avaliação das 5 ideias do vídeo:**
+  - **Adotadas (R$ 0, local-first, LGPD):**
+    1. Mapa local de interesse, fraqueza e horário habitual (`src/domain/retention.ts`).
+    2. Card contextual de próximo passo único em `/estudar` (`StudyNudgeCard`), com dispensa por 24h e cancelamento automático ao bater a meta do dia.
+    3. Preferências de lembretes inteligentes em `/conta` (horário preferido, horário silencioso `22h–7h` e agendamento inteligente).
+  - **Descartadas intencionalmente:**
+    - Rastreamento em nuvem com PostHog e chamada de LLM por clique: adicionam custo, peso e atrito com LGPD. A lógica local resolve o mesmo problema sem API.
+    - Bot de pareamento em Discord: fora do escopo v1. `/t/[share_slug]` e compartilhamento via WhatsApp já cobrem estudo em turma.

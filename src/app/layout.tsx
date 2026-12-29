@@ -18,12 +18,21 @@ export const metadata: Metadata = {
     title: "stude.now — Estude com seu material",
     description:
       "Transforme PDFs, fotos, áudios e anotações em questões curtas e revise com FSRS.",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "stude.now — Estude com seu material",
+      },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "stude.now — Estude com seu material",
     description:
       "Transforme PDFs, fotos, áudios e anotações em questões curtas e revise com FSRS.",
+    images: ["/og-image.png"],
   },
 };
 
@@ -44,7 +53,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt-BR">
-      <body className="min-h-dvh bg-[var(--paper)] text-[var(--ink)]">
+      <body className="min-h-svh bg-[var(--paper)] text-[var(--ink)]">
         <ServiceWorkerRegister />
         <I18nProvider>{children}</I18nProvider>
       </body>

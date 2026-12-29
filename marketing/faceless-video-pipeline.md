@@ -48,7 +48,7 @@ node marketing/automations/generate-faceless-scripts.mjs --write --id=retro-cram
 
 ## 3. Etapa 2 — Captura real do `stude.now` (sem mocks falsos)
 
-1. Abrir `https://estudo-sistema.estudo-sistema.workers.dev` (ou servidor local `npm run dev`) em viewport mobile `390×844` ou desktop reduzido sem barra lateral de navegação poluída.
+1. Abrir `https://stude-now.estudo-sistema.workers.dev` (ou servidor local `npm run dev`) em viewport mobile `390×844` ou desktop reduzido sem barra lateral de navegação poluída.
 2. Selecionar no topo de `/conta` (ou seletor de idioma) o mesmo código de idioma do vídeo (`pt-BR`, `en`, `ja`, etc.) para que botões (`Nota | PDF | Foto | Áudio`) e feedback batam 1:1 com a legenda.
 3. Usar exclusivamente PDFs ou anotações fictícias de aula (nunca dados reais de pacientes ou colegas).
 4. Gravar o momento exato da `CaptureBox` gerando as 5 questões + correção da primeira alternativa em 1 clipe curto de 5–8 segundos.

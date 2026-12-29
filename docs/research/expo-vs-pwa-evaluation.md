@@ -10,7 +10,7 @@
 ## 1. Retrato Técnico do `stude.now` Hoje (Evidência Observada)
 
 Inspeção direta do repositório `c:\Users\casa\Desktop\projeto\estudo-sistema`:
-- **Stack Web / Edge:** `vinext` (`^1.4.9`), `@vinext/cloudflare` (`^1.5.1`), React, Tailwind CSS v4, Zod (`^4.6.7`), publicado em Cloudflare Workers (`https://estudo-sistema.estudo-sistema.workers.dev`) com Worker de Cron separado (`estudo-sistema-cron`).
+- **Stack Web / Edge:** `vinext` (`^1.4.9`), `@vinext/cloudflare` (`^1.5.1`), React, Tailwind CSS v4, Zod (`^4.6.7`), publicado em Cloudflare Workers (`https://stude-now.estudo-sistema.workers.dev`) com Worker de Cron separado (`estudo-sistema-cron`).
 - **Extração de PDF no cliente (`src/services/pdf.ts`):** Usa `pdfjs-dist` (`^6.5.438`) com worker `/pdf.worker.min.mjs` no navegador (até 40 páginas).
 - **Fórmulas matemáticas (`src/ui/MathText.tsx`):** Renderiza `$...$` inline com `katex.renderToString()` em HTML.
 - **Repetição espaçada (`src/domain/fsrs.ts`):** Wrapper TypeScript puro sobre `ts-fsrs` (`^6.0.1`), sem dependência de DOM. O mesmo vale para `question.ts`, `readiness.ts`, `streak.ts`, `trial.ts`, `anki.ts` e `sanitize.ts`.

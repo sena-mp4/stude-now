@@ -5,6 +5,7 @@ type RenderOptions = {
   action: string;
   execution: string;
   appearance: string;
+  theme?: string;
   "refresh-expired"?: string;
   callback?: (token: string) => void;
   "before-interactive-callback"?: () => void;
@@ -187,5 +188,66 @@ describe("turnstile-client", () => {
     mod.warmTurnstile(container);
     await Promise.resolve();
     expect(renderCount).toBe(2);
+  });
+
+  it("passes theme from data-theme and positions fallback managed host without inline bottom/zIndex", async () => {
+    let createdHost: {
+      className: string;
+      dataset: Record<string, string>;
+      style: Record<string, string>;
+      isConnected: boolean;
+      parentNode: null;
+      addEventListener: ReturnType<typeof vi.fn>;
+    } | null = null;
+    let currentTheme: string | null = "dark";
+
+    const doc = globalThis.document as unknown as {
+      documentElement: { getAttribute: (name: string) => string | null };
+      createElement: ReturnType<typeof vi.fn>;
+    };
+    doc.documentElement = {
+      getAttribute: (name: string) => (name === "data-theme" ? currentTheme : null),
+    };
+    doc.createElement = vi.fn(() => {
+      createdHost = {
+        className: "",
+        dataset: {},
+        style: {},
+        isConnected: true,
+        parentNode: null,
+        addEventListener: vi.fn(),
+      };
+      return createdHost;
+    });
+
+    const mod = await loadModule();
+    const p1 = mod.obtainTurnstileToken(null);
+    await Promise.resolve();
+
+    expect(lastOptions?.theme).toBe("dark");
+    expect(createdHost).not.toBeNull();
+    expect(createdHost!.dataset.turnstileHost).toBe("managed");
+    expect(createdHost!.className).toContain("bottom-[calc(env(safe-area-inset-bottom,0px)+72px)]");
+    expect(createdHost!.className).toContain("z-30");
+    expect(createdHost!.style.bottom).toBeUndefined();
+    expect(createdHost!.style.zIndex).toBeUndefined();
+    lastOptions?.callback?.("tok-dark");
+    expect(await p1).toBe("tok-dark");
+
+    currentTheme = "light";
+    mod.teardownTurnstile();
+    const p2 = mod.obtainTurnstileToken(null);
+    await Promise.resolve();
+    expect(lastOptions?.theme).toBe("light");
+    lastOptions?.callback?.("tok-light");
+    expect(await p2).toBe("tok-light");
+
+    currentTheme = null;
+    mod.teardownTurnstile();
+    const p3 = mod.obtainTurnstileToken(null);
+    await Promise.resolve();
+    expect(lastOptions?.theme).toBe("auto");
+    lastOptions?.callback?.("tok-auto");
+    expect(await p3).toBe("tok-auto");
   });
 });

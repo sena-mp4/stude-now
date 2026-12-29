@@ -199,6 +199,9 @@ test.describe("Fluxo stude.now MVP, agregador Estudar e planos Pix", () => {
   });
 
   test("alternancia claro/escuro e renderizacao KaTeX em /estudar", async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("studenow:onboarded:v1", "1");
+    });
     await page.goto("/estudar?area=exatas&praticar=1");
     await dismissOnboardingIfPresent(page);
     await expect(page.getByTestId("question-stem")).toBeVisible();

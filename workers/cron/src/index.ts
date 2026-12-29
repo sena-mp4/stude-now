@@ -33,7 +33,7 @@ interface SubRow {
 const PAGE_SIZE = 100;
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 const DEFAULT_FROM_EMAIL = "stude.now <oi@stude.now>";
-const DEFAULT_APP_URL = "https://estudo-sistema.estudo-sistema.workers.dev";
+const DEFAULT_APP_URL = "https://stude-now.estudo-sistema.workers.dev";
 const SEVEN_DAYS_MS = 7 * 86_400_000;
 
 function daysBetween(fromIso: string, to: Date): number {

@@ -507,6 +507,7 @@ export interface TranslationDict {
     todayProgress: string;
     todayDoneBadge: string;
     nextMilestone: string;
+    nextMilestoneSingular: string;
     achievedTitle: string;
     streakShieldInfo: string;
     shieldPopoverTitle: string;
@@ -548,5 +549,26 @@ export interface TranslationDict {
     paymentVerifiedToast: string;
     paymentStillPending: string;
     classNotFoundError: string;
+  };
+  retention: {
+    nudgeBadge: string;
+    nudgeDismissAria: string;
+    unfinishedTitle: string;
+    unfinishedBody: string;
+    unfinishedCta: string;
+    weakTopicTitle: string;
+    weakTopicBody: string;
+    weakTopicCta: string;
+    streakRescueTitle: string;
+    streakRescueBody: string;
+    streakRescueCta: string;
+    dueReviewTitle: string;
+    dueReviewBody: string;
+    dueReviewCta: string;
+    prefsTitle: string;
+    prefsSubtitle: string;
+    preferredHourLabel: string;
+    quietHoursLabel: string;
+    smartSchedulingLabel: string;
   };
 }

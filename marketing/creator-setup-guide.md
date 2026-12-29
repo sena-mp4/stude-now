@@ -44,7 +44,7 @@ Em vez de montar cenário toda vez que tiver uma ideia, grave **6 a 10 ganchos e
 
 1. **Separar 10 ganchos prontos** de `marketing/automations/hooks-catalog.json` (3s cada na abertura).
 2. **Gravar só os primeiros 3–5 segundos em câmera** (variando energia, posição do notebook ou papel na mão).
-3. **Acoplar a demo faceless do app** gravada diretamente no navegador em `https://estudo-sistema.estudo-sistema.workers.dev` (ou renderizada com `template-base.html` / `template-faceless-retro.html`).
+3. **Acoplar a demo faceless do app** gravada diretamente no navegador em `https://stude-now.estudo-sistema.workers.dev` (ou renderizada com `template-base.html` / `template-faceless-retro.html`).
 4. **Exportar versões limpas** sem marca d'água de rede social antes de subir no TikTok, Reels e Shorts.
 
 ---

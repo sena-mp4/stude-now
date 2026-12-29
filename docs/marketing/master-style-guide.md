@@ -1,7 +1,15 @@
 # Guia de Estilo Mestre de Motion Graphics — `stude.now`
 
 **Referência Mestre Visual:** `https://www.instagram.com/p/DgFl0KIC3Tq/` (`@floofysocials`, 86,72s, 720×1280, 30 fps)  
-**Complemento Técnico de Pipeline:** `#8` (`@viralex.aii`) + `#12` (`@joanna.stoffregen` — Regra das 3 Camadas: Design + Motion + Taste em HyperFrames) + `#13` (`@arjay_the_dev` — diagramas editoriais claros)
+**Complemento Técnico de Pipeline:** `#8` (`@viralex.aii`) + `#12` (`@joanna.stoffregen` — Regra das 3 Camadas: Design + Motion + Taste em HyperFrames) + `#13` (`@arjay_the_dev` — diagramas editoriais claros)  
+**Catálogo Detalhado de Referências em Reels:** [`reel-style-references.md`](./reel-style-references.md)
+
+| Reel / Perfil | Prioridade | Specs | Uso no `stude.now` |
+|---|---|---|---|
+| `DhUoS1tNWP9` (`@rdutkevych`) | Alta | 30,14s · 24 fps · 720×1280 | Simulação tática aérea com HUD editorial, contadores tabulares e barra de fases |
+| `DgFl0KIC3Tq` (`@floofysocials`) | Mestre | 86,72s · 30 fps · 720×1280 | Colagem Swiss-Pop, cortes secos e gancho radial |
+| `DhXyAOuxExj` (`@directorhafez`) | Secundária | 56,16s · 20 fps · 720×1280 | Esquete narrativa retrô noturna com cortes secos de diálogo |
+| `Dg_AUNSu01C` (`@remonbiz`) | Secundária | 51,62s · 30 fps · 720×1280 | Quadro fixo escuro com provas à esquerda, legenda serifada e CTA por palavra-chave |
 
 ---
 

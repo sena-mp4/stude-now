@@ -115,11 +115,11 @@ export function AppShell({ children }: AppShellProps) {
     pathname.startsWith("/termos");
 
   return (
-    <div className="flex min-h-dvh w-full text-[var(--ink)]">
+    <div className="flex min-h-svh w-full text-[var(--ink)]">
       {!suppressAutoOnboarding && <OnboardingModal />}
 
       {/* Desktop Sidebar (left navigation rail with strictly 3 nav tabs) */}
-      <aside className="hidden w-[244px] shrink-0 border-r border-[var(--line)] bg-[var(--sidebar)] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-between lg:px-4 lg:py-5">
+      <aside className="hidden w-[244px] shrink-0 border-r border-[var(--line)] bg-[var(--sidebar)] lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col lg:justify-between lg:px-4 lg:py-5">
         <div className="space-y-6">
           <Link
             href="/"
@@ -196,7 +196,7 @@ export function AppShell({ children }: AppShellProps) {
       </aside>
 
       {/* Main Column */}
-      <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
+      <div className="flex min-h-svh min-w-0 flex-1 flex-col">
         {/* Mobile Slim Sticky Top Bar */}
         <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--sidebar)] px-3 py-2 sm:px-4 lg:hidden">
           <Link
@@ -226,7 +226,7 @@ export function AppShell({ children }: AppShellProps) {
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 overflow-x-clip px-4 py-6 pb-8 sm:px-6 lg:px-10 lg:py-8">
+        <main className="relative z-0 isolate min-w-0 flex-1 overflow-x-clip px-4 py-6 pb-8 sm:px-6 lg:px-10 lg:py-8">
           {children}
         </main>
 
@@ -253,7 +253,7 @@ export function AppShell({ children }: AppShellProps) {
         {/* Mobile Bottom Tab Bar — Strictly 3 Tabs */}
         <nav
           aria-label={t.nav.bottomAria}
-          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-[var(--line)] bg-[var(--sidebar)] px-2 pb-[env(safe-area-inset-bottom)] lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 isolate [transform:translateZ(0)] grid grid-cols-3 border-t border-[var(--line)] bg-[var(--sidebar)] px-2 pb-[env(safe-area-inset-bottom)] lg:hidden"
         >
           {NAV_ITEMS.map(({ href, key, match }) => {
             const active = match(pathname);

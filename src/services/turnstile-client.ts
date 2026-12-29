@@ -89,12 +89,9 @@ function ensureWidgetHost(container?: HTMLElement | null): HTMLElement | null {
   if (!document.body) return null;
 
   const div = document.createElement("div");
-  div.className = "flex justify-center empty:hidden";
+  div.className =
+    "fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+72px)] z-30 flex justify-center px-3 empty:hidden lg:inset-x-auto lg:right-3 lg:bottom-3";
   div.dataset.turnstileHost = "managed";
-  div.style.position = "fixed";
-  div.style.bottom = "12px";
-  div.style.right = "12px";
-  div.style.zIndex = "50";
   document.body.appendChild(div);
   hostElement = div;
   ownsHostElement = true;
@@ -172,12 +169,20 @@ export async function ensureTurnstileScript(): Promise<TurnstileInstance | null>
   });
 }
 
+function resolveTurnstileTheme(): "light" | "dark" | "auto" {
+  if (typeof document === "undefined") return "auto";
+  const theme = document.documentElement?.getAttribute?.("data-theme");
+  if (theme === "light" || theme === "dark") return theme;
+  return "auto";
+}
+
 function renderWidget(api: TurnstileInstance, host: HTMLElement): string {
   return api.render(host, {
     sitekey: TURNSTILE_SITE_KEY,
     action: "generate",
     execution: "render",
     appearance: "interaction-only",
+    theme: resolveTurnstileTheme(),
     "refresh-expired": "auto",
     callback: (token: string) => {
       isInteractive = false;

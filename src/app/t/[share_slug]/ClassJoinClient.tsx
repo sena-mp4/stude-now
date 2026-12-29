@@ -85,7 +85,7 @@ export function ClassJoinClient({ shareSlug, serverClass, appUrl }: ClassJoinCli
         <h1 className="font-serif text-2xl font-medium tracking-[-0.015em] text-[var(--ink)]">
           {t.classJoin.notFoundTitle}
         </h1>
-        <p className="text-sm text-[var(--ink-muted)]">
+        <p className="code-slashed text-sm text-[var(--ink-muted)]">
           {tr(t.classJoin.notFoundDesc, { slug: `/t/${shareSlug}` })}
         </p>
         <Link
@@ -101,7 +101,7 @@ export function ClassJoinClient({ shareSlug, serverClass, appUrl }: ClassJoinCli
   return (
     <section className="notebook-card space-y-5 rounded-2xl p-6">
       <div className="space-y-1.5">
-        <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--ink-muted)]">
+        <span className="code-slashed inline-flex items-center gap-1.5 font-mono text-xs text-[var(--ink-muted)]">
           <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{tr(t.classJoin.classLinkLabel, { slug: shareSlug })}</span>
         </span>

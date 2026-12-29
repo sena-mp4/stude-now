@@ -21,6 +21,7 @@ import {
 } from "@/domain/gamification";
 import type { StoredQuestion } from "@/domain/question";
 import { computeReadiness } from "@/domain/readiness";
+import { recordStudyHour } from "@/domain/retention";
 import { registerStudyDay, toDayKey } from "@/domain/streak";
 import { useI18n } from "@/i18n/context";
 import {
@@ -259,6 +260,7 @@ export function QuizSession({
           xp: nextXp,
           quests: nextQuests,
           questsDate: nextQuestsDate,
+          reminderPrefs: recordStudyHour(prev.reminderPrefs),
         };
       });
 

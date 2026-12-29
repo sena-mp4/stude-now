@@ -45,6 +45,7 @@ import { FlashcardDeck } from "@/ui/FlashcardDeck";
 import { PixelCardsIcon } from "@/ui/PixelIcons";
 import { QuizSession } from "@/ui/QuizSession";
 import { ReadinessRing } from "@/ui/ReadinessRing";
+import { StudyNudgeCard } from "@/ui/StudyNudgeCard";
 import { showToast } from "@/ui/Toast";
 
 interface StudyClientProps {
@@ -905,6 +906,40 @@ export function StudyClient({
           <aside className="order-first space-y-4 lg:order-last lg:col-span-5">
             {state && (
               <CommitmentTrackCard state={state} onStateChange={updateState} />
+            )}
+
+            {state && (
+              <StudyNudgeCard
+                state={state}
+                onStateChange={updateState}
+                onStartAction={(nudge) => {
+                  if (nudge.kind === "unfinished_material" && nudge.materialId) {
+                    const mat = state.materials.find((m) => m.id === nudge.materialId);
+                    if (mat && mat.questionIds.length > 0) {
+                      const matQs = state.questions.filter((q) =>
+                        mat.questionIds.includes(q.id),
+                      );
+                      if (matQs.length > 0) {
+                        startBatch(matQs.slice(0, 5), `nudge-mat-${mat.id}`, false, mat.id);
+                        return;
+                      }
+                    }
+                  }
+                  if (nudge.kind === "weak_topic" && wrongQuestions.length > 0) {
+                    startBatch(wrongQuestions.slice(0, 5), "nudge-wrong", true);
+                    return;
+                  }
+                  if (dueQueue.length > 0) {
+                    startBatch(dueQueue.slice(0, 5), "nudge-due", false);
+                    return;
+                  }
+                  if (state.questions.length > 0) {
+                    startBatch(state.questions.slice(0, 5), "nudge-review", false);
+                    return;
+                  }
+                  startDemoPractice();
+                }}
+              />
             )}
 
             <div className="notebook-card space-y-4 rounded-2xl p-5">

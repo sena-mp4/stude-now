@@ -110,7 +110,7 @@ export function CommitmentTrackCard({ state, onStateChange }: CommitmentTrackCar
               type="button"
               onClick={openEditor}
               data-testid="commitment-edit-btn"
-              className="tactile-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)]"
+              className="tactile-btn inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-xl border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-raised)]"
             >
               <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
               <span>{t.commitment.editGoalButton}</span>
@@ -127,7 +127,12 @@ export function CommitmentTrackCard({ state, onStateChange }: CommitmentTrackCar
             </span>
             <span className="text-[var(--ink-muted)]">
               {progress.nextMilestone !== null
-                ? tr(t.commitment.nextMilestone, { days: progress.nextMilestone })
+                ? tr(
+                    progress.nextMilestone === 1
+                      ? t.commitment.nextMilestoneSingular
+                      : t.commitment.nextMilestone,
+                    { days: progress.nextMilestone },
+                  )
                 : t.commitment.achievedTitle}
             </span>
           </div>
@@ -183,7 +188,7 @@ export function CommitmentTrackCard({ state, onStateChange }: CommitmentTrackCar
               })}
             </span>
             {progress.todayMet ? (
-              <span className="inline-flex items-center gap-1 font-medium text-[var(--emerald-ink)]">
+              <span className="animate-xp-pop inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[var(--emerald)]/30 bg-[var(--emerald-soft)] px-2.5 py-0.5 font-medium text-[var(--emerald-ink)]">
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 {t.commitment.todayDoneBadge}
               </span>
@@ -273,7 +278,7 @@ export function CommitmentTrackCard({ state, onStateChange }: CommitmentTrackCar
             type="button"
             onClick={handleSaveCommitment}
             data-testid="commitment-save-btn"
-            className="tactile-btn btn-primary-sheen flex min-h-[48px] w-full items-center justify-center rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 text-sm font-medium text-white hover:opacity-95"
+            className="tactile-btn btn-primary-sheen flex min-h-[48px] w-full items-center justify-center whitespace-nowrap rounded-xl border-[var(--emerald-dark)] bg-[var(--emerald)] px-4 text-sm font-medium text-white hover:opacity-95"
           >
             {t.commitment.pledgeButton}
           </button>

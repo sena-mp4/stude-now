@@ -21,7 +21,7 @@ export function SourceExcerpt({ excerpt, sourceLabel, hasLatex = false }: Source
         {t.quiz.inMaterial}
         {sourceLabel ? ` · ${sourceLabel}` : ""}
       </p>
-      <p className="mt-1 font-serif text-[15px] leading-relaxed text-[var(--ink)]">
+      <p className="editorial-quote mt-1 font-serif text-[15px] leading-relaxed text-[var(--ink)]">
         &ldquo;<MathText text={excerpt} enableLatex={hasLatex} />&rdquo;
       </p>
     </aside>

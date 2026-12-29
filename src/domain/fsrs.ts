@@ -150,6 +150,15 @@ export function deserializeCard(raw: SerializedCard): FsrsCard {
   };
 }
 
+export function isCardDue(
+  card: SerializedCard | undefined,
+  now: Date = new Date(),
+): boolean {
+  if (!card) return true;
+  const dueMs = new Date(card.due).getTime();
+  return Number.isNaN(dueMs) || dueMs <= now.getTime();
+}
+
 export function formatDueDelta(
   due: Date,
   now: Date = new Date(),

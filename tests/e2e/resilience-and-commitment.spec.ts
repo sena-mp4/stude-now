@@ -66,6 +66,7 @@ test.describe("Commitment flow, study filters, race conditions, resilience & res
     const card = page.getByTestId("commitment-track-card");
     await expect(card).toBeVisible();
     await expect(card).toContainText("0/30");
+    await expect(card).toContainText("Próximo marco: 3 dias");
 
     // Open BottomSheet editor -> pick 14d + Stepper daily goal 10 -> save
     await page.getByTestId("commitment-edit-btn").click();
@@ -92,6 +93,7 @@ test.describe("Commitment flow, study filters, race conditions, resilience & res
     await expect(reloadedCard).toBeVisible();
     await expect(reloadedCard).toContainText("0/14");
     await expect(reloadedCard).toContainText("0/10");
+    await expect(reloadedCard).toContainText("Próximo marco: 3 dias");
 
     const persisted = await page.evaluate(() => {
       const raw = localStorage.getItem("caderno:v1");
@@ -99,6 +101,15 @@ test.describe("Commitment flow, study filters, race conditions, resilience & res
     });
     expect(persisted?.commitmentTargetDays).toBe(14);
     expect(persisted?.dailyGoal).toBe(10);
+
+    // Default 7d target at streak 0 uses singular "1 dia" (never "1 dias")
+    await page.getByTestId("commitment-edit-btn").click();
+    await expect(sheet).toBeVisible();
+    await sheet.getByTestId("commitment-target-7").click();
+    await sheet.getByTestId("commitment-save-btn").click();
+    await expect(sheet).toBeHidden();
+    await expect(reloadedCard).toContainText("Próximo marco: 1 dia");
+    await expect(reloadedCard).not.toContainText("1 dias");
     expect(pageErrors).toEqual([]);
   });
 
@@ -155,7 +166,10 @@ test.describe("Commitment flow, study filters, race conditions, resilience & res
         locale: "pt-BR",
         soundEnabled: false,
       };
-      localStorage.setItem("caderno:v1", JSON.stringify(state));
+      if (!sessionStorage.getItem("__seeded_nudge")) {
+        sessionStorage.setItem("__seeded_nudge", "1");
+        localStorage.setItem("caderno:v1", JSON.stringify(state));
+      }
     });
 
     await page.goto("/estudar");
@@ -428,6 +442,121 @@ test.describe("Commitment flow, study filters, race conditions, resilience & res
       }
     }
 
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("6. Local-first retention: smart-nudge-card dismiss persists on /estudar + smart-reminders-card on /conta at 390x844", async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => {
+      localStorage.setItem("studenow:onboarded:v1", "1");
+      const now = new Date().toISOString();
+      const today = now.slice(0, 10);
+      const state = {
+        version: 1,
+        selectedArea: "psicologia",
+        trialStartedAt: now,
+        classes: [],
+        materials: [
+          {
+            id: "33333333-3333-4333-8333-333333333333",
+            kind: "nota",
+            label: "Resumo de Neuroplasticidade",
+            contentHash: "hash-nudge-1",
+            questionIds: ["q-nudge-1"],
+            status: "ready",
+            createdAt: now,
+          },
+        ],
+        questions: [
+          {
+            id: "q-nudge-1",
+            area: "psicologia",
+            title_tag: "Neuroplasticidade",
+            stem: "Qual mecanismo explica a reorganização sináptica após treino repetido?",
+            hint: "Pense em adaptação neural.",
+            options: ["A", "B", "C", "D", "E"],
+            correct_index: 0,
+            explanation: "A plasticidade sináptica reforça conexões ativas.",
+            source_excerpt: "Treinamento contínuo reorganiza circuitos.",
+            has_latex: false,
+          },
+        ],
+        cards: {},
+        wrongQuestionIds: [],
+        pendingMaterials: [],
+        streak: { count: 2, lastDay: today, freezeAvailable: true, freezeUsedDay: null },
+        xp: 20,
+        dailyGoal: 5,
+        commitmentTargetDays: 7,
+        commitmentSignedAt: now,
+        answeredToday: { day: today, count: 0 },
+        hasSeenLoginPrompt: true,
+        theme: "system",
+        locale: "pt-BR",
+        soundEnabled: false,
+        reminderPrefs: {
+          reminderHour: 19,
+          quietHoursEnabled: true,
+          smartScheduling: true,
+          nudgeDismissedUntil: null,
+          studyHoursHistory: [],
+        },
+      };
+      if (!sessionStorage.getItem("__seeded_nudge")) {
+        sessionStorage.setItem("__seeded_nudge", "1");
+        localStorage.setItem("caderno:v1", JSON.stringify(state));
+      }
+    });
+
+    // Smart nudge appears on /estudar and dismissing persists across reload
+    await page.goto("/estudar");
+    const nudgeCard = page.getByTestId("smart-nudge-card");
+    await expect(nudgeCard).toBeVisible();
+    await expect(page.getByTestId("smart-nudge-cta")).toBeVisible();
+
+    await page.getByTestId("smart-nudge-dismiss").click();
+    await expect(nudgeCard).toBeHidden();
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(page.getByTestId("smart-nudge-card")).toBeHidden();
+
+    // Smart reminders card on /conta persists hour & toggles with >=44px targets and zero overflow at 390x844
+    await page.goto("/conta");
+    const remindersCard = page.getByTestId("smart-reminders-card");
+    await expect(remindersCard).toBeVisible();
+
+    const hourSelect = page.getByTestId("reminder-hour-select");
+    const quietToggle = page.getByTestId("quiet-hours-toggle");
+    const smartToggle = page.getByTestId("smart-scheduling-toggle");
+
+    await hourSelect.selectOption("20");
+    await quietToggle.click();
+    await smartToggle.click();
+
+    await expect(hourSelect).toHaveValue("20");
+    await expect(quietToggle).toHaveAttribute("aria-checked", "false");
+    await expect(smartToggle).toHaveAttribute("aria-checked", "false");
+
+    const layoutCheck = await page.evaluate(() => {
+      const overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
+      const targets = Array.from(
+        document.querySelectorAll('[data-testid="smart-reminders-card"] button, [data-testid="smart-reminders-card"] select'),
+      ).map((el) => Math.round(el.getBoundingClientRect().height));
+      return { overflow, targets };
+    });
+    expect(layoutCheck.overflow).toBe(false);
+    for (const h of layoutCheck.targets) {
+      expect(h).toBeGreaterThanOrEqual(44);
+    }
+
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(page.getByTestId("reminder-hour-select")).toHaveValue("20");
+    await expect(page.getByTestId("quiet-hours-toggle")).toHaveAttribute("aria-checked", "false");
+    await expect(page.getByTestId("smart-scheduling-toggle")).toHaveAttribute("aria-checked", "false");
     expect(pageErrors).toEqual([]);
   });
 });
