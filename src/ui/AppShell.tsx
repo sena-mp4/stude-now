@@ -19,6 +19,7 @@ import {
   PixelVolumeOnIcon,
 } from "./PixelIcons";
 import { ThemeToggle } from "./ThemeToggle";
+import { showToast, ToastViewport } from "./Toast";
 
 interface NavItem {
   href: string;
@@ -83,6 +84,21 @@ export function AppShell({ children }: AppShellProps) {
       window.removeEventListener("studenow:state", syncHud);
     };
   }, [pathname]);
+
+  useEffect(() => {
+    const handleOffline = () => {
+      showToast({ message: t.resilience.offlineToast, tone: "warning" });
+    };
+    const handleOnline = () => {
+      showToast({ message: t.resilience.backOnlineToast, tone: "success" });
+    };
+    window.addEventListener("offline", handleOffline);
+    window.addEventListener("online", handleOnline);
+    return () => {
+      window.removeEventListener("offline", handleOffline);
+      window.removeEventListener("online", handleOnline);
+    };
+  }, [t.resilience.backOnlineToast, t.resilience.offlineToast]);
 
   function toggleSound() {
     const current = loadLocalState();
@@ -267,6 +283,8 @@ export function AppShell({ children }: AppShellProps) {
           })}
         </nav>
       </div>
+
+      <ToastViewport />
     </div>
   );
 }

@@ -1,5 +1,10 @@
 import type { AreaId } from "@/config/areas";
 import {
+  clampDailyGoal,
+  normalizeCommitmentTarget,
+  type CommitmentTargetDays,
+} from "@/domain/commitment";
+import {
   createDefaultQuests,
   syncQuestsForDay,
   type DailyQuest,
@@ -76,6 +81,8 @@ export interface LocalAppState {
   locale: Locale;
   xp: number;
   dailyGoal: number;
+  commitmentTargetDays: CommitmentTargetDays;
+  commitmentSignedAt: string | null;
   soundEnabled: boolean;
   questsDate: string;
   quests: DailyQuest[];
@@ -119,6 +126,8 @@ export function createDefaultState(now: Date = new Date()): LocalAppState {
     locale: DEFAULT_LOCALE,
     xp: 0,
     dailyGoal: 5,
+    commitmentTargetDays: 7,
+    commitmentSignedAt: null,
     soundEnabled: true,
     questsDate: toDayKey(now),
     quests: createDefaultQuests(now),
@@ -159,12 +168,15 @@ export function loadLocalState(
       typeof parsed.xp === "number" && Number.isFinite(parsed.xp) && parsed.xp >= 0
         ? Math.floor(parsed.xp)
         : fallback.xp;
-    const dailyGoal =
-      typeof parsed.dailyGoal === "number" &&
-      Number.isFinite(parsed.dailyGoal) &&
-      parsed.dailyGoal >= 5
-        ? Math.floor(parsed.dailyGoal)
-        : fallback.dailyGoal;
+    const dailyGoal = clampDailyGoal(parsed.dailyGoal);
+    const commitmentTargetDays = normalizeCommitmentTarget(
+      parsed.commitmentTargetDays,
+    );
+    const commitmentSignedAt =
+      typeof parsed.commitmentSignedAt === "string" &&
+      parsed.commitmentSignedAt.trim().length > 0
+        ? parsed.commitmentSignedAt
+        : null;
     const soundEnabled =
       typeof parsed.soundEnabled === "boolean" ? parsed.soundEnabled : fallback.soundEnabled;
 
@@ -183,6 +195,8 @@ export function loadLocalState(
       locale,
       xp,
       dailyGoal,
+      commitmentTargetDays,
+      commitmentSignedAt,
       soundEnabled,
       questsDate: syncedQuests.questsDate,
       quests: syncedQuests.quests,

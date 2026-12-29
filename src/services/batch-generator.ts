@@ -5,6 +5,7 @@ import {
   advanceMaterialBatchCursor,
   type RetainedMaterialSource,
 } from "./material-source-cache";
+import { safeFetchJson } from "./safe-fetch";
 import {
   isTurnstileEnabled,
   obtainTurnstileToken,
@@ -13,6 +14,7 @@ import {
 
 const MAX_AVOID_ITEMS = 60;
 const MAX_SERVER_BATCH_INDEX = 50;
+const GENERATE_TIMEOUT_MS = 35_000;
 
 export interface RequestNextBatchInput {
   source: RetainedMaterialSource;
@@ -149,10 +151,11 @@ export async function requestNextMaterialBatch(
       ...(avoidTitles.length > 0 ? { avoidTitles } : {}),
     };
 
-    const res1 = await fetch("/api/generate", {
+    const res1 = await safeFetchJson<GenerateApiPayload>("/api/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       signal,
+      timeoutMs: GENERATE_TIMEOUT_MS,
       body: JSON.stringify({
         ...baseBody,
         wave: 1,
@@ -164,35 +167,66 @@ export async function requestNextMaterialBatch(
       return { ok: false, reason: "aborted" };
     }
 
-    const data1 = (await res1.json().catch(() => ({}))) as GenerateApiPayload;
-
-    if (res1.status === 401) {
-      return { ok: false, reason: "auth", status: 401, message: data1.error };
-    }
-    if (res1.status === 402) {
-      return { ok: false, reason: "limit", status: 402, message: data1.error };
-    }
-    if (res1.status === 403) {
-      return { ok: false, reason: "turnstile", status: 403, message: data1.error };
-    }
-    if (res1.status === 422) {
-      return {
-        ok: false,
-        reason: "insufficient_text",
-        status: 422,
-        message: data1.error,
-      };
-    }
-    if (data1.mode === "demo") {
-      return { ok: false, reason: "demo", status: 200, message: data1.message };
-    }
     if (!res1.ok) {
+      if (res1.kind === "aborted") {
+        return { ok: false, reason: "aborted" };
+      }
+      if (res1.kind === "offline") {
+        return { ok: false, reason: "offline" };
+      }
+      if (res1.kind === "timeout") {
+        return { ok: false, reason: "error", message: "timeout" };
+      }
+      if (res1.kind === "captive_portal") {
+        return {
+          ok: false,
+          reason: "error",
+          status: res1.status,
+          message: "captive_portal",
+        };
+      }
+      if (res1.kind === "invalid_json") {
+        return {
+          ok: false,
+          reason: "error",
+          status: res1.status,
+          message: "invalid_json",
+        };
+      }
+      if (res1.kind === "network") {
+        return { ok: false, reason: "error", message: res1.message };
+      }
+
+      const errorMessage = res1.message ?? res1.data?.error;
+      if (res1.status === 401) {
+        return { ok: false, reason: "auth", status: 401, message: errorMessage };
+      }
+      if (res1.status === 402) {
+        return { ok: false, reason: "limit", status: 402, message: errorMessage };
+      }
+      if (res1.status === 403) {
+        return { ok: false, reason: "turnstile", status: 403, message: errorMessage };
+      }
+      if (res1.status === 422) {
+        return {
+          ok: false,
+          reason: "insufficient_text",
+          status: 422,
+          message: errorMessage,
+        };
+      }
       return {
         ok: false,
         reason: "error",
         status: res1.status,
-        message: data1.error,
+        message: errorMessage,
       };
+    }
+
+    const data1 = res1.data;
+
+    if (data1.mode === "demo") {
+      return { ok: false, reason: "demo", status: 200, message: data1.message };
     }
 
     const seenStems = new Set(
@@ -209,10 +243,11 @@ export async function requestNextMaterialBatch(
     const wave2Promise = (async (): Promise<StoredQuestion[]> => {
       try {
         if (signal?.aborted) return [];
-        const res2 = await fetch("/api/generate", {
+        const res2 = await safeFetchJson<GenerateApiPayload>("/api/generate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           signal,
+          timeoutMs: GENERATE_TIMEOUT_MS,
           body: JSON.stringify({
             ...baseBody,
             wave: 2,
@@ -220,8 +255,7 @@ export async function requestNextMaterialBatch(
         });
         if (!res2.ok || signal?.aborted) return [];
 
-        const data2 = (await res2.json().catch(() => ({}))) as GenerateApiPayload;
-        const wave2Questions = mapAndDedupeQuestions(data2.questions, source, seenStems);
+        const wave2Questions = mapAndDedupeQuestions(res2.data.questions, source, seenStems);
         if (signal?.aborted) return [];
         if (wave2Questions.length > 0) {
           onWave2Appended?.(wave2Questions);

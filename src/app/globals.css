@@ -336,6 +336,99 @@
   animation: heart-pulse 220ms var(--ease-ui) 1 both;
 }
 
+/* Apple-smooth GPU-only transitions & sheet/toast primitives */
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sheet-up-centered {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes milestone-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  70% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.sheet-up {
+  animation: sheet-up 260ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  will-change: transform, opacity;
+}
+
+@media (min-width: 640px) {
+  .sheet-up {
+    animation-name: sheet-up-centered;
+    animation-duration: 220ms;
+  }
+}
+
+.toast-in {
+  animation: toast-in 220ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  will-change: transform, opacity;
+}
+
+.chip-active {
+  background-color: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+  transition:
+    background-color 180ms var(--ease-ui),
+    border-color 180ms var(--ease-ui),
+    color 180ms var(--ease-ui),
+    transform 140ms var(--ease-ui);
+}
+
+.milestone-track-fill {
+  transition: transform 360ms cubic-bezier(0.32, 0.72, 0, 1);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.milestone-pulse::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 2px solid var(--emerald-bright);
+  animation: milestone-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -344,5 +437,15 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .sheet-up,
+  .toast-in,
+  .milestone-pulse::after {
+    animation: none !important;
+  }
+
+  .milestone-track-fill {
+    transition: none !important;
   }
 }

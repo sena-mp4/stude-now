@@ -21,6 +21,7 @@ import {
   splitTextIntoChunks,
 } from "@/services/material-source-cache";
 import { extractPdfText, MIN_PDF_TEXT_CHARS } from "@/services/pdf";
+import { safeFetchJson } from "@/services/safe-fetch";
 import { playSfx } from "@/services/sfx";
 import {
   isTurnstileEnabled,
@@ -59,6 +60,8 @@ export function CaptureBox({
   const [recording, setRecording] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
+  const [canRetryNote, setCanRetryNote] = useState(false);
+  const submittingRef = useRef(false);
   const recorderRef = useRef<{
     stop: () => Promise<{ mime: string; base64: string; blob: Blob }>;
     cancel: () => void;
@@ -95,8 +98,11 @@ export function CaptureBox({
     chunks?: string[];
     inline?: { mime: string; base64: string };
   }) {
+    if (submittingRef.current) return false;
+    submittingRef.current = true;
     setBusy(true);
     setLoaderStep(0);
+    setCanRetryNote(false);
     setStatus(t.capture.preparingStatus);
 
     const materialId = crypto.randomUUID();
@@ -116,6 +122,47 @@ export function CaptureBox({
       inline: payload.inline,
     };
 
+    const savePendingLocally = (reason: string, statusMessage: string) => {
+      const pendingMaterial: LocalMaterial = {
+        id: materialId,
+        classId,
+        kind: payload.kind,
+        label: payload.label,
+        contentHash: payload.contentHash,
+        excerpt,
+        questionIds: [],
+        status: "pending",
+        pendingReason: reason,
+        createdAt,
+      };
+      const pendingLegacy: PendingMaterial = {
+        id: materialId,
+        classId,
+        area,
+        kind: payload.kind,
+        label: payload.label,
+        contentHash: payload.contentHash,
+        text: payload.text?.slice(0, 4000),
+        reason,
+        createdAt,
+      };
+      if (chunks.length > 0 || payload.inline) {
+        saveMaterialSource({
+          materialId,
+          contentHash: payload.contentHash,
+          kind: payload.kind,
+          label: payload.label,
+          area,
+          classId,
+          chunks,
+          inline: payload.inline,
+          nextBatchIndex: 1,
+        });
+      }
+      onPendingSaved(pendingMaterial, pendingLegacy);
+      setStatus(statusMessage);
+    };
+
     try {
       const turnstileToken1 = await obtainTurnstileToken(turnstileHostRef.current);
       if (
@@ -126,74 +173,83 @@ export function CaptureBox({
         setStatus(
           "Não foi possível validar a verificação anti-bot. Recarregue a página ou desative o bloqueador de anúncios.",
         );
+        setCanRetryNote(payload.kind === "nota");
         return false;
       }
-      const res1 = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...baseBody,
-          wave: 1,
-          ...(turnstileToken1 ? { turnstileToken: turnstileToken1 } : {}),
-        }),
-      });
-      const data1 = (await res1.json().catch(() => ({}))) as {
+
+      type GeneratePayload = {
         mode?: string;
         questions?: Array<Omit<StoredQuestion, "id" | "area">>;
         error?: string;
         reason?: string;
       };
 
-      if (res1.status === 400 || res1.status === 401 || res1.status === 403 || res1.status === 422) {
-        setStatus(data1.error || t.capture.tempFailReason);
+      const fetch1 = await safeFetchJson<GeneratePayload>("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        timeoutMs: 35_000,
+        body: JSON.stringify({
+          ...baseBody,
+          wave: 1,
+          ...(turnstileToken1 ? { turnstileToken: turnstileToken1 } : {}),
+        }),
+      });
+
+      if (!fetch1.ok) {
+        if (fetch1.kind === "captive_portal") {
+          setStatus(t.resilience.captivePortalError);
+          setCanRetryNote(payload.kind === "nota");
+          return false;
+        }
+        if (fetch1.kind === "timeout") {
+          setStatus(t.resilience.timeoutError);
+          setCanRetryNote(payload.kind === "nota");
+          return false;
+        }
+        if (fetch1.kind === "offline") {
+          savePendingLocally(t.capture.offlineReason, t.capture.offlineSavedStatus);
+          setCanRetryNote(payload.kind === "nota");
+          return false;
+        }
+        if (fetch1.kind === "network" || fetch1.kind === "invalid_json") {
+          setStatus(t.resilience.networkError);
+          setCanRetryNote(payload.kind === "nota");
+          return false;
+        }
+
+        const statusCode = fetch1.status ?? 0;
+        const serverErr = fetch1.data?.error || fetch1.message;
+
+        if (statusCode === 401) {
+          setStatus(t.resilience.sessionExpiredNoteKept);
+          return false;
+        }
+        if (statusCode === 400 || statusCode === 403 || statusCode === 422) {
+          setStatus(serverErr || t.capture.tempFailReason);
+          return false;
+        }
+        if (statusCode === 503) {
+          savePendingLocally(t.resilience.aiOutageError, t.resilience.aiOutageError);
+          setCanRetryNote(payload.kind === "nota");
+          return false;
+        }
+
+        const reason =
+          statusCode === 402
+            ? t.capture.limitReachedReason
+            : serverErr || t.capture.tempFailReason;
+        savePendingLocally(reason, tr(t.capture.savedLocallyStatus, { reason }));
+        setCanRetryNote(payload.kind === "nota" && statusCode >= 500);
         return false;
       }
 
-      if (data1.mode === "demo" || res1.status === 402 || !res1.ok) {
-        const reason =
-          data1.mode === "demo"
-            ? t.capture.demoModeReason
-            : res1.status === 402
-              ? t.capture.limitReachedReason
-              : data1.error || t.capture.tempFailReason;
-        const pendingMaterial: LocalMaterial = {
-          id: materialId,
-          classId,
-          kind: payload.kind,
-          label: payload.label,
-          contentHash: payload.contentHash,
-          excerpt,
-          questionIds: [],
-          status: "pending",
-          pendingReason: reason,
-          createdAt,
-        };
-        const pendingLegacy: PendingMaterial = {
-          id: materialId,
-          classId,
-          area,
-          kind: payload.kind,
-          label: payload.label,
-          contentHash: payload.contentHash,
-          text: payload.text?.slice(0, 4000),
-          reason,
-          createdAt,
-        };
-        if (chunks.length > 0 || payload.inline) {
-          saveMaterialSource({
-            materialId,
-            contentHash: payload.contentHash,
-            kind: payload.kind,
-            label: payload.label,
-            area,
-            classId,
-            chunks,
-            inline: payload.inline,
-            nextBatchIndex: 1,
-          });
-        }
-        onPendingSaved(pendingMaterial, pendingLegacy);
-        setStatus(tr(t.capture.savedLocallyStatus, { reason }));
+      const data1 = fetch1.data;
+
+      if (data1.mode === "demo") {
+        savePendingLocally(
+          t.capture.demoModeReason,
+          tr(t.capture.savedLocallyStatus, { reason: t.capture.demoModeReason }),
+        );
         return;
       }
 
@@ -244,104 +300,58 @@ export function CaptureBox({
         return;
       }
 
-      try {
-        const res2 = await fetch("/api/generate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: wave2Signal,
-          body: JSON.stringify({
-            ...baseBody,
-            wave: 2,
-          }),
-        });
-        if (wave2Signal?.aborted) {
-          return;
-        }
-        if (res2.ok) {
-          const data2 = (await res2.json().catch(() => ({}))) as {
-            questions?: Array<Omit<StoredQuestion, "id" | "area">>;
-          };
-          if (wave2Signal?.aborted) {
-            return;
-          }
-          const secondBatch: StoredQuestion[] = (data2.questions ?? []).map((q) => ({
-            ...q,
-            id: crypto.randomUUID(),
-            area,
-            classId,
-            materialId,
-            contentHash: payload.contentHash,
-            sourceLabel: payload.label,
-          }));
-          const readyMaterial: LocalMaterial = {
-            ...wave1Material,
-            questionIds: [...firstBatch, ...secondBatch].map((q) => q.id),
-            status: "ready",
-          };
-          onWave2Appended?.(readyMaterial, secondBatch);
-          setStatus(
-            tr(t.capture.wave2AddedStatus, {
-              count: firstBatch.length + secondBatch.length,
-            }),
-          );
-        } else {
-          setStatus(
-            tr(t.capture.wave2UnavailableStatus, { count: firstBatch.length }),
-          );
-        }
-      } catch {
-        if (!wave2Signal?.aborted) {
-          setStatus(
-            tr(t.capture.wave2UnavailableStatus, { count: firstBatch.length }),
-          );
-        }
+      const fetch2 = await safeFetchJson<GeneratePayload>("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: wave2Signal,
+        timeoutMs: 35_000,
+        body: JSON.stringify({
+          ...baseBody,
+          wave: 2,
+        }),
+      });
+      if (wave2Signal?.aborted) {
+        return;
       }
-    } catch {
-      const pendingMaterial: LocalMaterial = {
-        id: materialId,
-        classId,
-        kind: payload.kind,
-        label: payload.label,
-        contentHash: payload.contentHash,
-        excerpt,
-        questionIds: [],
-        status: "pending",
-        pendingReason: t.capture.offlineReason,
-        createdAt,
-      };
-      const pendingLegacy: PendingMaterial = {
-        id: materialId,
-        classId,
-        area,
-        kind: payload.kind,
-        label: payload.label,
-        contentHash: payload.contentHash,
-        text: payload.text?.slice(0, 4000),
-        reason: t.capture.offlineReason,
-        createdAt,
-      };
-      if (chunks.length > 0 || payload.inline) {
-        saveMaterialSource({
-          materialId,
-          contentHash: payload.contentHash,
-          kind: payload.kind,
-          label: payload.label,
+      if (fetch2.ok) {
+        const secondBatch: StoredQuestion[] = (fetch2.data.questions ?? []).map((q) => ({
+          ...q,
+          id: crypto.randomUUID(),
           area,
           classId,
-          chunks,
-          inline: payload.inline,
-          nextBatchIndex: 1,
-        });
+          materialId,
+          contentHash: payload.contentHash,
+          sourceLabel: payload.label,
+        }));
+        const readyMaterial: LocalMaterial = {
+          ...wave1Material,
+          questionIds: [...firstBatch, ...secondBatch].map((q) => q.id),
+          status: "ready",
+        };
+        onWave2Appended?.(readyMaterial, secondBatch);
+        setStatus(
+          tr(t.capture.wave2AddedStatus, {
+            count: firstBatch.length + secondBatch.length,
+          }),
+        );
+      } else {
+        setStatus(
+          tr(t.capture.wave2UnavailableStatus, { count: firstBatch.length }),
+        );
       }
-      onPendingSaved(pendingMaterial, pendingLegacy);
-      setStatus(t.capture.offlineSavedStatus);
+    } catch {
+      savePendingLocally(t.capture.offlineReason, t.capture.offlineSavedStatus);
+      setCanRetryNote(payload.kind === "nota");
+      return false;
     } finally {
       resetTurnstile();
+      submittingRef.current = false;
       setBusy(false);
     }
   }
 
   async function handleNoteSubmit() {
+    if (submittingRef.current || busy) return;
     const trimmed = note.trim();
     if (!trimmed) return;
     playSfx("tap", loadLocalState().soundEnabled);
@@ -357,6 +367,7 @@ export function CaptureBox({
     });
     if (ok !== false) {
       setNote("");
+      setCanRetryNote(false);
     }
   }
 
@@ -712,12 +723,22 @@ export function CaptureBox({
       )}
 
       {status && (
-        <p
-          className="rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3.5 py-2.5 text-xs font-medium text-[var(--ink-soft)]"
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3.5 py-2.5 text-xs font-medium text-[var(--ink-soft)]"
           data-testid="capture-status"
         >
-          {status}
-        </p>
+          <p className="min-w-0 flex-1">{status}</p>
+          {canRetryNote && mode === "nota" && !busy && noteReady && (
+            <button
+              type="button"
+              onClick={() => void handleNoteSubmit()}
+              data-testid="capture-retry-btn"
+              className="tactile-btn inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl border-[var(--line-strong)] bg-[var(--surface)] px-3.5 text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-raised)]"
+            >
+              {t.resilience.retryButton}
+            </button>
+          )}
+        </div>
       )}
 
       <p className="text-center text-xs text-[var(--ink-muted)]">

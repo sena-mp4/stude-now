@@ -5,6 +5,7 @@ import { MessageCircle, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/i18n/context";
 import { loadLocalState } from "@/services/local-store";
+import { safeFetchJson } from "@/services/safe-fetch";
 import { playSfx } from "@/services/sfx";
 
 interface ClassJoinClientProps {
@@ -49,19 +50,30 @@ export function ClassJoinClient({ shareSlug, serverClass, appUrl }: ClassJoinCli
     setJoining(true);
     setJoinStatus(null);
     try {
-      const res = await fetch("/api/classes/join", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ shareSlug }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
-      if (!res.ok) {
-        setJoinStatus(data.error || t.classJoin.loginToJoin);
+      const result = await safeFetchJson<{ error?: string; message?: string }>(
+        "/api/classes/join",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ shareSlug }),
+          timeoutMs: 15_000,
+        },
+      );
+      if (result.ok) {
+        setJoinStatus(result.data.message || t.classJoin.joinedSuccess);
+      } else if (result.kind === "captive_portal") {
+        setJoinStatus(t.resilience.captivePortalError);
+      } else if (result.kind === "timeout") {
+        setJoinStatus(t.resilience.timeoutError);
+      } else if (result.kind === "offline") {
+        setJoinStatus(t.classJoin.offlineJoinError);
+      } else if (result.status === 404) {
+        setJoinStatus(t.resilience.classNotFoundError);
+      } else if (result.status === 401) {
+        setJoinStatus(result.message || t.classJoin.loginToJoin);
       } else {
-        setJoinStatus(data.message || t.classJoin.joinedSuccess);
+        setJoinStatus(result.message || t.resilience.networkError);
       }
-    } catch {
-      setJoinStatus(t.classJoin.offlineJoinError);
     } finally {
       setJoining(false);
     }

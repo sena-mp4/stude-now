@@ -12,9 +12,18 @@ import {
   VolumeX,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PLANS, TRIAL_DAYS } from "@/config/plans";
 import { toAnkiCsv } from "@/domain/anki";
+import {
+  COMMITMENT_TARGETS,
+  DAILY_GOAL_MAX,
+  DAILY_GOAL_MIN,
+  DAILY_GOAL_STEP,
+  clampDailyGoal,
+  estimateDailyMinutes,
+  type CommitmentTargetDays,
+} from "@/domain/commitment";
 import { computeLevel } from "@/domain/gamification";
 import { getEntitlements } from "@/domain/trial";
 import { useI18n } from "@/i18n/context";
@@ -28,16 +37,18 @@ import {
   type RemoteProfileCache,
 } from "@/services/local-store";
 import { subscribeToWebPush } from "@/services/push";
+import { safeFetchJson } from "@/services/safe-fetch";
 import { playSfx } from "@/services/sfx";
 import { getSupabaseBrowser } from "@/services/supabase-browser";
 import { AppShell } from "@/ui/AppShell";
 import { LanguageSelector } from "@/ui/LanguageSelector";
 import { OnboardingModal } from "@/ui/OnboardingModal";
 import { PixelBellIcon, PixelBoltIcon, PixelDownloadIcon } from "@/ui/PixelIcons";
+import { Stepper } from "@/ui/Stepper";
 import { StreakBadge } from "@/ui/StreakBadge";
+import { showToast } from "@/ui/Toast";
 
 const MS_PER_DAY = 86_400_000;
-const DAILY_GOAL_OPTIONS = [5, 10, 15] as const;
 
 interface CheckoutProviders {
   pix: boolean;
@@ -59,8 +70,13 @@ export default function ContaPage() {
   const [loadingPlanKey, setLoadingPlanKey] = useState<string | null>(null);
   const [checkoutNotice, setCheckoutNotice] = useState<string | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [checkoutParam, setCheckoutParam] = useState<string | null>(null);
+  const [verifyingPayment, setVerifyingPayment] = useState(false);
+  const [isOffline, setIsOffline] = useState(false);
   const [needsLoginForCheckout, setNeedsLoginForCheckout] = useState(false);
   const [loginLoading, setLoginLoading] = useState(false);
+  const checkoutLockRef = useRef(false);
+  const deleteLockRef = useRef(false);
   const [providers, setProviders] = useState<CheckoutProviders>({
     pix: true,
     stripe: false,
@@ -111,27 +127,33 @@ export default function ContaPage() {
     }
 
     if (typeof window !== "undefined") {
+      setIsOffline(navigator.onLine === false);
       const params = new URLSearchParams(window.location.search);
-      const checkoutParam = params.get("checkout");
-      if (checkoutParam === "pago") {
+      const cp = params.get("checkout");
+      setCheckoutParam(cp);
+      if (cp === "pago") {
         setCheckoutNotice(t.account.checkoutPaidNotice);
-      } else if (checkoutParam === "cancelado") {
+      } else if (cp === "cancelado") {
         setCheckoutNotice(t.account.checkoutCanceledNotice);
       }
     }
 
-    fetch("/api/checkout/providers")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: Partial<CheckoutProviders> | null) => {
-        if (data && typeof data === "object") {
-          setProviders({
-            pix: Boolean(data.pix),
-            stripe: Boolean(data.stripe),
-            polar: Boolean(data.polar),
-          });
-        }
-      })
-      .catch(() => {});
+    const handleOffline = () => setIsOffline(true);
+    const handleOnline = () => setIsOffline(false);
+    window.addEventListener("offline", handleOffline);
+    window.addEventListener("online", handleOnline);
+
+    safeFetchJson<Partial<CheckoutProviders>>("/api/checkout/providers", {
+      timeoutMs: 10_000,
+    }).then((res) => {
+      if (res.ok && res.data && typeof res.data === "object") {
+        setProviders({
+          pix: Boolean(res.data.pix),
+          stripe: Boolean(res.data.stripe),
+          polar: Boolean(res.data.polar),
+        });
+      }
+    });
 
     void hydrateRemoteProfile();
     if (
@@ -141,6 +163,11 @@ export default function ContaPage() {
     ) {
       setPushSubscribed(true);
     }
+
+    return () => {
+      window.removeEventListener("offline", handleOffline);
+      window.removeEventListener("online", handleOnline);
+    };
   }, [hydrateRemoteProfile, t.account.checkoutCanceledNotice, t.account.checkoutPaidNotice, t.account.tricks.length]);
 
   const activeProfile = remoteProfile ?? state?.remoteProfile ?? null;
@@ -284,10 +311,47 @@ export default function ContaPage() {
 
   function handleDailyGoalChange(goal: number) {
     const current = state ?? loadLocalState();
+    const clamped = clampDailyGoal(goal);
     playSfx("tap", current.soundEnabled);
-    const nextState = { ...current, dailyGoal: goal };
+    const nextState = { ...current, dailyGoal: clamped };
     setState(nextState);
     saveLocalState(nextState);
+  }
+
+  function handleCommitmentTargetChange(targetDays: CommitmentTargetDays) {
+    const current = state ?? loadLocalState();
+    playSfx("tap", current.soundEnabled);
+    const nextState = {
+      ...current,
+      commitmentTargetDays: targetDays,
+      commitmentSignedAt: current.commitmentSignedAt ?? new Date().toISOString(),
+    };
+    setState(nextState);
+    saveLocalState(nextState);
+    showToast({
+      message: tr(t.commitment.toastSaved, {
+        days: targetDays,
+        goal: nextState.dailyGoal,
+      }),
+      tone: "success",
+    });
+  }
+
+  async function handleVerifyPayment() {
+    if (verifyingPayment) return;
+    setVerifyingPayment(true);
+    playSfx("tap", state?.soundEnabled ?? true);
+    try {
+      await hydrateRemoteProfile();
+      const latest = loadLocalState().remoteProfile;
+      if (latest && latest.plan !== "trial") {
+        showToast({ message: t.resilience.paymentVerifiedToast, tone: "success" });
+      } else {
+        showToast({ message: t.resilience.paymentStillPending, tone: "warning" });
+      }
+    } finally {
+      setVerifyingPayment(false);
+    }
   }
 
   async function handleGoogleLogin() {
@@ -316,6 +380,8 @@ export default function ContaPage() {
   }
 
   async function handleSubscribePix(planId: (typeof PLANS)[number]["id"]) {
+    if (checkoutLockRef.current) return;
+    checkoutLockRef.current = true;
     playSfx("tap", state?.soundEnabled ?? true);
     setCheckoutError(null);
     setCheckoutNotice(null);
@@ -323,38 +389,53 @@ export default function ContaPage() {
     setLoadingPlanKey(`pix:${planId}`);
 
     try {
-      const response = await fetch("/api/checkout/pix", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planId }),
-      });
+      const result = await safeFetchJson<{ ok?: boolean; url?: string; error?: string }>(
+        "/api/checkout/pix",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ planId }),
+          timeoutMs: 15_000,
+        },
+      );
 
-      const data = (await response.json().catch(() => ({}))) as {
-        ok?: boolean;
-        url?: string;
-        error?: string;
-      };
-
-      if (response.ok && data.url) {
-        window.location.href = data.url;
+      if (result.ok && result.data.url) {
+        window.location.href = result.data.url;
         return;
       }
 
-      if (response.status === 401) {
-        setNeedsLoginForCheckout(true);
-        setCheckoutError(data.error || t.account.checkoutLoginRequired);
+      if (!result.ok) {
+        if (result.status === 401) {
+          setNeedsLoginForCheckout(true);
+          setCheckoutError(result.message || t.account.checkoutLoginRequired);
+          return;
+        }
+        if (result.kind === "captive_portal") {
+          setCheckoutError(t.resilience.captivePortalError);
+          return;
+        }
+        if (result.kind === "timeout") {
+          setCheckoutError(t.resilience.timeoutError);
+          return;
+        }
+        if (result.kind === "offline") {
+          setCheckoutError(t.account.checkoutOfflineError);
+          return;
+        }
+        setCheckoutError(result.message || t.account.checkoutErrorDefault);
         return;
       }
 
-      setCheckoutError(data.error || t.account.checkoutErrorDefault);
-    } catch {
-      setCheckoutError(t.account.checkoutOfflineError);
+      setCheckoutError(t.account.checkoutErrorDefault);
     } finally {
+      checkoutLockRef.current = false;
       setLoadingPlanKey(null);
     }
   }
 
   async function handleSubscribeGlobal(planId: (typeof PLANS)[number]["id"]) {
+    if (checkoutLockRef.current) return;
+    checkoutLockRef.current = true;
     playSfx("tap", state?.soundEnabled ?? true);
     setCheckoutError(null);
     setCheckoutNotice(null);
@@ -364,70 +445,98 @@ export default function ContaPage() {
     const chosenProvider = providers.polar && !providers.stripe ? "polar" : "stripe";
 
     try {
-      const response = await fetch("/api/checkout/global", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planId, provider: chosenProvider, locale }),
-      });
+      const result = await safeFetchJson<{ ok?: boolean; url?: string; error?: string }>(
+        "/api/checkout/global",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ planId, provider: chosenProvider, locale }),
+          timeoutMs: 15_000,
+        },
+      );
 
-      const data = (await response.json().catch(() => ({}))) as {
-        ok?: boolean;
-        url?: string;
-        error?: string;
-      };
-
-      if (response.ok && data.url) {
-        window.location.href = data.url;
+      if (result.ok && result.data.url) {
+        window.location.href = result.data.url;
         return;
       }
 
-      if (response.status === 401) {
-        setNeedsLoginForCheckout(true);
-        setCheckoutError(data.error || t.account.checkoutLoginRequired);
+      if (!result.ok) {
+        if (result.status === 401) {
+          setNeedsLoginForCheckout(true);
+          setCheckoutError(result.message || t.account.checkoutLoginRequired);
+          return;
+        }
+        if (result.kind === "captive_portal") {
+          setCheckoutError(t.resilience.captivePortalError);
+          return;
+        }
+        if (result.kind === "timeout") {
+          setCheckoutError(t.resilience.timeoutError);
+          return;
+        }
+        if (result.kind === "offline") {
+          setCheckoutError(t.account.checkoutOfflineError);
+          return;
+        }
+        setCheckoutError(result.message || t.account.checkoutErrorDefault);
         return;
       }
 
-      setCheckoutError(data.error || t.account.checkoutErrorDefault);
-    } catch {
-      setCheckoutError(t.account.checkoutOfflineError);
+      setCheckoutError(t.account.checkoutErrorDefault);
     } finally {
+      checkoutLockRef.current = false;
       setLoadingPlanKey(null);
     }
   }
 
   async function handleDeleteAccount() {
+    if (deleteLockRef.current) return;
+    deleteLockRef.current = true;
     setDeleteStatus(null);
 
-    const supabase = getSupabaseBrowser();
-    if (supabase) {
-      let hasUser = false;
-      try {
-        const { data } = await supabase.auth.getUser();
-        hasUser = Boolean(data.user);
-        if (hasUser) {
-          const res = await fetch("/api/account/delete", { method: "POST" });
-          if (!res.ok) {
-            setDeleteStatus(t.account.deleteServerError);
-            setShowDeletePrivacy(false);
-            return;
+    try {
+      const supabase = getSupabaseBrowser();
+      if (supabase) {
+        let hasUser = false;
+        try {
+          const { data } = await supabase.auth.getUser();
+          hasUser = Boolean(data.user);
+          if (hasUser) {
+            const res = await safeFetchJson("/api/account/delete", {
+              method: "POST",
+              timeoutMs: 15_000,
+            });
+            if (!res.ok) {
+              setDeleteStatus(
+                res.kind === "captive_portal"
+                  ? t.resilience.captivePortalError
+                  : res.kind === "timeout"
+                    ? t.resilience.timeoutError
+                    : t.account.deleteServerError,
+              );
+              setShowDeletePrivacy(false);
+              return;
+            }
           }
+        } catch {
+          setDeleteStatus(t.account.deleteServerError);
+          setShowDeletePrivacy(false);
+          return;
         }
-      } catch {
-        setDeleteStatus(t.account.deleteServerError);
-        setShowDeletePrivacy(false);
-        return;
+        if (hasUser) {
+          await supabase.auth.signOut().catch(() => {});
+        }
       }
-      if (hasUser) {
-        await supabase.auth.signOut().catch(() => {});
-      }
-    }
 
-    clearLocalState();
-    setState(createDefaultState());
-    setRemoteProfile(null);
-    setUserEmail(null);
-    setShowDeletePrivacy(false);
-    setDeleteStatus(t.account.deleteSuccess);
+      clearLocalState();
+      setState(createDefaultState());
+      setRemoteProfile(null);
+      setUserEmail(null);
+      setShowDeletePrivacy(false);
+      setDeleteStatus(t.account.deleteSuccess);
+    } finally {
+      deleteLockRef.current = false;
+    }
   }
 
   const answeredToday = state?.answeredToday.count ?? 0;
@@ -436,7 +545,11 @@ export default function ContaPage() {
   const levelInfo = computeLevel(xpTotal);
   const soundEnabled = state?.soundEnabled ?? true;
   const dailyGoal = state?.dailyGoal ?? 5;
+  const commitmentTargetDays = state?.commitmentTargetDays ?? 7;
   const isPtBr = locale === "pt-BR";
+  const showCheckoutVerifyCard =
+    (checkoutParam === "pago" || checkoutParam === "pendente") &&
+    (isOffline || !activeProfile || activeProfile.plan === "trial");
 
   return (
     <AppShell>
@@ -510,29 +623,72 @@ export default function ContaPage() {
             </div>
           </div>
 
-          <div className="space-y-2 border-t border-[var(--line)] pt-3">
-            <p className="text-xs font-medium text-[var(--ink-muted)]">
-              {t.account.dailyGoalLabel}
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              {DAILY_GOAL_OPTIONS.map((goal) => {
+          <div className="space-y-3 border-t border-[var(--line)] pt-3">
+            <Stepper
+              label={t.account.dailyGoalLabel}
+              value={dailyGoal}
+              min={DAILY_GOAL_MIN}
+              max={DAILY_GOAL_MAX}
+              step={DAILY_GOAL_STEP}
+              valueText={`${tr(t.commitment.paceValue, { count: dailyGoal })} · ${tr(
+                t.commitment.minutesApprox,
+                { minutes: estimateDailyMinutes(dailyGoal) },
+              )}`}
+              onChange={handleDailyGoalChange}
+            />
+
+            <div className="grid grid-cols-5 gap-1.5" role="group" aria-label={t.account.dailyGoalLabel}>
+              {([5, 10, 15, 20, 30] as const).map((goal) => {
                 const active = dailyGoal === goal;
                 return (
                   <button
                     key={goal}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => handleDailyGoalChange(goal)}
                     data-testid={`daily-goal-${goal}`}
-                    className={`tactile-btn min-h-[44px] rounded-xl px-2 text-xs ${
+                    className={`tactile-btn min-h-[44px] rounded-xl px-1 font-mono text-xs tabular-nums ${
                       active
                         ? "border-[var(--emerald)] bg-[var(--emerald-soft)] font-medium text-[var(--emerald-ink)]"
                         : "border-[var(--line)] bg-[var(--paper)] font-normal text-[var(--ink-soft)] hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
                     }`}
                   >
-                    {tr(t.account.dailyGoalOption, { count: goal })}
+                    {goal}
                   </button>
                 );
               })}
+            </div>
+
+            <div className="space-y-1.5">
+              <p className="text-xs font-medium text-[var(--ink-muted)]">
+                {t.commitment.targetLabel}
+              </p>
+              <div
+                className="grid grid-cols-4 gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--paper)] p-1"
+                role="radiogroup"
+                aria-label={t.commitment.targetLabel}
+              >
+                {COMMITMENT_TARGETS.map((days) => {
+                  const active = commitmentTargetDays === days;
+                  return (
+                    <button
+                      key={days}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => handleCommitmentTargetChange(days)}
+                      data-testid={`account-target-${days}`}
+                      className={`min-h-[44px] rounded-lg border font-mono text-xs font-medium tabular-nums transition-colors ${
+                        active
+                          ? "border-[var(--emerald)] bg-[var(--emerald-soft)] text-[var(--emerald-ink)]"
+                          : "border-transparent text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                      }`}
+                    >
+                      {tr(t.commitment.daysShort, { days })}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>
@@ -608,7 +764,30 @@ export default function ContaPage() {
             )}
           </div>
 
-          {checkoutNotice && (
+          {showCheckoutVerifyCard && (
+            <div
+              data-testid="checkout-verify-card"
+              className="space-y-2.5 rounded-xl border border-[var(--amber)]/40 bg-[var(--amber-soft)] px-4 py-3 text-xs text-[var(--ink)]"
+            >
+              <p className="font-medium text-[var(--ink)]">
+                {t.resilience.paymentPendingTitle}
+              </p>
+              <p className="leading-relaxed text-[var(--ink-soft)]">
+                {t.resilience.paymentPendingDesc}
+              </p>
+              <button
+                type="button"
+                disabled={verifyingPayment}
+                onClick={() => void handleVerifyPayment()}
+                data-testid="checkout-verify-btn"
+                className="tactile-btn min-h-[44px] rounded-xl border-[var(--line-strong)] bg-[var(--surface)] px-4 text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-raised)] disabled:opacity-60"
+              >
+                {t.resilience.paymentVerifyButton}
+              </button>
+            </div>
+          )}
+
+          {checkoutNotice && !showCheckoutVerifyCard && (
             <div
               data-testid="checkout-notice"
               className="flex items-start gap-2 rounded-xl border border-[var(--emerald)]/40 bg-[var(--emerald-soft)] px-4 py-3 text-xs font-medium text-[var(--emerald-ink)]"

@@ -86,6 +86,7 @@ export function QuizSession({
   const [lastStreakEvent, setLastStreakEvent] = useState<string | null>(null);
   const [previewDates, setPreviewDates] = useState<Record<FsrsRatingKey, Date> | null>(null);
   const answeredIdsRef = useRef<string[]>([]);
+  const ratingInFlightRef = useRef(false);
 
   useEffect(() => {
     setIndex(0);
@@ -97,7 +98,12 @@ export function QuizSession({
     setCompleted(false);
     setLastStreakEvent(null);
     answeredIdsRef.current = [];
+    ratingInFlightRef.current = false;
   }, [sessionKey]);
+
+  useEffect(() => {
+    ratingInFlightRef.current = false;
+  }, [index]);
 
   const currentQuestion = queue[index] ?? null;
 
@@ -177,14 +183,21 @@ export function QuizSession({
 
   const handleRate = useCallback(
     async (grade: FsrsRatingKey) => {
-      if (!currentQuestion) return;
+      if (!currentQuestion || ratingInFlightRef.current) return;
+      ratingInFlightRef.current = true;
       const now = new Date();
       const baseState = state ?? loadLocalState();
       const storedCard = baseState.cards[currentQuestion.id];
       const inputCard = storedCard ? deserializeCard(storedCard) : newCard(now);
 
-      const { card: nextCard } = await review(inputCard, grade, now);
-      const serialized = serializeCard(nextCard);
+      let serialized;
+      try {
+        const { card: nextCard } = await review(inputCard, grade, now);
+        serialized = serializeCard(nextCard);
+      } catch (err) {
+        ratingInFlightRef.current = false;
+        throw err;
+      }
 
       const todayKey = toDayKey(now);
       const doneToday =

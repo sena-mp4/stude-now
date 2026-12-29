@@ -89,6 +89,7 @@ export interface CreateMercadoPagoCheckoutInput {
   appUrl: string;
   customerEmail?: string;
   customerName?: string;
+  idempotencyKey?: string;
   fetchImpl?: typeof fetch;
 }
 
@@ -217,12 +218,17 @@ export async function createMercadoPagoCheckout(
     };
   }
 
+  const idempotencyKey =
+    input.idempotencyKey ??
+    `stude:mp:${input.userId}:${input.plan.id}:${Math.floor(Date.now() / 60_000)}`;
+
   const response = await fetchFn(MP_PREFERENCES_URL, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${input.accessToken}`,
       "Content-Type": "application/json",
       Accept: "application/json",
+      "X-Idempotency-Key": idempotencyKey,
     },
     body: JSON.stringify(payload),
   });

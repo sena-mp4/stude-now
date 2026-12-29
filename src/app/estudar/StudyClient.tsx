@@ -9,7 +9,9 @@ import {
   Layers,
   Play,
   Plus,
+  Search,
   Share2,
+  X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AREAS, type AreaId } from "@/config/areas";
@@ -37,10 +39,13 @@ import { getMaterialSource } from "@/services/material-source-cache";
 import { playSfx } from "@/services/sfx";
 import { fetchRemoteStudyData, syncMaterialAndQuestions } from "@/services/sync";
 import { AppShell } from "@/ui/AppShell";
+import { CommitmentTrackCard } from "@/ui/CommitmentTrackCard";
+import { DailyQuestsCard } from "@/ui/DailyQuestsCard";
 import { FlashcardDeck } from "@/ui/FlashcardDeck";
 import { PixelCardsIcon } from "@/ui/PixelIcons";
 import { QuizSession } from "@/ui/QuizSession";
 import { ReadinessRing } from "@/ui/ReadinessRing";
+import { showToast } from "@/ui/Toast";
 
 interface StudyClientProps {
   demoArea?: AreaId;
@@ -102,6 +107,8 @@ export function StudyClient({
   const [initializedAutoStart, setInitializedAutoStart] = useState(false);
   const [restartingBatch, setRestartingBatch] = useState(false);
   const [restartStatus, setRestartStatus] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeFilter, setActiveFilter] = useState<"all" | "due" | "nota" | "pdf" | "foto" | "audio">("all");
 
   const sessionEpochRef = useRef(0);
   const lastAnsweredBatchIdsRef = useRef<string[]>([]);
@@ -244,6 +251,28 @@ export function StudyClient({
 
     return entries;
   }, [allMaterials, questionsById, state?.cards, state?.questions, t.study.legacySavedLabel]);
+
+  const filteredMaterialEntries = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return materialEntries.filter(({ material, dueCount }) => {
+      if (activeFilter === "due" && dueCount <= 0) return false;
+      if (
+        (activeFilter === "nota" ||
+          activeFilter === "pdf" ||
+          activeFilter === "foto" ||
+          activeFilter === "audio") &&
+        material.kind !== activeFilter
+      ) {
+        return false;
+      }
+      if (!query) return true;
+      return (
+        material.label.toLowerCase().includes(query) ||
+        (material.excerpt?.toLowerCase().includes(query) ?? false) ||
+        t.study.kinds[material.kind].toLowerCase().includes(query)
+      );
+    });
+  }, [activeFilter, materialEntries, searchQuery, t.study.kinds]);
 
   const dueQueue = useMemo(() => {
     if (!state) return [];
@@ -587,6 +616,7 @@ export function StudyClient({
     a.download = "studenow-anki.csv";
     a.click();
     URL.revokeObjectURL(url);
+    showToast({ message: t.studyFilters.ankiExportedToast, tone: "success" });
   }
 
   function handleCreateClass(ev: React.FormEvent) {
@@ -725,66 +755,158 @@ export function StudyClient({
                 </div>
               </div>
             ) : (
-              materialEntries.map(({ material, questions, dueCount }) => (
-                <article
-                  key={material.id}
-                  data-testid={`material-card-${material.id}`}
-                  className="notebook-card space-y-2.5 rounded-2xl p-5 transition-colors hover:border-[var(--line-strong)]"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <h2 className="truncate text-base font-medium text-[var(--ink)]">
-                        {material.label}
-                      </h2>
-                      <p className="flex flex-wrap items-center gap-1.5 font-mono text-xs tabular-nums text-[var(--ink-muted)]">
-                        <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>{t.study.kinds[material.kind]}</span>
-                        <span>·</span>
-                        <span>{tr(t.study.questionsCountBadge, { count: questions.length })}</span>
-                        {dueCount > 0 && (
-                          <>
-                            <span>·</span>
-                            <span className="text-[var(--emerald-ink)]">
-                              {tr(t.study.dueCountBadge, { count: dueCount })}
-                            </span>
-                          </>
-                        )}
-                        {material.status === "pending" && (
-                          <>
-                            <span>·</span>
-                            <span className="text-[var(--amber-ink)]">
-                              {t.study.statuses[material.status]}
-                            </span>
-                          </>
-                        )}
-                      </p>
-                    </div>
-
-                    {questions.length > 0 && (
+              <>
+                <div className="space-y-2.5">
+                  <div className="relative flex items-center">
+                    <Search
+                      className="pointer-events-none absolute left-3.5 h-4 w-4 text-[var(--ink-muted)]"
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="search"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder={t.studyFilters.searchPlaceholder}
+                      data-testid="study-search-input"
+                      className="min-h-[44px] w-full rounded-2xl border border-[var(--line)] bg-[var(--surface)] py-2 pl-10 pr-12 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--emerald)] focus:outline-none"
+                    />
+                    {searchQuery && (
                       <button
                         type="button"
-                        onClick={() => startBatch(questions, `mat-${material.id}`, false, material.id)}
-                        data-testid={`respond-material-${material.id}`}
-                        className="tactile-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-[var(--ink)] bg-[var(--ink)] px-4 text-xs font-medium text-[var(--paper)] hover:opacity-90"
+                        onClick={() => setSearchQuery("")}
+                        aria-label={t.studyFilters.clearSearch}
+                        className="absolute right-0 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--ink-muted)] hover:text-[var(--ink)]"
                       >
-                        <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
-                        <span>{tr(t.study.respondBatch, { count: questions.length })}</span>
+                        <X className="h-4 w-4" aria-hidden="true" />
                       </button>
                     )}
                   </div>
 
-                  {material.status === "pending" && material.pendingReason && (
-                    <p className="rounded-xl border border-[var(--amber)]/25 bg-[var(--amber-soft)] px-3 py-2 text-xs text-[var(--amber-ink)]">
-                      {material.pendingReason}
+                  <div
+                    data-testid="study-filter-chips"
+                    className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    role="group"
+                    aria-label={t.studyFilters.searchPlaceholder}
+                  >
+                    {(
+                      [
+                        { id: "all", label: t.studyFilters.allChip },
+                        { id: "due", label: t.studyFilters.dueChip },
+                        { id: "nota", label: t.study.kinds.nota },
+                        { id: "pdf", label: t.study.kinds.pdf },
+                        { id: "foto", label: t.study.kinds.foto },
+                        { id: "audio", label: t.study.kinds.audio },
+                      ] as const
+                    ).map((chip) => {
+                      const active = activeFilter === chip.id;
+                      return (
+                        <button
+                          key={chip.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => {
+                            playSfx("tap", state?.soundEnabled ?? true);
+                            setActiveFilter(chip.id);
+                          }}
+                          className={`inline-flex min-h-[44px] shrink-0 items-center rounded-full border px-4 text-xs font-medium transition-colors ${
+                            active
+                              ? "chip-active"
+                              : "border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)] hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
+                          }`}
+                        >
+                          {chip.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {filteredMaterialEntries.length === 0 ? (
+                  <div className="notebook-card space-y-3 rounded-2xl p-6 text-center">
+                    <p className="text-sm font-medium text-[var(--ink)]">
+                      {t.studyFilters.noMatchesTitle}
                     </p>
-                  )}
-                </article>
-              ))
+                    <p className="text-xs text-[var(--ink-soft)]">
+                      {t.studyFilters.noMatchesDesc}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery("");
+                        setActiveFilter("all");
+                      }}
+                      className="tactile-btn inline-flex min-h-[44px] items-center justify-center rounded-xl border-[var(--line-strong)] bg-[var(--paper)] px-4 text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-raised)]"
+                    >
+                      {t.studyFilters.resetFilters}
+                    </button>
+                  </div>
+                ) : (
+                  filteredMaterialEntries.map(({ material, questions, dueCount }) => (
+                    <article
+                      key={material.id}
+                      data-testid={`material-card-${material.id}`}
+                      className="notebook-card space-y-2.5 rounded-2xl p-5 transition-colors hover:border-[var(--line-strong)]"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <h2 className="truncate text-base font-medium text-[var(--ink)]">
+                            {material.label}
+                          </h2>
+                          <p className="flex flex-wrap items-center gap-1.5 font-mono text-xs tabular-nums text-[var(--ink-muted)]">
+                            <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>{t.study.kinds[material.kind]}</span>
+                            <span>·</span>
+                            <span>{tr(t.study.questionsCountBadge, { count: questions.length })}</span>
+                            {dueCount > 0 && (
+                              <>
+                                <span>·</span>
+                                <span className="text-[var(--emerald-ink)]">
+                                  {tr(t.study.dueCountBadge, { count: dueCount })}
+                                </span>
+                              </>
+                            )}
+                            {material.status === "pending" && (
+                              <>
+                                <span>·</span>
+                                <span className="text-[var(--amber-ink)]">
+                                  {t.study.statuses[material.status]}
+                                </span>
+                              </>
+                            )}
+                          </p>
+                        </div>
+
+                        {questions.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => startBatch(questions, `mat-${material.id}`, false, material.id)}
+                            data-testid={`respond-material-${material.id}`}
+                            className="tactile-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-[var(--ink)] bg-[var(--ink)] px-4 text-xs font-medium text-[var(--paper)] hover:opacity-90"
+                          >
+                            <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
+                            <span>{tr(t.study.respondBatch, { count: questions.length })}</span>
+                          </button>
+                        )}
+                      </div>
+
+                      {material.status === "pending" && material.pendingReason && (
+                        <p className="rounded-xl border border-[var(--amber)]/25 bg-[var(--amber-soft)] px-3 py-2 text-xs text-[var(--amber-ink)]">
+                          {material.pendingReason}
+                        </p>
+                      )}
+                    </article>
+                  ))
+                )}
+              </>
             )}
           </section>
 
-          {/* Right column: Readiness + Global Review + Tools */}
+          {/* Right column: Readiness + Global Review + Commitment + Daily Quests + Tools */}
           <aside className="order-first space-y-4 lg:order-last lg:col-span-5">
+            {state && (
+              <CommitmentTrackCard state={state} onStateChange={updateState} />
+            )}
+
             <div className="notebook-card space-y-4 rounded-2xl p-5">
               <div className="flex items-center gap-2 text-base font-medium text-[var(--ink)]">
                 <Layers className="h-4 w-4 text-[var(--emerald-ink)]" aria-hidden="true" />
@@ -885,6 +1007,8 @@ export function StudyClient({
             </div>
 
             {/* Optional exam date & turma link */}
+            {state && <DailyQuestsCard quests={state.quests} />}
+
             <div className="notebook-card rounded-2xl p-4">
               <button
                 type="button"

@@ -491,4 +491,62 @@ export interface TranslationDict {
     termsSubtitle: string;
     termsSections: LegalSection[];
   };
+  commitment: {
+    title: string;
+    subtitle: string;
+    targetLabel: string;
+    daysShort: string;
+    paceLabel: string;
+    paceValue: string;
+    minutesApprox: string;
+    pledgeButton: string;
+    pledgeActive: string;
+    editGoalButton: string;
+    sheetTitle: string;
+    sheetSubtitle: string;
+    todayProgress: string;
+    todayDoneBadge: string;
+    nextMilestone: string;
+    achievedTitle: string;
+    streakShieldInfo: string;
+    shieldPopoverTitle: string;
+    shieldPopoverBody: string;
+    toastSaved: string;
+    onboardingTitle: string;
+    onboardingSubtitle: string;
+    stages: {
+      start: string;
+      momentum: string;
+      halfway: string;
+      almost: string;
+      achieved: string;
+    };
+  };
+  studyFilters: {
+    searchPlaceholder: string;
+    clearSearch: string;
+    allChip: string;
+    dueChip: string;
+    resultsCount: string;
+    noMatchesTitle: string;
+    noMatchesDesc: string;
+    resetFilters: string;
+    ankiExportedToast: string;
+  };
+  resilience: {
+    offlineToast: string;
+    backOnlineToast: string;
+    timeoutError: string;
+    captivePortalError: string;
+    networkError: string;
+    aiOutageError: string;
+    sessionExpiredNoteKept: string;
+    retryButton: string;
+    paymentPendingTitle: string;
+    paymentPendingDesc: string;
+    paymentVerifyButton: string;
+    paymentVerifiedToast: string;
+    paymentStillPending: string;
+    classNotFoundError: string;
+  };
 }

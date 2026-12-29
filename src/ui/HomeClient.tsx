@@ -25,6 +25,7 @@ import {
 } from "@/services/material-source-cache";
 import { fetchRemoteStudyData, syncMaterialAndQuestions } from "@/services/sync";
 import { CaptureBox } from "./CaptureBox";
+import { CommitmentMiniStrip } from "./CommitmentTrackCard";
 import { QuizSession } from "./QuizSession";
 
 const MS_PER_DAY = 86_400_000;
@@ -518,6 +519,8 @@ export function HomeClient() {
         onPendingSaved={handlePendingSaved}
         getWave2Signal={getWave2Signal}
       />
+
+      {state && <CommitmentMiniStrip state={state} />}
 
       {pendingNotice && (
         <section
