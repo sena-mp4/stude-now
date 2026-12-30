@@ -5,6 +5,7 @@
 
 # build & output
 /dist
+/build
 /.next
 /out
 /.vinext
@@ -15,16 +16,19 @@
 /research/output
 /automations/output
 
-# env
+# env & credentials
 .env*
 !.env.example
+*.key
 
 # misc
 .DS_Store
+Thumbs.db
 *.pem
 *.log
 next-env.d.ts
 *.tsbuildinfo
 
+.venv/
 __pycache__/
 *.py[cod]
